@@ -230,16 +230,6 @@ class ProfileScreen extends StatelessWidget {
               isDark: isDark,
               children: [
                 _MenuItem(
-                  icon: Icons.local_fire_department_rounded,
-                  label: 'Daily Check-in Streak',
-                  iconBg: const Color(0xFFFFECE0),
-                  iconColor: Colors.deepOrange,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const LoginStreakScreen()),
-                  ),
-                ),
-                _MenuItem(
                   icon: Icons.share_rounded,
                   label: 'Referral Rewards',
                   iconBg: AppColors.primaryLight,
@@ -247,23 +237,6 @@ class ProfileScreen extends StatelessWidget {
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(builder: (_) => const ReferralScreen()),
-                  ),
-                ),
-                _MenuItem(
-                  icon: Icons.card_giftcard_rounded,
-                  label: 'Lucky Scratch Coupon',
-                  iconBg: AppColors.accentGreenLight,
-                  iconColor: AppColors.accentGreen,
-                  onTap: () => showDialog(context: context, builder: (_) => const ScratchCardDialog()),
-                ),
-                _MenuItem(
-                  icon: Icons.all_inclusive_rounded,
-                  label: 'Mystery Reward Box',
-                  iconBg: const Color(0xFFF3E5F5),
-                  iconColor: Colors.deepPurple,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const MysteryBoxScreen()),
                   ),
                   isLast: true,
                 ),
@@ -280,16 +253,6 @@ class ProfileScreen extends StatelessWidget {
               isDark: isDark,
               children: [
                 _MenuItem(
-                  icon: Icons.face_retouching_natural_rounded,
-                  label: 'AI Virtual Fit Try-On',
-                  iconBg: const Color(0xFFFCE4EC),
-                  iconColor: Colors.pinkAccent,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const VirtualTryonScreen()),
-                  ),
-                ),
-                _MenuItem(
                   icon: Icons.face_unlock_outlined,
                   label: 'My Avatar Closet',
                   iconBg: const Color(0xFFE3F2FD),
@@ -297,26 +260,6 @@ class ProfileScreen extends StatelessWidget {
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(builder: (_) => const AvatarPreviewScreen()),
-                  ),
-                ),
-                _MenuItem(
-                  icon: Icons.palette_outlined,
-                  label: 'Custom Sneaker Designer',
-                  iconBg: const Color(0xFFE8F5E9),
-                  iconColor: Colors.green,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const VariantDesignerScreen()),
-                  ),
-                ),
-                _MenuItem(
-                  icon: Icons.door_sliding_outlined,
-                  label: 'Spatial Room AR Furnish',
-                  iconBg: AppColors.blinkitYellowLight,
-                  iconColor: Colors.orange,
-                  onTap: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const SpatialRoomScreen()),
                   ),
                   isLast: true,
                 ),
@@ -332,41 +275,6 @@ class ProfileScreen extends StatelessWidget {
               label: 'SOCIAL & SMART SHOPPING',
               isDark: isDark,
               children: [
-                _MenuItem(
-                  icon: Icons.group_work_outlined,
-                  label: 'Group Cart Splitter',
-                  iconBg: AppColors.primaryLight,
-                  iconColor: AppColors.primary,
-                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SharedCartScreen())),
-                ),
-                _MenuItem(
-                  icon: Icons.card_membership_outlined,
-                  label: 'My Gift Registries',
-                  iconBg: const Color(0xFFFCE4EC),
-                  iconColor: Colors.pinkAccent,
-                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const GroupRegistryScreen())),
-                ),
-                _MenuItem(
-                  icon: Icons.kitchen_outlined,
-                  label: 'Smart Shelf Pantry',
-                  iconBg: AppColors.accentGreenLight,
-                  iconColor: AppColors.accentGreen,
-                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PantryTrackerScreen())),
-                ),
-                _MenuItem(
-                  icon: Icons.soup_kitchen_outlined,
-                  label: 'Recipe Ingredients Cart',
-                  iconBg: const Color(0xFFE8F5E9),
-                  iconColor: Colors.teal,
-                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RecipeBuilderScreen())),
-                ),
-                _MenuItem(
-                  icon: Icons.eco_outlined,
-                  label: 'My Eco-Impact Dashboard',
-                  iconBg: AppColors.accentGreenLight,
-                  iconColor: AppColors.accentGreen,
-                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const EcoImpactScreen())),
-                ),
                 _MenuItem(
                   icon: Icons.play_circle_outline_rounded,
                   label: 'Video Commerce Feed',

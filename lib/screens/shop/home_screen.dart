@@ -129,7 +129,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   SliverToBoxAdapter(
                     child: Column(
                       children: [
-                        _buildDailyCoinsAndSpinBanner(context),
+
                         const DeliveryEtaBanner(),
                         _buildSmartListBanner(context),
                         _buildAIHub(context),
@@ -1423,48 +1423,7 @@ class _HomeScreenState extends State<HomeScreen> {
         'gradient': [const Color(0xFF8B5CF6), const Color(0xFFD946EF)],
         'screen': const SmartListScreen(),
       },
-      {
-        'title': 'AI Virtual Fit Try-On',
-        'sub': 'Try clothes on avatar',
-        'icon': Icons.face_retouching_natural,
-        'gradient': [const Color(0xFFFF5722), const Color(0xFFFF9800)],
-        'screen': const VirtualTryonScreen(),
-      },
-      {
-        'title': 'Sneaker Designer',
-        'sub': 'Customize variant style',
-        'icon': Icons.palette_outlined,
-        'gradient': [const Color(0xFF2196F3), const Color(0xFF00BCD4)],
-        'screen': const VariantDesignerScreen(),
-      },
-      {
-        'title': 'Spatial Room AR',
-        'sub': 'Furnish space in 3D',
-        'icon': Icons.door_sliding_outlined,
-        'gradient': [const Color(0xFF4CAF50), const Color(0xFF8BC34A)],
-        'screen': const SpatialRoomScreen(),
-      },
-      {
-        'title': 'Group Cart Splitter',
-        'sub': 'Shop together with friends',
-        'icon': Icons.group_work_outlined,
-        'gradient': [const Color(0xFFE91E63), const Color(0xFF9C27B0)],
-        'screen': const SharedCartScreen(),
-      },
-      {
-        'title': 'Recipe-to-Cart',
-        'sub': 'Order complete recipes',
-        'icon': Icons.soup_kitchen_outlined,
-        'gradient': [const Color(0xFF795548), const Color(0xFFFF9800)],
-        'screen': const RecipeBuilderScreen(),
-      },
-      {
-        'title': 'Smart Shelf Pantry',
-        'sub': 'Track home essentials',
-        'icon': Icons.kitchen_outlined,
-        'gradient': [const Color(0xFF607D8B), const Color(0xFF9E9E9E)],
-        'screen': const PantryTrackerScreen(),
-      },
+
     ];
 
     return Column(
