@@ -16,12 +16,9 @@ import 'package:shopverse/widgets/view_360_dialog.dart';
 import 'package:shopverse/widgets/ar_preview_dialog.dart';
 import 'package:shopverse/widgets/price_tracker_widget.dart';
 import 'package:shopverse/widgets/subscription_scheduler_dialog.dart';
-import 'package:shopverse/widgets/bargain_arena_widget.dart';
 import 'package:shopverse/widgets/drag_to_buy_slider.dart';
 import 'package:shopverse/screens/shop/vendor_profile_screen.dart';
 import 'package:shopverse/widgets/digital_wrapper_dialog.dart';
-import 'package:shopverse/widgets/price_comparison_graph.dart';
-import 'package:shopverse/screens/shop/ar_dimension_calculator.dart';
 import 'package:shopverse/widgets/review_section_widget.dart';
 
 class ProductDetailsScreen extends StatefulWidget {

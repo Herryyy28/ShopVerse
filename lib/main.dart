@@ -28,21 +28,7 @@ import 'package:shopverse/utils/app_theme.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
-    if (kIsWeb || defaultTargetPlatform == TargetPlatform.windows) {
-      await Firebase.initializeApp(
-        options: const FirebaseOptions(
-          apiKey: "AIzaSyDvk5r0Kde9tfWlMBm_nnNdBrBPn3fmX2o",
-          authDomain: "shopverse-e2b30.firebaseapp.com",
-          projectId: "shopverse-e2b30",
-          storageBucket: "shopverse-e2b30.firebasestorage.app",
-          messagingSenderId: "132949386578",
-          appId: "1:132949386578:web:6f832e7394687151c7468b",
-          measurementId: "G-N9YP26KH9Y",
-        ),
-      );
-    } else {
-      await Firebase.initializeApp();
-    }
+    await Firebase.initializeApp();
   } catch (e) {
     debugPrint("Firebase initialization failed: $e");
   }

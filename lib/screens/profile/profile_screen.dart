@@ -11,20 +11,9 @@ import 'package:shopverse/screens/core/chat_screen.dart';
 import 'package:shopverse/utils/app_colors.dart';
 import 'package:shopverse/utils/app_spacing.dart';
 import 'package:shopverse/widgets/custom_button.dart';
-import 'package:shopverse/widgets/scratch_card_dialog.dart';
-import 'package:shopverse/screens/shop/mystery_box_screen.dart';
 import 'package:shopverse/screens/shop/video_feed_screen.dart';
-import 'package:shopverse/screens/shop/shared_cart_screen.dart';
-import 'package:shopverse/screens/shop/virtual_tryon_screen.dart';
-import 'package:shopverse/screens/shop/spatial_room_screen.dart';
-import 'package:shopverse/screens/shop/recipe_builder_screen.dart';
-import 'package:shopverse/screens/profile/login_streak_screen.dart';
 import 'package:shopverse/screens/profile/referral_screen.dart';
 import 'package:shopverse/screens/profile/avatar_preview_screen.dart';
-import 'package:shopverse/screens/shop/group_registry_screen.dart';
-import 'package:shopverse/screens/profile/pantry_tracker_screen.dart';
-import 'package:shopverse/screens/shop/variant_designer_screen.dart';
-import 'package:shopverse/screens/profile/eco_impact_screen.dart';
 import 'package:shopverse/screens/profile/settings_screen.dart';
 
 class ProfileScreen extends StatelessWidget {

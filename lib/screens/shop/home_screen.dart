@@ -16,21 +16,10 @@ import 'package:shopverse/providers/product_provider.dart';
 import 'package:shopverse/utils/app_colors.dart';
 import 'package:shopverse/widgets/custom_button.dart';
 import 'package:shopverse/widgets/custom_text_field.dart';
-import 'package:shopverse/widgets/spin_wheel_dialog.dart';
 import 'package:shopverse/widgets/delivery_eta_banner.dart';
-import 'package:shopverse/widgets/flash_deal_radar.dart';
 
 import 'package:shopverse/widgets/product_card.dart';
-import 'package:shopverse/widgets/autopilot_restock_widget.dart';
-import 'package:shopverse/screens/shop/balloon_pop_screen.dart';
 import 'package:shopverse/screens/shop/shoppable_feed_screen.dart';
-import 'package:shopverse/widgets/mystery_deal_spinner.dart';
-import 'package:shopverse/screens/shop/virtual_tryon_screen.dart';
-import 'package:shopverse/screens/shop/variant_designer_screen.dart';
-import 'package:shopverse/screens/shop/spatial_room_screen.dart';
-import 'package:shopverse/screens/shop/shared_cart_screen.dart';
-import 'package:shopverse/screens/shop/recipe_builder_screen.dart';
-import 'package:shopverse/screens/profile/pantry_tracker_screen.dart';
 import 'package:shopverse/screens/shop/smart_list_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -143,12 +132,8 @@ class _HomeScreenState extends State<HomeScreen> {
                         _buildDailyCoinsAndSpinBanner(context),
                         const DeliveryEtaBanner(),
                         _buildSmartListBanner(context),
-                        const FlashDealRadar(),
-                        const AutopilotRestockWidget(),
                         _buildAIHub(context),
-                        _buildBalloonPopLauncher(context),
                         _buildShoppableFeedLauncher(context),
-                        _buildMysterySpinnerLauncher(context),
                         _buildPromotionBanner(),
                         _buildCategoryGrid(),
                         _buildFlashSaleTimer(context),
@@ -924,142 +909,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildDailyCoinsAndSpinBanner(BuildContext context) {
-    final wallet = Provider.of<WalletProvider>(context);
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF2E3192), Color(0xFF1BFFFF)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.cyan.withValues(alpha: 0.15),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.stars, color: Colors.amber, size: 28),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'ShopVerse Coins: ${wallet.coinsBalance}',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 15,
-                  ),
-                ),
-                Text(
-                  wallet.hasSpunToday
-                      ? 'You spun today! Come back tomorrow.'
-                      : 'Spin the Daily Wheel to win coins!',
-                  style: const TextStyle(color: Colors.white70, fontSize: 11),
-                ),
-              ],
-            ),
-          ),
-          ElevatedButton(
-            onPressed: wallet.hasSpunToday
-                ? null
-                : () {
-                    showDialog(
-                      context: context,
-                      builder: (context) => const SpinWheelDialog(),
-                    );
-                  },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.amber,
-              foregroundColor: Colors.black87,
-              elevation: 0,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            child: Text(
-              wallet.hasSpunToday ? 'SPUN' : 'SPIN',
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBalloonPopLauncher(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFFEC4899), Color(0xFFF59E0B)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        children: [
-          const Icon(
-            Icons.videogame_asset_outlined,
-            color: Colors.white,
-            size: 28,
-          ),
-          const SizedBox(width: 14),
-          const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Balloon Pop Arcade Game',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
-                ),
-                Text(
-                  'Pop balloons in 10s to win coins!',
-                  style: TextStyle(color: Colors.white70, fontSize: 11),
-                ),
-              ],
-            ),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const BalloonPopScreen()),
-              );
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.white,
-              foregroundColor: Colors.pink,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
-            child: const Text(
-              'PLAY',
-              style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   Widget _buildShoppableFeedLauncher(BuildContext context) {
     return Container(
@@ -1124,64 +973,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildMysterySpinnerLauncher(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFFF59E0B), Color(0xFF10B981)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.stars, color: Colors.white, size: 28),
-          const SizedBox(width: 14),
-          const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Mystery Box Spinner Deal',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
-                ),
-                Text(
-                  'Spin to win random high-discount deals!',
-                  style: TextStyle(color: Colors.white70, fontSize: 11),
-                ),
-              ],
-            ),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              showDialog(
-                context: context,
-                builder: (_) => const MysteryDealSpinner(),
-              );
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.white,
-              foregroundColor: Colors.green,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
-            child: const Text(
-              'SPIN',
-              style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
   Widget _buildPromotionBanner() {
     return Container(
