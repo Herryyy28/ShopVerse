@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:shopverse/models/order_model.dart';
 import 'package:shopverse/providers/cart_provider.dart';
 import 'package:shopverse/providers/order_provider.dart';
 import 'package:intl/intl.dart';
@@ -96,7 +97,7 @@ class OrdersScreen extends StatelessWidget {
 }
 
 class _OrderCard extends StatelessWidget {
-  final dynamic order;
+  final OrderModel order;
   final bool isLive, isDark;
   const _OrderCard({
     required this.order,
@@ -177,6 +178,48 @@ class _OrderCard extends StatelessWidget {
 
           // ── Timeline Progress ─────────────────────────────────────────
           if (isLive) _buildDeliveryTimeline(isDark),
+
+          // ── Delivery OTP Verification ─────────────────────────────────
+          if (order.status == OrderStatus.out_for_delivery && order.deliveryOtp != null)
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.primary.withOpacity(0.1),
+                border: Border.all(color: AppColors.primary.withOpacity(0.3)),
+                borderRadius: BorderRadius.circular(AppRadius.md),
+              ),
+              child: Row(
+                children: [
+                  const Icon(CupertinoIcons.lock_shield, color: AppColors.primary),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Delivery Verification Code',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: isDark ? Colors.white70 : AppColors.textMuted,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Share ${order.deliveryOtp} to receive your order',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w800,
+                            color: isDark ? Colors.white : AppColors.textPrimary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
 
           // ── Items + Actions ───────────────────────────────────────────
           Padding(

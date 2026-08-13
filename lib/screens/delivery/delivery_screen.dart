@@ -6,6 +6,7 @@ import 'package:shopverse/core/theme/app_colors.dart';
 import 'package:shopverse/models/order_model.dart';
 import 'package:shopverse/providers/order_provider.dart';
 import 'package:shopverse/providers/auth_provider.dart';
+import 'package:geolocator/geolocator.dart';
 
 class DeliveryScreen extends StatefulWidget {
   const DeliveryScreen({super.key});
@@ -17,11 +18,43 @@ class DeliveryScreen extends StatefulWidget {
 class _DeliveryScreenState extends State<DeliveryScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  Position? _currentPosition;
+  bool _isLoadingLocation = false;
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
+    _fetchLocation();
+  }
+
+  Future<void> _fetchLocation() async {
+    setState(() => _isLoadingLocation = true);
+    try {
+      LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.whileInUse || permission == LocationPermission.always) {
+        _currentPosition = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
+      }
+    } catch (e) {
+      debugPrint("Error fetching location: $e");
+    } finally {
+      if (mounted) setState(() => _isLoadingLocation = false);
+    }
+  }
+
+  double _getDistanceInKm(OrderModel order) {
+    if (_currentPosition == null) return 0.0;
+    // For demo purposes: generate pseudo-random coordinates around the agent based on order ID if lat/lng are null
+    final lat = order.deliveryLat ?? (_currentPosition!.latitude + (order.id.hashCode % 100) / 1000.0 - 0.05);
+    final lng = order.deliveryLng ?? (_currentPosition!.longitude + (order.userId.hashCode % 100) / 1000.0 - 0.05);
+    
+    return Geolocator.distanceBetween(
+      _currentPosition!.latitude, _currentPosition!.longitude, 
+      lat, lng
+    ) / 1000.0;
   }
 
   @override
@@ -36,7 +69,11 @@ class _DeliveryScreenState extends State<DeliveryScreen>
     final auth = context.watch<AuthProvider>();
     final orderProv = context.watch<OrderProvider>();
 
-    final activeOrders = orderProv.deliveryOrders;
+    final activeOrders = orderProv.deliveryOrders.toList();
+    if (_currentPosition != null) {
+      activeOrders.sort((a, b) => _getDistanceInKm(a).compareTo(_getDistanceInKm(b)));
+    }
+
     final completedOrders = orderProv.orders
         .where((o) => o.status == OrderStatus.delivered)
         .toList();
@@ -117,7 +154,11 @@ class _DeliveryScreenState extends State<DeliveryScreen>
                   ),
                 ),
                 Text(
-                  'Delivery Agent · Online',
+                  _isLoadingLocation 
+                      ? 'Locating...' 
+                      : (_currentPosition != null 
+                          ? 'Loc: ${_currentPosition!.latitude.toStringAsFixed(2)}, ${_currentPosition!.longitude.toStringAsFixed(2)}' 
+                          : 'Location Unavailable'),
                   style: TextStyle(
                     fontSize: 12,
                     color: isDark ? Colors.white54 : Colors.black45,
@@ -355,6 +396,22 @@ class _DeliveryScreenState extends State<DeliveryScreen>
                     ),
                   ),
                 ),
+                if (isActive && _currentPosition != null)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Text(
+                      '${_getDistanceInKm(order).toStringAsFixed(1)} km away',
+                      style: const TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ),
               ],
             ),
             // Action buttons for active orders
@@ -442,6 +499,11 @@ class _DeliveryScreenState extends State<DeliveryScreen>
         Expanded(
           child: GestureDetector(
             onTap: () async {
+              if (nextStatus == OrderStatus.delivered) {
+                _showOtpVerificationDialog(context, order, orderProv);
+                return;
+              }
+
               await orderProv.updateOrderStatus(order.id, nextStatus!);
               if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -481,6 +543,66 @@ class _DeliveryScreenState extends State<DeliveryScreen>
           ),
         ),
       ],
+    );
+  }
+
+  void _showOtpVerificationDialog(BuildContext context, OrderModel order, OrderProvider orderProv) {
+    final TextEditingController otpController = TextEditingController();
+    
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          title: const Text('Verify Delivery'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Please enter the 6-digit delivery code provided by the customer.'),
+              const SizedBox(height: 16),
+              TextField(
+                controller: otpController,
+                keyboardType: TextInputType.number,
+                maxLength: 6,
+                decoration: InputDecoration(
+                  labelText: '6-Digit Code',
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                  prefixIcon: const Icon(CupertinoIcons.lock_shield),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                if (otpController.text.length != 6) return;
+                
+                final success = await orderProv.verifyAndDeliverOrder(order.id, otpController.text);
+                if (mounted) {
+                  Navigator.pop(context);
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    content: Text(success ? 'Verification Successful! Order Delivered.' : 'Invalid Code. Delivery failed.'),
+                    backgroundColor: success ? Colors.green : Colors.red,
+                    behavior: SnackBarBehavior.floating,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    margin: const EdgeInsets.all(16),
+                  ));
+                }
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              ),
+              child: const Text('Verify & Deliver', style: TextStyle(color: Colors.white)),
+            ),
+          ],
+        );
+      }
     );
   }
 }

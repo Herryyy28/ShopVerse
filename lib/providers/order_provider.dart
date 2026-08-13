@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -201,6 +202,13 @@ class OrderProvider with ChangeNotifier {
   /// Updates order status in Firestore — all listeners (admin, user, delivery)
   /// see the change instantly via their active streams.
   Future<void> updateOrderStatus(String orderId, OrderStatus newStatus) async {
+    String? generatedOtp;
+    if (newStatus == OrderStatus.out_for_delivery) {
+      // Generate a secure 6-digit OTP
+      final random = Random();
+      generatedOtp = (100000 + random.nextInt(900000)).toString();
+    }
+
     // Optimistic local update
     final index = _orders.indexWhere((o) => o.id == orderId);
     if (index >= 0) {
@@ -218,6 +226,9 @@ class OrderProvider with ChangeNotifier {
         paymentMethod: current.paymentMethod,
         createdAt: current.createdAt,
         trackingId: current.trackingId,
+        deliveryOtp: generatedOtp ?? current.deliveryOtp,
+        deliveryLat: current.deliveryLat,
+        deliveryLng: current.deliveryLng,
       );
       notifyListeners();
     }
@@ -225,14 +236,31 @@ class OrderProvider with ChangeNotifier {
     // Sync to Firestore — triggers all active streams
     try {
       if (Firebase.apps.isNotEmpty) {
-        await _firestore.collection('orders').doc(orderId).update({
+        final updates = <String, dynamic>{
           'status': newStatus.toString().split('.').last,
           'updatedAt': FieldValue.serverTimestamp(),
-        });
+        };
+        if (generatedOtp != null) {
+          updates['deliveryOtp'] = generatedOtp;
+        }
+        await _firestore.collection('orders').doc(orderId).update(updates);
       }
     } catch (e) {
       debugPrint('Error syncing status to Firebase: $e');
     }
+  }
+
+  /// Verifies the 6-digit OTP provided by the customer to complete delivery
+  Future<bool> verifyAndDeliverOrder(String orderId, String inputOtp) async {
+    final index = _orders.indexWhere((o) => o.id == orderId);
+    if (index < 0) return false;
+    
+    final order = _orders[index];
+    if (order.deliveryOtp == inputOtp) {
+      await updateOrderStatus(orderId, OrderStatus.delivered);
+      return true;
+    }
+    return false;
   }
 
   Stream<List<OrderModel>> get ordersStream {

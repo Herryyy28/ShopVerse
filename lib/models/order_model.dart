@@ -26,6 +26,9 @@ class OrderModel {
   final String paymentMethod;
   final DateTime createdAt;
   final String? trackingId;
+  final String? deliveryOtp;
+  final double? deliveryLat;
+  final double? deliveryLng;
 
   OrderModel({
     required this.id,
@@ -40,6 +43,9 @@ class OrderModel {
     required this.paymentMethod,
     required this.createdAt,
     this.trackingId,
+    this.deliveryOtp,
+    this.deliveryLat,
+    this.deliveryLng,
   });
 
   Map<String, dynamic> toJson() {
@@ -56,6 +62,9 @@ class OrderModel {
       'paymentMethod': paymentMethod,
       'createdAt': createdAt.toIso8601String(),
       'trackingId': trackingId,
+      'deliveryOtp': deliveryOtp,
+      'deliveryLat': deliveryLat,
+      'deliveryLng': deliveryLng,
     };
   }
 
@@ -83,6 +92,9 @@ class OrderModel {
           ? (DateTime.tryParse(json['createdAt']) ?? DateTime.now())
           : DateTime.now(),
       trackingId: json['trackingId'],
+      deliveryOtp: json['deliveryOtp'],
+      deliveryLat: (json['deliveryLat'] != null) ? (json['deliveryLat'] as num).toDouble() : null,
+      deliveryLng: (json['deliveryLng'] != null) ? (json['deliveryLng'] as num).toDouble() : null,
     );
   }
 }
