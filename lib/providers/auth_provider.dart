@@ -19,7 +19,8 @@ class AuthProvider with ChangeNotifier {
   FirebaseFirestore get _firestore => FirebaseFirestore.instance;
   final LocalAuthentication _localAuth = LocalAuthentication();
   final GoogleSignIn _googleSignIn = GoogleSignIn(
-    clientId: '132949386578-oh1h1l1bibl1k7lf5fsl59iiqrlls7vu.apps.googleusercontent.com',
+    clientId:
+        '132949386578-oh1h1l1bibl1k7lf5fsl59iiqrlls7vu.apps.googleusercontent.com',
   );
 
   bool _isAuthenticated = false;
@@ -51,7 +52,9 @@ class AuthProvider with ChangeNotifier {
               : (cachedRole == 'delivery' ? 'Cached Delivery' : 'Cached User'),
           email: cachedRole == 'admin'
               ? 'admin@demo.com'
-              : (cachedRole == 'delivery' ? 'delivery@demo.com' : 'demo@demo.com'),
+              : (cachedRole == 'delivery'
+                    ? 'delivery@demo.com'
+                    : 'demo@demo.com'),
           role: cachedRole,
           createdAt: DateTime.now(),
         );
@@ -76,7 +79,9 @@ class AuthProvider with ChangeNotifier {
               : (cachedRole == 'delivery' ? 'Cached Delivery' : 'Cached User'),
           email: cachedRole == 'admin'
               ? 'admin@demo.com'
-              : (cachedRole == 'delivery' ? 'delivery@demo.com' : 'demo@demo.com'),
+              : (cachedRole == 'delivery'
+                    ? 'delivery@demo.com'
+                    : 'demo@demo.com'),
           role: cachedRole,
           createdAt: DateTime.now(),
         );
@@ -96,10 +101,10 @@ class AuthProvider with ChangeNotifier {
           // If a demo or mock user is currently logged in, ignore null updates from Firebase Auth
           if (_user != null &&
               (_user!.uid == 'demo_user' ||
-               _user!.uid == 'delivery_user' ||
-               _user!.uid == 'admin_user' ||
-               _user!.uid == 'google_mock_user_123' ||
-               _user!.email.endsWith('@demo.com'))) {
+                  _user!.uid == 'delivery_user' ||
+                  _user!.uid == 'admin_user' ||
+                  _user!.uid == 'google_mock_user_123' ||
+                  _user!.email.endsWith('@demo.com'))) {
             return;
           }
 
@@ -139,7 +144,10 @@ class AuthProvider with ChangeNotifier {
           } else {
             // Wait 1000ms and try to fetch one more time in case of slower Firestore writes
             await Future.delayed(const Duration(milliseconds: 1000));
-            final retryDoc = await _firestore.collection('users').doc(uid).get();
+            final retryDoc = await _firestore
+                .collection('users')
+                .doc(uid)
+                .get();
             if (retryDoc.exists) {
               _user = UserModel.fromJson(retryDoc.data()!);
               _isAuthenticated = true;
@@ -150,8 +158,11 @@ class AuthProvider with ChangeNotifier {
               // Fallback to create a default profile so the app does not crash
               _user = UserModel(
                 uid: firebaseUser.uid,
-                name: firebaseUser.displayName ?? 
-                    (firebaseUser.email != null ? firebaseUser.email!.split('@')[0] : 'User'),
+                name:
+                    firebaseUser.displayName ??
+                    (firebaseUser.email != null
+                        ? firebaseUser.email!.split('@')[0]
+                        : 'User'),
                 email: firebaseUser.email ?? '',
                 phone: firebaseUser.phoneNumber,
                 role: 'customer',
@@ -178,7 +189,11 @@ class AuthProvider with ChangeNotifier {
     }
   }
 
-  Future<String?> signIn(String email, String password, {String role = 'customer'}) async {
+  Future<String?> signIn(
+    String email,
+    String password, {
+    String role = 'customer',
+  }) async {
     try {
       if (email == 'demo@demo.com' ||
           email == 'admin@demo.com' ||
@@ -212,11 +227,17 @@ class AuthProvider with ChangeNotifier {
         return "Firebase is not initialized. Please click 'Demo User', 'Demo Seller', or 'Demo Admin' below to log in.";
       }
 
-      final userCredential = await _auth.signInWithEmailAndPassword(email: email, password: password);
-      
+      final userCredential = await _auth.signInWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+
       // Enforce Role Exclusivity
       if (userCredential.user != null) {
-        final userDoc = await _firestore.collection('users').doc(userCredential.user!.uid).get();
+        final userDoc = await _firestore
+            .collection('users')
+            .doc(userCredential.user!.uid)
+            .get();
         if (userDoc.exists) {
           final existingRole = userDoc.data()?['role'] ?? 'customer';
           if (existingRole != role) {
@@ -238,20 +259,18 @@ class AuthProvider with ChangeNotifier {
       if (Firebase.apps.isEmpty) {
         return "Phone verification requires Firebase. Please log in using a Demo account.";
       }
-      
+
       if (kIsWeb) {
         _webConfirmationResult = await _auth.signInWithPhoneNumber(
           phone,
-          RecaptchaVerifier(
-            auth: FirebaseAuthPlatform.instance,
-          ),
+          RecaptchaVerifier(auth: FirebaseAuthPlatform.instance),
         );
         notifyListeners();
         return null; // Proceed to OTP dialog
       }
-      
+
       final completer = Completer<String?>();
-      
+
       await _auth.verifyPhoneNumber(
         phoneNumber: phone,
         verificationCompleted: (PhoneAuthCredential credential) async {
@@ -283,14 +302,18 @@ class AuthProvider with ChangeNotifier {
           _verificationId = verificationId;
         },
       );
-      
+
       return completer.future;
     } catch (e) {
       return e.toString();
     }
   }
 
-  Future<String?> verifyOtp(String phone, String otp, {String role = 'customer'}) async {
+  Future<String?> verifyOtp(
+    String phone,
+    String otp, {
+    String role = 'customer',
+  }) async {
     try {
       if (kIsWeb) {
         if (_webConfirmationResult == null) {
@@ -339,8 +362,8 @@ class AuthProvider with ChangeNotifier {
         if (!userDoc.exists) {
           _user = UserModel(
             uid: firebaseUser.uid,
-            name: phone.length >= 4 
-                ? 'User ${phone.substring(phone.length - 4)}' 
+            name: phone.length >= 4
+                ? 'User ${phone.substring(phone.length - 4)}'
                 : 'Phone User',
             email: firebaseUser.email ?? '',
             phone: phone,
@@ -378,7 +401,8 @@ class AuthProvider with ChangeNotifier {
           name: 'Mock Google User',
           email: 'mock_google@gmail.com',
           role: role,
-          profileImageUrl: 'https://ui-avatars.com/api/?name=Mock+Google+User&background=5B61F4&color=fff',
+          profileImageUrl:
+              'https://ui-avatars.com/api/?name=Mock+Google+User&background=5B61F4&color=fff',
           createdAt: DateTime.now(),
         );
         _isAdmin = role == 'admin';
@@ -490,7 +514,12 @@ class AuthProvider with ChangeNotifier {
     }
   }
 
-  Future<String?> signUp(String email, String password, String name, {String role = 'customer'}) async {
+  Future<String?> signUp(
+    String email,
+    String password,
+    String name, {
+    String role = 'customer',
+  }) async {
     try {
       if (Firebase.apps.isEmpty) {
         return "Sign up requires Firebase. Please log in using a Demo account.";
