@@ -29,18 +29,18 @@ class AppColors {
   static const Color info = Color(0xFF3B82F6);
   static const Color infoLight = Color(0xFFEFF6FF);
 
-  // ── Light Mode Surfaces ──────────────────────────────────────────────────
-  static const Color backgroundColor = Color(0xFFF5F6FA);
-  static const Color surfaceColor = Colors.white;
-  static const Color surface2 = Color(0xFFF0F2F8);
-  static const Color surface3 = Color(0xFFE8EBF5);
+  // ── iOS Light Mode Surfaces ──────────────────────────────────────────────
+  static const Color backgroundColor = Color(0xFFF2F2F7); // iOS Secondary System Background (Grouped)
+  static const Color surfaceColor = Colors.white; // iOS System Background
+  static const Color surface2 = Color(0xFFF2F2F7);
+  static const Color surface3 = Color(0xFFE5E5EA);
   static const Color cardColor = Colors.white;
 
-  // ── Dark Mode Surfaces ───────────────────────────────────────────────────
-  static const Color darkBackground = Color(0xFF0D0E1A);
-  static const Color darkSurface = Color(0xFF161728);
-  static const Color darkSurface2 = Color(0xFF1E2035);
-  static const Color darkCard = Color(0xFF1A1B2E);
+  // ── iOS Dark Mode Surfaces ───────────────────────────────────────────────
+  static const Color darkBackground = Color(0xFF000000); // iOS System Background
+  static const Color darkSurface = Color(0xFF1C1C1E); // iOS Secondary System Background
+  static const Color darkSurface2 = Color(0xFF2C2C2E); // iOS Tertiary System Background
+  static const Color darkCard = Color(0xFF1C1C1E);
 
   // ── Text ──────────────────────────────────────────────────────────────────
   static const Color textPrimary = Color(0xFF111827);

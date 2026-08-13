@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:provider/provider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -122,14 +123,41 @@ class _HomeScreenState extends State<HomeScreen> {
                 }
               },
               child: CustomScrollView(
-                physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+                physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
                 slivers: [
-                  _buildBlinkitHeader(context),
+                  CupertinoSliverNavigationBar(
+                    largeTitle: const Text('ShopVerse'),
+                    backgroundColor: Theme.of(context).scaffoldBackgroundColor.withOpacity(0.85),
+                    border: null, // No border when scrolled
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Consumer<LocationProvider>(
+                          builder: (context, locationProvider, _) => GestureDetector(
+                            onTap: () => _showLocationPicker(context, locationProvider),
+                            child: Row(
+                              children: [
+                                const Icon(CupertinoIcons.location_solid, size: 16, color: AppColors.primary),
+                                const SizedBox(width: 4),
+                                Text(
+                                  locationProvider.selectedAddress.label,
+                                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.primary),
+                                ),
+                                const Icon(CupertinoIcons.chevron_down, size: 12, color: AppColors.primary),
+                              ],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        const Icon(CupertinoIcons.bell, size: 22, color: AppColors.primary),
+                      ],
+                    ),
+                  ),
                   _buildStickySearch(context),
                   SliverToBoxAdapter(
                     child: Column(
                       children: [
-
+                        const SizedBox(height: 16),
                         const DeliveryEtaBanner(),
                         _buildSmartListBanner(context),
                         _buildAIHub(context),
@@ -1534,43 +1562,34 @@ class _StickySearchDelegate extends SliverPersistentHeaderDelegate {
     double shrinkOffset,
     bool overlapsContent,
   ) {
-    return GestureDetector(
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => const SearchScreen()),
-      ),
-      child: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFF5B61F4), Color(0xFF7C3AED)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      color: Theme.of(context).scaffoldBackgroundColor.withOpacity(0.95), // Slight blur could be used here
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      child: GestureDetector(
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const SearchScreen()),
         ),
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.08),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
+            color: isDark ? const Color(0xFF1C1C1E) : const Color(0xFFE5E5EA), // iOS search bar background
+            borderRadius: BorderRadius.circular(10), // Standard iOS search bar radius
           ),
-          child: const Row(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          child: Row(
             children: [
-              Icon(Icons.search_rounded, color: AppColors.primary, size: 20),
-              SizedBox(width: 10),
+              Icon(CupertinoIcons.search, color: isDark ? const Color(0xFF8E8E93) : const Color(0xFF8E8E93), size: 20),
+              const SizedBox(width: 8),
               Text(
-                'Search products, brands, categories...',
-                style: TextStyle(color: AppColors.textMuted, fontSize: 14),
+                'Search products, brands...',
+                style: TextStyle(
+                  color: isDark ? const Color(0xFF8E8E93) : const Color(0xFF8E8E93),
+                  fontSize: 17,
+                ),
               ),
-              Spacer(),
-              Icon(Icons.mic_none_rounded, color: AppColors.primary, size: 20),
+              const Spacer(),
+              Icon(CupertinoIcons.mic_solid, color: isDark ? const Color(0xFF8E8E93) : const Color(0xFF8E8E93), size: 20),
             ],
           ),
         ),
@@ -1579,11 +1598,10 @@ class _StickySearchDelegate extends SliverPersistentHeaderDelegate {
   }
 
   @override
-  double get maxExtent => 60;
+  double get maxExtent => 56;
   @override
-  double get minExtent => 60;
+  double get minExtent => 56;
   @override
-  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) =>
-      false;
+  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) => false;
 }
 

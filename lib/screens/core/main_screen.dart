@@ -1,4 +1,6 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:shopverse/screens/shop/home_screen.dart';
@@ -17,7 +19,7 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
-  int _selectedIndex = 0;
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   late AnimationController _cartStripController;
   late Animation<double> _cartStripAnim;
 
@@ -47,137 +49,64 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     super.dispose();
   }
 
-  void _onTabTap(int index) {
-    if (_selectedIndex == index) return;
-    HapticFeedback.selectionClick();
-    setState(() => _selectedIndex = index);
-  }
-
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
+      key: _scaffoldKey,
       endDrawer: const CartDrawer(),
       body: Stack(
         children: [
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
-            transitionBuilder: (child, animation) {
-              return FadeTransition(
-                opacity: CurvedAnimation(parent: animation, curve: Curves.easeOut),
-                child: SlideTransition(
-                  position: Tween<Offset>(begin: const Offset(0.02, 0), end: Offset.zero)
-                      .animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic)),
-                  child: child,
+          CupertinoTabScaffold(
+            tabBar: CupertinoTabBar(
+              backgroundColor: isDark 
+                  ? AppColors.darkSurface.withOpacity(0.85) 
+                  : Colors.white.withOpacity(0.85),
+              activeColor: AppColors.primary,
+              inactiveColor: isDark ? const Color(0xFF8E8E93) : const Color(0xFF8E8E93),
+              border: Border(
+                top: BorderSide(
+                  color: isDark ? const Color(0xFF38383A) : const Color(0xFFC6C6C8),
+                  width: 0.5,
                 ),
+              ),
+              items: const [
+                BottomNavigationBarItem(
+                  icon: Icon(CupertinoIcons.house),
+                  activeIcon: Icon(CupertinoIcons.house_fill),
+                  label: 'Home',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(CupertinoIcons.search),
+                  activeIcon: Icon(CupertinoIcons.search),
+                  label: 'Search',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(CupertinoIcons.play_rectangle),
+                  activeIcon: Icon(CupertinoIcons.play_rectangle_fill),
+                  label: 'ShopTok',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(CupertinoIcons.person),
+                  activeIcon: Icon(CupertinoIcons.person_fill),
+                  label: 'Profile',
+                ),
+              ],
+              onTap: (index) {
+                HapticFeedback.selectionClick();
+              },
+            ),
+            tabBuilder: (context, index) {
+              return CupertinoTabView(
+                builder: (context) {
+                  return _screens[index];
+                },
               );
             },
-            child: KeyedSubtree(
-              key: ValueKey<int>(_selectedIndex),
-              child: _screens[_selectedIndex],
-            ),
           ),
           _buildFloatingCartStrip(context),
         ],
-      ),
-      bottomNavigationBar: _buildPremiumNavBar(isDark),
-    );
-  }
-
-  Widget _buildPremiumNavBar(bool isDark) {
-    return Container(
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : Colors.white,
-        border: Border(
-          top: BorderSide(
-            color: isDark ? AppColors.borderDark : AppColors.border,
-            width: 0.5,
-          ),
-        ),
-        boxShadow: isDark
-            ? []
-            : [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.06),
-                  blurRadius: 20,
-                  offset: const Offset(0, -4),
-                ),
-              ],
-      ),
-      child: SafeArea(
-        child: SizedBox(
-          height: 64,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _buildNavItem(0, Icons.home_outlined, Icons.home_rounded, 'Home'),
-              _buildNavItem(1, Icons.search_outlined, Icons.manage_search_rounded, 'Browse'),
-              _buildNavItem(2, Icons.play_circle_outline_rounded, Icons.play_circle_fill_rounded, 'ShopTok'),
-              _buildNavItem(3, Icons.person_outline_rounded, Icons.person_rounded, 'Profile'),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildNavItem(int index, IconData icon, IconData activeIcon, String label) {
-    final isSelected = _selectedIndex == index;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return GestureDetector(
-      onTap: () => _onTabTap(index),
-      behavior: HitTestBehavior.opaque,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 250),
-          curve: Curves.easeOutCubic,
-          padding: EdgeInsets.symmetric(
-            horizontal: isSelected ? 16 : 12,
-            vertical: 8,
-          ),
-          decoration: BoxDecoration(
-            color: isSelected
-                ? (isDark
-                    ? AppColors.primary.withValues(alpha: 0.18)
-                    : AppColors.primaryLight)
-                : Colors.transparent,
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 200),
-                child: Icon(
-                  isSelected ? activeIcon : icon,
-                  key: ValueKey(isSelected),
-                  color: isSelected ? AppColors.primary : AppColors.textMuted,
-                  size: 22,
-                ),
-              ),
-              AnimatedSize(
-                duration: const Duration(milliseconds: 220),
-                curve: Curves.easeOutCubic,
-                child: isSelected
-                    ? Padding(
-                        padding: const EdgeInsets.only(left: 6),
-                        child: Text(
-                          label,
-                          style: const TextStyle(
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 13,
-                          ),
-                        ),
-                      )
-                    : const SizedBox.shrink(),
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }
@@ -194,7 +123,7 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
         }
 
         return Positioned(
-          bottom: 80,
+          bottom: 100, // Above the CupertinoTabBar (which is roughly 50-80px depending on safe area)
           left: 16,
           right: 16,
           child: ScaleTransition(
@@ -203,101 +132,62 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
               opacity: _cartStripAnim,
               child: hasItems
                   ? GestureDetector(
-                      onTap: () => Scaffold.of(context).openEndDrawer(),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-                        decoration: BoxDecoration(
-                          gradient: AppColors.primaryGradient,
-                          borderRadius: BorderRadius.circular(20),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.primary.withValues(alpha: 0.4),
-                              blurRadius: 20,
-                              spreadRadius: -2,
-                              offset: const Offset(0, 8),
+                      onTap: () => _scaffoldKey.currentState?.openEndDrawer(),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(16),
+                        child: BackdropFilter(
+                          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                            decoration: BoxDecoration(
+                              color: AppColors.primary.withOpacity(0.9),
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: Colors.white.withOpacity(0.2), width: 0.5),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.primary.withOpacity(0.3),
+                                  blurRadius: 15,
+                                  offset: const Offset(0, 5),
+                                ),
+                              ],
                             ),
-                          ],
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.2),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Stack(
-                                clipBehavior: Clip.none,
-                                children: [
-                                  const Icon(Icons.shopping_bag_outlined, color: Colors.white, size: 20),
-                                  Positioned(
-                                    top: -7,
-                                    right: -7,
-                                    child: AnimatedSwitcher(
-                                      duration: const Duration(milliseconds: 250),
-                                      transitionBuilder: (child, anim) => ScaleTransition(scale: anim, child: child),
-                                      child: Container(
-                                        key: ValueKey(cart.itemCount),
-                                        width: 16,
-                                        height: 16,
-                                        decoration: BoxDecoration(
-                                          color: AppColors.accent,
-                                          shape: BoxShape.circle,
-                                          border: Border.all(color: Colors.white, width: 1.5),
-                                        ),
-                                        child: Center(
-                                          child: Text(
-                                            '${cart.itemCount}',
-                                            style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w900),
-                                          ),
-                                        ),
+                            child: Row(
+                              children: [
+                                const Icon(CupertinoIcons.bag, color: Colors.white, size: 22),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        '${cart.itemCount} ${cart.itemCount == 1 ? "item" : "items"}',
+                                        style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w500),
                                       ),
-                                    ),
+                                      Text(
+                                        '₹${cart.totalAmount.toInt()}',
+                                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 15),
+                                      ),
+                                    ],
                                   ),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    '${cart.itemCount} ${cart.itemCount == 1 ? "item" : "items"} in bag',
-                                    style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.w500),
+                                ),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withOpacity(0.2),
+                                    borderRadius: BorderRadius.circular(8),
                                   ),
-                                  AnimatedSwitcher(
-                                    duration: const Duration(milliseconds: 300),
-                                    transitionBuilder: (child, anim) => SlideTransition(
-                                      position: Tween<Offset>(begin: const Offset(0, -0.5), end: Offset.zero)
-                                          .animate(CurvedAnimation(parent: anim, curve: Curves.easeOutCubic)),
-                                      child: FadeTransition(opacity: anim, child: child),
-                                    ),
-                                    child: Text(
-                                      '₹${cart.totalAmount.toInt()}',
-                                      key: ValueKey(cart.totalAmount.toInt()),
-                                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 17),
-                                    ),
+                                  child: const Row(
+                                    children: [
+                                      Text('View', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13)),
+                                      SizedBox(width: 4),
+                                      Icon(CupertinoIcons.chevron_right, color: Colors.white, size: 12),
+                                    ],
                                   ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.2),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: const Row(
-                                children: [
-                                  Text('View Bag', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13)),
-                                  SizedBox(width: 4),
-                                  Icon(Icons.arrow_forward_ios_rounded, color: Colors.white, size: 12),
-                                ],
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
                       ),
                     )

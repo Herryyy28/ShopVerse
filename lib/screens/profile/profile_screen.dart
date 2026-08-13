@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
 import 'package:shopverse/providers/auth_provider.dart';
 import 'package:shopverse/providers/theme_provider.dart';
@@ -582,33 +583,15 @@ class _SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 4, bottom: 8),
-            child: Text(
-              label,
-              style: const TextStyle(
-                fontSize: 10.5,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textMuted,
-                letterSpacing: 0.8,
-              ),
-            ),
-          ),
-          Container(
-            decoration: BoxDecoration(
-              color: isDark ? AppColors.darkCard : Colors.white,
-              borderRadius: BorderRadius.circular(AppRadius.xl),
-              boxShadow: AppShadow.sm,
-            ),
-            child: Column(children: children),
-          ),
-        ],
+    return CupertinoListSection.insetGrouped(
+      header: Text(label, style: const TextStyle(fontSize: 13)),
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      backgroundColor: Colors.transparent,
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF1C1C1E) : Colors.white,
+        borderRadius: BorderRadius.circular(10),
       ),
+      children: children,
     );
   }
 }
@@ -626,55 +609,31 @@ class _MenuItem extends StatelessWidget {
     required this.iconBg,
     required this.iconColor,
     required this.onTap,
-    this.isLast = false,
+    this.isLast = false, // Kept for compatibility but not strictly needed
   });
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Column(
-      children: [
-        Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.vertical(
-              top: const Radius.circular(0),
-              bottom: isLast ? const Radius.circular(AppRadius.xl) : Radius.zero,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(color: iconBg, borderRadius: BorderRadius.circular(10)),
-                    child: Icon(icon, size: 18, color: iconColor),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Text(
-                      label,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 14,
-                        color: isDark ? Colors.white : AppColors.textPrimary,
-                      ),
-                    ),
-                  ),
-                  const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textMuted),
-                ],
-              ),
-            ),
-          ),
+    return CupertinoListTile(
+      leadingSize: 28,
+      leading: Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          color: iconBg,
+          borderRadius: BorderRadius.circular(6),
         ),
-        if (!isLast)
-          Divider(
-            height: 1,
-            indent: 56,
-            color: isDark ? AppColors.borderDark : AppColors.border,
-          ),
-      ],
+        child: Icon(icon, size: 16, color: iconColor),
+      ),
+      title: Text(
+        label,
+        style: TextStyle(
+          color: isDark ? Colors.white : Colors.black,
+          fontSize: 17,
+        ),
+      ),
+      trailing: const CupertinoListTileChevron(),
+      onTap: onTap,
     );
   }
 }
@@ -684,42 +643,32 @@ class _ThemeToggleItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final themeProvider = Provider.of<ThemeProvider>(context);
     final isDark = themeProvider.isDarkMode;
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          child: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: AppColors.primaryLight,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(
-                  isDark ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
-                  size: 18,
-                  color: AppColors.primary,
-                ),
-              ),
-              const SizedBox(width: 14),
-              const Expanded(
-                child: Text('Dark Mode', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-              ),
-              Switch(
-                value: isDark,
-                onChanged: (v) => themeProvider.toggleTheme(v),
-                activeThumbColor: AppColors.primary,
-              ),
-            ],
-          ),
+    return CupertinoListTile(
+      leadingSize: 28,
+      leading: Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          color: AppColors.primaryLight,
+          borderRadius: BorderRadius.circular(6),
         ),
-        Divider(
-          height: 1,
-          indent: 56,
-          color: Theme.of(context).brightness == Brightness.dark ? AppColors.borderDark : AppColors.border,
+        child: Icon(
+          isDark ? CupertinoIcons.moon_fill : CupertinoIcons.sun_max_fill,
+          size: 16,
+          color: AppColors.primary,
         ),
-      ],
+      ),
+      title: Text(
+        'Dark Mode',
+        style: TextStyle(
+          color: isDark ? Colors.white : Colors.black,
+          fontSize: 17,
+        ),
+      ),
+      trailing: CupertinoSwitch(
+        value: isDark,
+        onChanged: (v) => themeProvider.toggleTheme(v),
+        activeColor: CupertinoColors.activeGreen,
+      ),
     );
   }
 }
