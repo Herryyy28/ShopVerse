@@ -15,5 +15,13 @@ class AppRadius {
   static final BorderRadius lRadius = BorderRadius.circular(l);
   static final BorderRadius xlRadius = BorderRadius.circular(xl);
   static final BorderRadius xxlRadius = BorderRadius.circular(xxl);
-  static final BorderRadius pillRadius = BorderRadius.circular(pill);
+  static const double sm = 12.0;
+  static const double md = 16.0;
+  static const double lg = 20.0;
+  static const double full = 999.0;
+  
+  static final BorderRadius smRadius = BorderRadius.circular(sm);
+  static final BorderRadius mdRadius = BorderRadius.circular(md);
+  static final BorderRadius lgRadius = BorderRadius.circular(lg);
+  static final BorderRadius fullRadius = BorderRadius.circular(full);
 }

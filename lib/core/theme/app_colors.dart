@@ -48,9 +48,21 @@ class AppColors {
     end: Alignment.bottomRight,
   );
   
+  // ── Compatibility & Aliases ──────────────────────────────────────────────
+  static const Color backgroundColor = background;
+  static const Color surfaceColor = surface;
+  static const Color surface2 = surfaceElevated;
+  static const Color darkSurface2 = darkSurfaceElevated;
+  static const Color darkCard = darkSurface;
+  static const Color border = separator;
+  static const Color borderDark = darkSeparator;
+  static const Color brandRed = Color(0xFFE23744);
+  static const Color successLight = Color(0xFFE8F5E9);
+  static const Color textMuted = textSecondary;
   static const LinearGradient heroGradient = LinearGradient(
     colors: [Color(0xFF5B61F4), Color(0xFF8B5CF6)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
+  static const LinearGradient primaryGradient = heroGradient;
 }
