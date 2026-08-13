@@ -21,6 +21,8 @@ import 'package:shopverse/widgets/drag_to_buy_slider.dart';
 import 'package:shopverse/screens/shop/vendor_profile_screen.dart';
 import 'package:shopverse/widgets/digital_wrapper_dialog.dart';
 import 'package:shopverse/widgets/review_section_widget.dart';
+import 'package:shopverse/screens/shop/widgets/product_gallery.dart';
+import 'package:shopverse/screens/shop/widgets/product_action_bar.dart';
 
 class ProductDetailsScreen extends StatefulWidget {
   final Product product;
@@ -154,7 +156,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
         controller: _scrollController,
         physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
         slivers: [
-          _ProductImageCarouselSliver(
+          ProductGallery(
             allImages: allImages,
             pageController: _pageController,
             currentImageIndex: _currentImageIndex,
@@ -239,7 +241,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
           ),
         ],
       ),
-      bottomNavigationBar: _ActionBottomBar(product: product),
+      bottomNavigationBar: ProductActionBar(product: product),
     );
   }
 
@@ -321,7 +323,6 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
     );
   }
 }
-
 class _GlassIconAction extends StatelessWidget {
   final IconData icon;
   final Color color;
@@ -341,133 +342,6 @@ class _GlassIconAction extends StatelessWidget {
           boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 15, spreadRadius: 1)],
         ),
         child: Icon(icon, color: color, size: 20),
-      ),
-    );
-  }
-}
-
-class _ProductImageCarouselSliver extends StatelessWidget {
-  final List<String> allImages;
-  final PageController pageController;
-  final int currentImageIndex;
-  final ValueChanged<int> onPageChanged;
-  final Product product;
-  final String? currentARModelUrl;
-
-  const _ProductImageCarouselSliver({
-    required this.allImages,
-    required this.pageController,
-    required this.currentImageIndex,
-    required this.onPageChanged,
-    required this.product,
-    this.currentARModelUrl,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return SliverAppBar(
-      expandedHeight: 450,
-      backgroundColor: Colors.transparent,
-      automaticallyImplyLeading: false,
-      flexibleSpace: FlexibleSpaceBar(
-        background: Stack(
-          children: [
-            PageView.builder(
-              controller: pageController,
-              itemCount: allImages.length,
-              onPageChanged: onPageChanged,
-              itemBuilder: (context, index) {
-                return Container(
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [Color(0xFFFAFAFA), Color(0xFFF3F4F6)],
-                    ),
-                  ),
-                  child: Hero(
-                    tag: index == 0 ? 'product-${product.id}' : 'product-img-$index',
-                    child: CachedNetworkImage(
-                      imageUrl: allImages[index],
-                      fit: BoxFit.contain,
-                      placeholder: (c, u) => const Center(child: CircularProgressIndicator(color: AppColors.brandRed)),
-                      errorWidget: (c, u, e) => const Icon(Icons.shopping_bag_outlined, size: 100, color: Colors.black12),
-                    ),
-                  ),
-                );
-              },
-            ),
-            
-            Positioned(
-              bottom: 40,
-              left: 0,
-              right: 0,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(
-                  allImages.length,
-                  (index) => AnimatedContainer(
-                    duration: const Duration(milliseconds: 300),
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    width: currentImageIndex == index ? 24 : 8,
-                    height: 8,
-                    decoration: BoxDecoration(
-                      color: currentImageIndex == index ? AppColors.brandRed : Colors.black.withOpacity(0.15),
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-
-            Positioned(
-              right: 20,
-              bottom: 60,
-              child: Column(
-                children: [
-                  if (product.view360Url != null)
-                    _buildMediaCircle(Icons.threesixty, '360°', context, () {
-                      final mock360Images = List.generate(8, (index) => 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&q=80');
-                      showDialog(context: context, builder: (_) => View360Dialog(imageList: mock360Images));
-                    }),
-                  if (currentARModelUrl != null) const SizedBox(height: 12),
-                  if (currentARModelUrl != null)
-                    _buildMediaCircle(Icons.view_in_ar, 'AR', context, () {
-                      showDialog(context: context, builder: (_) => ARPreviewDialog(modelUrl: currentARModelUrl!, productName: product.name));
-                    }),
-                  if (product.videoUrl != null) const SizedBox(height: 12),
-                  if (product.videoUrl != null)
-                    _buildMediaCircle(Icons.play_circle_outline, 'Video', context, () {
-                      showDialog(context: context, builder: (_) => VideoPreviewDialog(videoUrl: product.videoUrl!));
-                    }),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildMediaCircle(IconData icon, String label, BuildContext context, VoidCallback onTap) {
-    return GestureDetector(
-      onTap: () {
-        HapticFeedback.mediumImpact();
-        onTap();
-      },
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.9),
-          shape: BoxShape.circle,
-          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.08), blurRadius: 15, spreadRadius: 1)],
-        ),
-        child: Column(
-          children: [
-            Icon(icon, color: AppColors.brandRed, size: 24),
-            Text(label, style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: AppColors.textPrimary)),
-          ],
-        ),
       ),
     );
   }
@@ -1045,60 +919,3 @@ class _ReferralSection extends StatelessWidget {
   }
 }
 
-class _ActionBottomBar extends StatelessWidget {
-  final Product product;
-  const _ActionBottomBar({required this.product});
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 40),
-          decoration: BoxDecoration(color: Colors.white.withOpacity(0.85), border: Border(top: BorderSide(color: Colors.black.withOpacity(0.05)))),
-          child: Row(
-            children: [
-              Consumer<CartProvider>(
-                builder: (context, cart, _) {
-                  final isInCart = cart.items.containsKey(product.id);
-                  return GestureDetector(
-                    onTap: () {
-                      HapticFeedback.mediumImpact();
-                      if (!isInCart) {
-                        cart.addItem(product);
-                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Added to cart! 🛒'), behavior: SnackBarBehavior.floating));
-                      }
-                    },
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 300),
-                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-                      decoration: BoxDecoration(
-                        color: isInCart ? Colors.green.withOpacity(0.1) : Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: isInCart ? Colors.green.withOpacity(0.3) : Colors.black.withOpacity(0.1), width: 2),
-                      ),
-                      child: Icon(isInCart ? Icons.check_rounded : Icons.shopping_bag_outlined, color: isInCart ? Colors.green : AppColors.textPrimary),
-                    ),
-                  );
-                },
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: GestureDetector(
-                  onTap: () { HapticFeedback.heavyImpact(); },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 18),
-                    decoration: BoxDecoration(color: AppColors.brandRed, borderRadius: BorderRadius.circular(20), boxShadow: [BoxShadow(color: AppColors.brandRed.withOpacity(0.3), blurRadius: 20, offset: const Offset(0, 8))]),
-                    alignment: Alignment.center,
-                    child: const Text('BUY NOW', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 16, letterSpacing: 1.5)),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}

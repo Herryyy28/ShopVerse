@@ -19,7 +19,9 @@ import 'package:shopverse/widgets/custom_button.dart';
 import 'package:shopverse/widgets/custom_text_field.dart';
 import 'package:shopverse/widgets/delivery_eta_banner.dart';
 
-import 'package:shopverse/widgets/product_card.dart';
+import 'package:shopverse/screens/shop/mystery_box_screen.dart';
+import 'package:shopverse/widgets/premium_product_card.dart';
+import 'package:shopverse/screens/shop/shared_cart_screen.dart';
 import 'package:shopverse/screens/shop/shoppable_feed_screen.dart';
 import 'package:shopverse/screens/shop/smart_list_screen.dart';
 
@@ -552,8 +554,10 @@ class _HomeScreenState extends State<HomeScreen> {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         itemCount: recommendations.length,
-        itemBuilder: (context, i) =>
-            ProductCard(product: recommendations[i]),
+        itemBuilder: (context, i) => SizedBox(
+          width: 160,
+          child: PremiumProductCard(product: recommendations[i], isCompact: true),
+        ),
       ),
     );
   }
@@ -1151,7 +1155,10 @@ class _HomeScreenState extends State<HomeScreen> {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         itemCount: products.length,
-        itemBuilder: (context, i) => ProductCard(product: products[i]),
+        itemBuilder: (context, i) => SizedBox(
+          width: 160,
+          child: PremiumProductCard(product: products[i], isCompact: true),
+        ),
       ),
     );
   }
@@ -1298,7 +1305,7 @@ class _HomeScreenState extends State<HomeScreen> {
           mainAxisSpacing: 16,
         ),
         itemCount: products.length,
-        itemBuilder: (context, i) => ProductCard(product: products[i]),
+        itemBuilder: (context, i) => PremiumProductCard(product: products[i]),
       ),
     );
   }
