@@ -7,8 +7,8 @@ import 'package:shopverse/models/product.dart';
 import 'package:shopverse/providers/cart_provider.dart';
 import 'package:shopverse/providers/wishlist_provider.dart';
 import 'package:shopverse/screens/shop/product_details_screen.dart';
-import 'package:shopverse/utils/app_colors.dart';
-import 'package:shopverse/utils/app_spacing.dart';
+import 'package:shopverse/core/theme/app_colors.dart';
+import 'package:shopverse/core/theme/app_spacing.dart';
 
 class ProductCard extends StatefulWidget {
   final Product product;

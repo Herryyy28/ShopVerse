@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:shopverse/utils/app_colors.dart';
+import 'package:shopverse/core/theme/app_colors.dart';
 
 class BargainArenaWidget extends StatefulWidget {
   final double originalPrice;

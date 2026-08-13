@@ -7,7 +7,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shopverse/providers/cart_provider.dart';
 import 'package:shopverse/providers/coupon_provider.dart';
 import 'package:shopverse/models/product.dart';
-import 'package:shopverse/utils/app_colors.dart';
+import 'package:shopverse/core/theme/app_colors.dart';
 import 'package:shopverse/screens/checkout/coupons_screen.dart';
 
 class CartScreen extends StatelessWidget {

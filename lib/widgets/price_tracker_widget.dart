@@ -1,5 +1,8 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:shopverse/utils/app_colors.dart';
+import 'package:shopverse/core/theme/app_colors.dart';
+import 'package:shopverse/core/theme/app_typography.dart';
+import 'package:shopverse/widgets/premium_card.dart';
 
 
 class PriceTrackerWidget extends StatefulWidget {
@@ -49,34 +52,29 @@ class _PriceTrackerWidgetState extends State<PriceTrackerWidget> {
       widget.currentPrice,
     ];
 
-    return Container(
+    return PremiumCard(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E1E2F) : Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.black.withValues(alpha: 0.05)),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.show_chart, color: Colors.green),
+              const Icon(CupertinoIcons.chart_bar_alt_fill, color: AppColors.success),
               const SizedBox(width: 8),
-              const Text(
-                'Price History (Last 30 Days)',
-                style: TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
+              Text(
+                'Price History (30 Days)',
+                style: AppTypography.headline(isDark),
               ),
               const Spacer(),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: Colors.green.withValues(alpha: 0.1),
+                  color: AppColors.success.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: const Text(
                   'BEST PRICE NOW',
-                  style: TextStyle(color: Colors.green, fontWeight: FontWeight.bold, fontSize: 8),
+                  style: TextStyle(color: AppColors.success, fontWeight: FontWeight.bold, fontSize: 9),
                 ),
               ),
             ],
@@ -98,25 +96,58 @@ class _PriceTrackerWidgetState extends State<PriceTrackerWidget> {
           ),
           const SizedBox(height: 16),
 
+          // Buy Now vs Wait AI Suggestion (Phase 10)
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: isDark ? AppColors.success.withOpacity(0.05) : AppColors.success.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.success.withOpacity(0.2)),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(CupertinoIcons.sparkles, color: AppColors.success, size: 20),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('AI Decision: Buy Now', style: AppTypography.headline(isDark).copyWith(color: AppColors.success)),
+                      const SizedBox(height: 4),
+                      Text(
+                        'This item is currently at its 30-day low. Historically, prices rise by 10-15% next week. We recommend purchasing now.',
+                        style: AppTypography.caption(isDark),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+
           // Price alerts section
-          const Divider(),
-          const SizedBox(height: 8),
+          const Divider(height: 24),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('Price Drop Alerts', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                  Text(
-                    'Get notified if the price goes below threshold',
-                    style: TextStyle(color: isDark ? Colors.white60 : AppColors.textSecondary, fontSize: 10),
-                  ),
-                ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Price Drop Alerts', style: AppTypography.headline(isDark)),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Get notified if the price goes below threshold',
+                      style: AppTypography.caption(isDark),
+                    ),
+                  ],
+                ),
               ),
-              Switch(
+              CupertinoSwitch(
                 value: _alertEnabled,
-                activeThumbColor: AppColors.primary,
+                activeColor: AppColors.primary,
                 onChanged: (val) {
                   setState(() {
                     _alertEnabled = val;
@@ -125,7 +156,7 @@ class _PriceTrackerWidgetState extends State<PriceTrackerWidget> {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text('Alert configured for price: ₹${_priceThresholdController.text}!'),
-                        backgroundColor: Colors.green,
+                        backgroundColor: AppColors.success,
                         behavior: SnackBarBehavior.floating,
                       ),
                     );
@@ -138,18 +169,18 @@ class _PriceTrackerWidgetState extends State<PriceTrackerWidget> {
             const SizedBox(height: 12),
             Row(
               children: [
-                const Text('Alert threshold: ₹', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                const SizedBox(width: 4),
+                Text('Alert threshold: ₹', style: AppTypography.headline(isDark)),
+                const SizedBox(width: 8),
                 SizedBox(
-                  width: 80,
-                  height: 36,
-                  child: TextField(
+                  width: 100,
+                  child: CupertinoTextField(
                     controller: _priceThresholdController,
                     keyboardType: TextInputType.number,
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
-                    decoration: const InputDecoration(
-                      contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                      border: OutlineInputBorder(),
+                    style: AppTypography.headline(isDark),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: isDark ? AppColors.darkSurface2 : AppColors.surface2,
+                      borderRadius: BorderRadius.circular(8),
                     ),
                   ),
                 ),
@@ -157,7 +188,7 @@ class _PriceTrackerWidgetState extends State<PriceTrackerWidget> {
                 const Expanded(
                   child: Text(
                     'Target drop config active',
-                    style: TextStyle(color: Colors.green, fontSize: 10, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: AppColors.success, fontSize: 10, fontWeight: FontWeight.bold),
                   ),
                 ),
               ],

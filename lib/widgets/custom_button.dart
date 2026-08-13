@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:shopverse/utils/app_colors.dart';
+import 'package:shopverse/core/theme/app_colors.dart';
 
 class CustomButton extends StatefulWidget {
   final String text;

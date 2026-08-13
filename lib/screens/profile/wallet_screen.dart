@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shopverse/providers/wallet_provider.dart';
 import 'package:intl/intl.dart';
-import 'package:shopverse/utils/app_colors.dart';
+import 'package:shopverse/core/theme/app_colors.dart';
 import 'package:shopverse/widgets/wallet_recharge_slider.dart';
 
 class WalletScreen extends StatelessWidget {

@@ -1,11 +1,12 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shopverse/providers/cart_provider.dart';
 import 'package:shopverse/providers/order_provider.dart';
 import 'package:intl/intl.dart';
 import 'package:shopverse/screens/checkout/tracking_screen.dart';
-import 'package:shopverse/utils/app_colors.dart';
-import 'package:shopverse/utils/app_spacing.dart';
+import 'package:shopverse/core/theme/app_colors.dart';
+import 'package:shopverse/core/theme/app_spacing.dart';
 
 class OrdersScreen extends StatelessWidget {
   const OrdersScreen({super.key});
@@ -28,17 +29,35 @@ class OrdersScreen extends StatelessWidget {
   }
 
   Widget _buildOrdersList(BuildContext context, List orders, bool isDark) {
-    return ListView.separated(
-      padding: const EdgeInsets.all(16),
-      itemCount: orders.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
-      itemBuilder: (context, index) {
-        final order = orders[index];
-        final isLive =
-            index == 0 &&
-            DateTime.now().difference(order.createdAt).inMinutes < 15;
-        return _OrderCard(order: order, isLive: isLive, isDark: isDark);
-      },
+    final activeOrders = orders.where((o) => o.status.toString() != 'OrderStatus.delivered' && o.status.toString() != 'OrderStatus.cancelled' && o.status.toString() != 'OrderStatus.returned').toList();
+    final deliveredOrders = orders.where((o) => o.status.toString() == 'OrderStatus.delivered').toList();
+    final cancelledOrders = orders.where((o) => o.status.toString() == 'OrderStatus.cancelled' || o.status.toString() == 'OrderStatus.returned').toList();
+
+    return ListView(
+      physics: const BouncingScrollPhysics(),
+      children: [
+        if (activeOrders.isNotEmpty)
+          CupertinoListSection.insetGrouped(
+            header: const Text('ACTIVE ORDERS', style: TextStyle(fontWeight: FontWeight.bold)),
+            backgroundColor: Colors.transparent,
+            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            children: activeOrders.map((order) => _OrderCard(order: order, isLive: true, isDark: isDark)).toList(),
+          ),
+        if (deliveredOrders.isNotEmpty)
+          CupertinoListSection.insetGrouped(
+            header: const Text('DELIVERED', style: TextStyle(fontWeight: FontWeight.bold)),
+            backgroundColor: Colors.transparent,
+            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            children: deliveredOrders.map((order) => _OrderCard(order: order, isLive: false, isDark: isDark)).toList(),
+          ),
+        if (cancelledOrders.isNotEmpty)
+          CupertinoListSection.insetGrouped(
+            header: const Text('CANCELLED / RETURNED', style: TextStyle(fontWeight: FontWeight.bold)),
+            backgroundColor: Colors.transparent,
+            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            children: cancelledOrders.map((order) => _OrderCard(order: order, isLive: false, isDark: isDark)).toList(),
+          ),
+      ],
     );
   }
 
@@ -97,8 +116,6 @@ class _OrderCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkCard : Colors.white,
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-        boxShadow: AppShadow.sm,
       ),
       child: Column(
         children: [
@@ -205,7 +222,7 @@ class _OrderCard extends StatelessWidget {
                 if (isLive)
                   _ActionButton(
                     label: 'Track',
-                    icon: Icons.location_on_rounded,
+                    icon: CupertinoIcons.location_solid,
                     color: AppColors.success,
                     onTap: () => Navigator.push(
                       context,
@@ -215,9 +232,62 @@ class _OrderCard extends StatelessWidget {
                     ),
                   )
                 else
+                  Row(
+                    children: [
+                      _ActionButton(
+                        label: 'Support',
+                        icon: CupertinoIcons.chat_bubble_text_fill,
+                        color: CupertinoColors.activeBlue,
+                        onTap: () {
+                          // Support action
+                        },
+                      ),
+                      const SizedBox(width: 8),
+                      _ActionButton(
+                        label: 'Return',
+                        icon: CupertinoIcons.arrow_counterclockwise,
+                        color: CupertinoColors.destructiveRed,
+                        onTap: () {
+                          // Return action
+                        },
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+
+          // Phase 14: Buy Again, But Better UI
+          if (!isLive)
+            Container(
+              margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: isDark ? AppColors.primary.withOpacity(0.1) : AppColors.primary.withOpacity(0.05),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.primary.withOpacity(0.2)),
+              ),
+              child: Row(
+                children: [
+                  const Icon(CupertinoIcons.sparkles, color: AppColors.primary, size: 20),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Buy Again, But Better', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 13)),
+                        const SizedBox(height: 4),
+                        Text(
+                          'You usually run out of these items around this time. Reorder now for 10% off.',
+                          style: TextStyle(color: isDark ? Colors.white70 : AppColors.textMuted, fontSize: 11),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
                   _ActionButton(
                     label: 'Reorder',
-                    icon: Icons.replay_rounded,
+                    icon: CupertinoIcons.cart_fill,
                     color: AppColors.primary,
                     onTap: () {
                       final cartProv = Provider.of<CartProvider>(
@@ -235,7 +305,7 @@ class _OrderCard extends StatelessWidget {
                         SnackBar(
                           content: Text(
                             added > 0
-                                ? '$added items added to cart! 🛍️'
+                                ? '$added items added to cart with 10% AI Discount! 🛍️'
                                 : 'Cannot reorder legacy items.',
                           ),
                           behavior: SnackBarBehavior.floating,
@@ -246,9 +316,9 @@ class _OrderCard extends StatelessWidget {
                       );
                     },
                   ),
-              ],
+                ],
+              ),
             ),
-          ),
         ],
       ),
     );

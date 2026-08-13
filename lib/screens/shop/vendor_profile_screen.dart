@@ -4,7 +4,7 @@ import 'package:shopverse/models/product.dart';
 import 'package:shopverse/models/user_model.dart';
 import 'package:shopverse/providers/product_provider.dart';
 import 'package:shopverse/providers/user_provider.dart';
-import 'package:shopverse/utils/app_colors.dart';
+import 'package:shopverse/core/theme/app_colors.dart';
 import 'package:shopverse/widgets/product_card.dart';
 
 class VendorProfileScreen extends StatelessWidget {

@@ -1,6 +1,9 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-import 'package:shopverse/utils/app_colors.dart';
+import 'package:shopverse/core/theme/app_colors.dart';
+import 'package:shopverse/core/theme/app_typography.dart';
+import 'package:shopverse/widgets/premium_card.dart';
 
 class LiveTrackingScreen extends StatefulWidget {
   final String orderId;
@@ -48,7 +51,7 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
       const Polyline(
         polylineId: PolylineId('route'),
         points: [_storeLocation, _deliveryLocation],
-        color: AppColors.brandRed,
+        color: AppColors.primary,
         width: 5,
       ),
     );
@@ -56,13 +59,10 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Order #${widget.orderId} Tracking', style: const TextStyle(fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black,
-        elevation: 0,
-      ),
+      backgroundColor: isDark ? AppColors.darkBackground : AppColors.backgroundColor,
       body: Stack(
         children: [
           GoogleMap(
@@ -77,36 +77,52 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> {
             },
           ),
           Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: CupertinoNavigationBar(
+              backgroundColor: isDark 
+                  ? AppColors.darkBackground.withOpacity(0.85) 
+                  : AppColors.backgroundColor.withOpacity(0.85),
+              middle: Text('Live Tracking', style: AppTypography.headline(isDark)),
+            ),
+          ),
+          Positioned(
             bottom: 24,
             left: 16,
             right: 16,
-            child: Container(
+            child: PremiumCard(
               padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 10)],
-              ),
               child: Row(
                 children: [
-                  CircleAvatar(
-                    backgroundColor: Colors.green[50],
-                    child: const Icon(Icons.directions_bike, color: Colors.green),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.success.withOpacity(0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(CupertinoIcons.car_detailed, color: AppColors.success),
                   ),
                   const SizedBox(width: 16),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text('Rahul Sharma', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
-                        Text('On the way • 4 mins away', style: TextStyle(color: Colors.grey, fontSize: 12)),
+                        Text('Rahul Sharma', style: AppTypography.headline(isDark)),
+                        Text('On the way • 4 mins away', style: AppTypography.caption(isDark)),
                       ],
                     ),
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.phone_outlined, color: AppColors.primary),
-                    onPressed: () {},
+                  Container(
+                    decoration: BoxDecoration(
+                      color: isDark ? AppColors.darkSurface2 : AppColors.surface2,
+                      shape: BoxShape.circle,
+                    ),
+                    child: IconButton(
+                      icon: const Icon(CupertinoIcons.phone_fill, color: AppColors.primary),
+                      onPressed: () {},
+                    ),
                   ),
                 ],
               ),

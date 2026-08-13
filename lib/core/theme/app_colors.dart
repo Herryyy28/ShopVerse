@@ -1,0 +1,56 @@
+import 'package:flutter/material.dart';
+
+class AppColors {
+  // ── Brand Core ───────────────────────────────────────────────────────────
+  static const Color primary = Color(0xFF5B61F4); // Main brand color
+  static const Color secondary = Color(0xFF8B5CF6); // For secondary actions
+  static const Color accent = Color(0xFFFF6B35); // Call to action
+  
+  // ── Backgrounds & Surfaces (Light) ─────────────────────────────────────────
+  static const Color background = Color(0xFFF9F9FA); // 80% warm/soft white
+  static const Color surface = Colors.white; 
+  static const Color surfaceElevated = Color(0xFFF0F0F3); // slightly tinted
+  
+  // ── Backgrounds & Surfaces (Dark) ──────────────────────────────────────────
+  static const Color darkBackground = Color(0xFF121212); // Deep charcoal
+  static const Color darkSurface = Color(0xFF1E1E1E); // Elevated surface
+  static const Color darkSurfaceElevated = Color(0xFF2C2C2E);
+
+  // ── Text & Typography (Light) ─────────────────────────────────────────────
+  static const Color textPrimary = Color(0xFF111827); // Near-black
+  static const Color textSecondary = Color(0xFF6B7280); // Cool muted grey
+  static const Color textTertiary = Color(0xFF9CA3AF); 
+  
+  // ── Text & Typography (Dark) ──────────────────────────────────────────────
+  static const Color darkTextPrimary = Color(0xFFF9FAFB);
+  static const Color darkTextSecondary = Color(0xFF9CA3AF);
+  static const Color darkTextTertiary = Color(0xFF6B7280);
+
+  // ── Separators & Borders ──────────────────────────────────────────────────
+  static const Color separator = Color(0xFFE5E5EA);
+  static const Color darkSeparator = Color(0xFF38383A);
+
+  // ── Semantic Status Colors ───────────────────────────────────────────────
+  static const Color success = Color(0xFF34C759); // iOS-like green
+  static const Color warning = Color(0xFFFF9500); // iOS-like orange
+  static const Color error = Color(0xFFFF3B30); // iOS-like red
+  static const Color info = Color(0xFF007AFF); // iOS-like blue
+
+  // ── Specialized Accents (5%) ─────────────────────────────────────────────
+  static const Color discount = Color(0xFFFF3B30); // Vibrant red for sales
+  static const Color aiAccent = Color(0xFFBF5AF2); // Purple for AI
+  static const Color deliveryAccent = Color(0xFF34C759); // Green for delivery
+
+  // ── Specific Gradients ───────────────────────────────────────────────────
+  static const LinearGradient aiGradient = LinearGradient(
+    colors: [Color(0xFF8B5CF6), Color(0xFFBF5AF2)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+  
+  static const LinearGradient heroGradient = LinearGradient(
+    colors: [Color(0xFF5B61F4), Color(0xFF8B5CF6)],
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+  );
+}

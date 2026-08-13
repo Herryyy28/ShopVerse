@@ -3,11 +3,14 @@ import 'cart_item.dart';
 enum OrderStatus {
   pending,
   confirmed,
-  processing,
+  packed,
   shipped,
+  out_for_delivery,
   delivered,
   cancelled,
-  returned
+  return_requested,
+  returned,
+  refund_completed
 }
 
 class OrderModel {

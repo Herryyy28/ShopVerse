@@ -1,9 +1,12 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:shopverse/providers/wallet_provider.dart';
-import 'package:shopverse/utils/app_colors.dart';
-import 'package:shopverse/widgets/custom_button.dart';
+import 'package:shopverse/core/theme/app_colors.dart';
+import 'package:shopverse/core/theme/app_typography.dart';
+import 'package:shopverse/widgets/premium_card.dart';
+import 'package:shopverse/widgets/premium_button.dart';
 
 class SharedCartScreen extends StatefulWidget {
   const SharedCartScreen({super.key});
@@ -94,18 +97,23 @@ class _SharedCartScreenState extends State<SharedCartScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0F0F1A) : AppColors.backgroundColor,
-      appBar: AppBar(
-        title: const Text('Group Buy & Split', style: TextStyle(fontWeight: FontWeight.w900)),
-        backgroundColor: isDark ? const Color(0xFF0F0F1A) : Colors.white,
-      ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Room Details Card
+      backgroundColor: isDark ? AppColors.darkBackground : AppColors.backgroundColor,
+      body: CustomScrollView(
+        slivers: [
+          CupertinoSliverNavigationBar(
+            largeTitle: const Text('Group Buy & Split'),
+            backgroundColor: isDark 
+                ? AppColors.darkBackground.withOpacity(0.85) 
+                : AppColors.backgroundColor.withOpacity(0.85),
+            border: null,
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.all(24.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Room Details Card
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
@@ -143,78 +151,68 @@ class _SharedCartScreenState extends State<SharedCartScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 32),
+                  const SizedBox(height: 32),
 
-              const Text(
-                'Group Members & Items',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
-              ),
-              const SizedBox(height: 12),
-
-              // Members List
-              ..._groupMembers.map((member) {
-                double memberTotal = 0;
-                for (var it in member['items'] as List<Map<String, dynamic>>) {
-                  memberTotal += (it['price'] as double) * (it['qty'] as int);
-                }
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 16),
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF1E1E2F) : Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: Colors.black.withValues(alpha: 0.05)),
+                  Text(
+                    'Group Members & Items',
+                    style: AppTypography.title3(isDark),
                   ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      CircleAvatar(
-                        backgroundImage: NetworkImage(member['avatar'] as String),
-                        radius: 20,
+                  const SizedBox(height: 12),
+
+                  // Members List
+                  ..._groupMembers.map((member) {
+                    double memberTotal = 0;
+                    for (var it in member['items'] as List<Map<String, dynamic>>) {
+                      memberTotal += (it['price'] as double) * (it['qty'] as int);
+                    }
+                    return PremiumCard(
+                      margin: const EdgeInsets.only(bottom: 16),
+                      padding: const EdgeInsets.all(16),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          CircleAvatar(
+                            backgroundImage: NetworkImage(member['avatar'] as String),
+                            radius: 20,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(member['name'] as String, style: AppTypography.headline(isDark)),
+                                const SizedBox(height: 6),
+                                ...(member['items'] as List).map((item) {
+                                  return Text(
+                                    '${item['qty']}x ${item['name']} (₹${item['price'].toInt()})',
+                                    style: AppTypography.caption(isDark),
+                                  );
+                                }),
+                              ],
+                            ),
+                          ),
+                          Text(
+                            '₹${memberTotal.toInt()}',
+                            style: AppTypography.headline(isDark).copyWith(color: AppColors.primary),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(member['name'] as String, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                            const SizedBox(height: 6),
-                            ...(member['items'] as List).map((item) {
-                              return Text(
-                                '${item['qty']}x ${item['name']} (₹${item['price'].toInt()})',
-                                style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
-                              );
-                            }),
-                          ],
-                        ),
-                      ),
-                      Text(
-                        '₹${memberTotal.toInt()}',
-                        style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: AppColors.primary),
-                      ),
-                    ],
+                    );
+                  }).toList(),
+
+                  const SizedBox(height: 24),
+                  Text(
+                    'Active Group Cart Polls',
+                    style: AppTypography.title3(isDark),
                   ),
-                );
-              }),
+                  const SizedBox(height: 12),
 
-              const SizedBox(height: 24),
-              const Text(
-                'Active Group Cart Polls',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
-              ),
-              const SizedBox(height: 12),
-
-              // Decisions Poll Panel
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF1E1E2F) : Colors.blue.withValues(alpha: 0.05),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.blue.withValues(alpha: 0.2), width: 1.5),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+                  // Decisions Poll Panel
+                  PremiumCard(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                     Row(
                       children: [
                         const Icon(Icons.poll_outlined, color: Colors.blueAccent),
@@ -252,41 +250,41 @@ class _SharedCartScreenState extends State<SharedCartScreen> {
                     ),
                     const SizedBox(height: 16),
 
-                    Row(
-                      children: [
-                        Expanded(
-                          child: ElevatedButton.icon(
-                            onPressed: _hasVoted
-                                ? null
-                                : () {
-                                    setState(() {
-                                      _yesVotes++;
-                                      _hasVoted = true;
-                                    });
-                                  },
-                            icon: const Icon(Icons.thumb_up, size: 14),
-                            label: const Text('APPROVE', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
-                            style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white),
-                          ),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: CupertinoButton(
+                                padding: const EdgeInsets.symmetric(vertical: 8),
+                                color: CupertinoColors.activeGreen,
+                                onPressed: _hasVoted
+                                    ? null
+                                    : () {
+                                        setState(() {
+                                          _yesVotes++;
+                                          _hasVoted = true;
+                                        });
+                                      },
+                                child: const Text('APPROVE', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: CupertinoButton(
+                                padding: const EdgeInsets.symmetric(vertical: 8),
+                                color: CupertinoColors.destructiveRed,
+                                onPressed: _hasVoted
+                                    ? null
+                                    : () {
+                                        setState(() {
+                                          _noVotes++;
+                                          _hasVoted = true;
+                                        });
+                                      },
+                                child: const Text('REJECT', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: ElevatedButton.icon(
-                            onPressed: _hasVoted
-                                ? null
-                                : () {
-                                    setState(() {
-                                      _noVotes++;
-                                      _hasVoted = true;
-                                    });
-                                  },
-                            icon: const Icon(Icons.thumb_down, size: 14),
-                            label: const Text('REJECT', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
-                            style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
-                          ),
-                        ),
-                      ],
-                    ),
                     const Divider(height: 32),
 
                     const Text('Discussion Thread', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
@@ -300,25 +298,29 @@ class _SharedCartScreenState extends State<SharedCartScreen> {
                         )),
                     const SizedBox(height: 12),
 
-                    // Add comment form
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextField(
-                            controller: _commentController,
-                            style: const TextStyle(fontSize: 12),
-                            decoration: const InputDecoration(
-                              hintText: 'Ask group or suggest items...',
-                              isDense: true,
-                              contentPadding: EdgeInsets.all(10),
-                              border: OutlineInputBorder(),
+                        // Add comment form
+                        Row(
+                          children: [
+                            Expanded(
+                              child: CupertinoTextField(
+                                controller: _commentController,
+                                placeholder: 'Ask group or suggest items...',
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: isDark ? AppColors.darkSurface2 : AppColors.surface2,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        IconButton(
-                          icon: const Icon(Icons.send, color: Colors.blueAccent),
-                          onPressed: () {
+                            const SizedBox(width: 8),
+                            Container(
+                              decoration: BoxDecoration(
+                                color: CupertinoColors.activeBlue.withOpacity(0.1),
+                                shape: BoxShape.circle,
+                              ),
+                              child: IconButton(
+                                icon: const Icon(CupertinoIcons.paperplane_fill, color: CupertinoColors.activeBlue, size: 20),
+                                onPressed: () {
                             if (_commentController.text.isNotEmpty) {
                               setState(() {
                                 _comments.add('You: ${_commentController.text}');
@@ -333,44 +335,46 @@ class _SharedCartScreenState extends State<SharedCartScreen> {
                 ),
               ),
 
-              const SizedBox(height: 24),
-              const Divider(),
-              const SizedBox(height: 16),
+                  const SizedBox(height: 24),
+                  const Divider(),
+                  const SizedBox(height: 16),
 
-              // Total & Split Details
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text('Total Group Bill:', style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.bold)),
-                  Text('₹${_totalCartVal.toStringAsFixed(2)}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900)),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text('Your Equal Share (1/3):', style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.bold)),
-                  Text(
-                    '₹${(_totalCartVal / 3).toStringAsFixed(2)}',
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.green),
+                  // Total & Split Details
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('Total Group Bill:', style: AppTypography.headline(isDark)),
+                      Text('₹${_totalCartVal.toStringAsFixed(2)}', style: AppTypography.title2(isDark)),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('Your Equal Share (1/3):', style: AppTypography.headline(isDark)),
+                      Text(
+                        '₹${(_totalCartVal / 3).toStringAsFixed(2)}',
+                        style: AppTypography.title2(isDark).copyWith(color: AppColors.success),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 40),
+
+                  Row(
+                    children: [
+                      Expanded(
+                        child: PremiumButton(
+                          text: 'PAY MY SPLIT SHARE',
+                          onPressed: _splitBillEqual,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
-              const SizedBox(height: 40),
-
-              Row(
-                children: [
-                  Expanded(
-                    child: CustomButton(
-                      text: 'PAY MY SPLIT SHARE',
-                      onPressed: _splitBillEqual,
-                    ),
-                  ),
-                ],
-              ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

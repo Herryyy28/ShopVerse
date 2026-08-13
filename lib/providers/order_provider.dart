@@ -68,7 +68,7 @@ class OrderProvider with ChangeNotifier {
         deliveryFee: 25.0,
         tax: 15.0,
         deliveryAddress: '123 Main St, Apartment 4B\nNew York, NY 10001',
-        status: OrderStatus.processing,
+        status: OrderStatus.packed,
         paymentMethod: 'Credit Card (Stripe)',
         createdAt: DateTime.now().subtract(const Duration(hours: 2)),
       ),

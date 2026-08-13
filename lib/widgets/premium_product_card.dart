@@ -7,7 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:shopverse/models/product.dart';
 import 'package:shopverse/providers/cart_provider.dart';
 import 'package:shopverse/providers/wishlist_provider.dart';
-import 'package:shopverse/utils/app_colors.dart';
+import 'package:shopverse/core/theme/app_colors.dart';
 import 'package:shopverse/screens/shop/product_details_screen.dart';
 
 class PremiumProductCard extends StatefulWidget {
@@ -152,38 +152,41 @@ class _PremiumProductCardState extends State<PremiumProductCard> with SingleTick
               Expanded(
                 flex: widget.isCompact ? 1 : 3,
                 child: Padding(
-                  padding: const EdgeInsets.all(12),
+                  padding: EdgeInsets.all(widget.isCompact ? 8 : 12),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            widget.product.brand ?? 'ShopVerse',
-                            style: const TextStyle(
-                              fontSize: 11,
-                              color: CupertinoColors.systemGrey,
-                              fontWeight: FontWeight.w600,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (!widget.isCompact) ...[
+                              Text(
+                                widget.product.brand ?? 'ShopVerse',
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: CupertinoColors.systemGrey,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              const SizedBox(height: 2),
+                            ],
+                            Text(
+                              widget.product.name,
+                              style: TextStyle(
+                                fontSize: widget.isCompact ? 13 : 14,
+                                fontWeight: FontWeight.w500,
+                                color: isDark ? Colors.white : Colors.black,
+                                height: 1.2,
+                              ),
+                              maxLines: widget.isCompact ? 1 : 2,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            widget.product.name,
-                            style: TextStyle(
-                              fontSize: widget.isCompact ? 13 : 14,
-                              fontWeight: FontWeight.w500,
-                              color: isDark ? Colors.white : Colors.black,
-                              height: 1.2,
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                      const Spacer(),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         crossAxisAlignment: CrossAxisAlignment.end,

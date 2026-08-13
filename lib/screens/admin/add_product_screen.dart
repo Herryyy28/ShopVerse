@@ -5,7 +5,7 @@ import 'package:shopverse/models/product.dart';
 import 'package:shopverse/providers/product_provider.dart';
 import 'package:shopverse/providers/category_provider.dart';
 import 'package:shopverse/services/firebase_service.dart';
-import 'package:shopverse/utils/app_colors.dart';
+import 'package:shopverse/core/theme/app_colors.dart';
 
 class AddProductScreen extends StatefulWidget {
   final Product? product;

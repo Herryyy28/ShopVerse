@@ -1,3 +1,5 @@
+import 'package:shopverse/models/address_model.dart';
+
 class UserModel {
   final String uid;
   final String name;
@@ -10,6 +12,7 @@ class UserModel {
   final DateTime createdAt;
   final String? storeName;
   final String? storeBannerUrl;
+  final List<AddressModel> addresses;
 
   UserModel({
     required this.uid,
@@ -23,6 +26,7 @@ class UserModel {
     required this.createdAt,
     this.storeName,
     this.storeBannerUrl,
+    this.addresses = const [],
   });
 
   Map<String, dynamic> toJson() {
@@ -38,6 +42,7 @@ class UserModel {
       'createdAt': createdAt.toIso8601String(),
       'storeName': storeName,
       'storeBannerUrl': storeBannerUrl,
+      'addresses': addresses.map((a) => a.toJson()).toList(),
     };
   }
 
@@ -56,6 +61,11 @@ class UserModel {
           : DateTime.now(),
       storeName: json['storeName'],
       storeBannerUrl: json['storeBannerUrl'],
+      addresses: (json['addresses'] is List)
+          ? (json['addresses'] as List)
+              .map((x) => AddressModel.fromJson(x as Map<String, dynamic>))
+              .toList()
+          : [],
     );
   }
 
@@ -67,6 +77,7 @@ class UserModel {
     List<String>? wishlist,
     String? storeName,
     String? storeBannerUrl,
+    List<AddressModel>? addresses,
   }) {
     return UserModel(
       uid: uid,
@@ -80,6 +91,7 @@ class UserModel {
       createdAt: createdAt,
       storeName: storeName ?? this.storeName,
       storeBannerUrl: storeBannerUrl ?? this.storeBannerUrl,
+      addresses: addresses ?? this.addresses,
     );
   }
 }

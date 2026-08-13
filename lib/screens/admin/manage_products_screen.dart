@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:shopverse/models/product.dart';
 import 'package:shopverse/providers/product_provider.dart';
 import 'package:shopverse/screens/admin/add_product_screen.dart';
-import 'package:shopverse/utils/app_colors.dart';
+import 'package:shopverse/core/theme/app_colors.dart';
 
 class ManageProductsScreen extends StatelessWidget {
   final String? vendorId;

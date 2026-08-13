@@ -1,10 +1,11 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shopverse/models/product.dart';
 import 'package:shopverse/providers/compare_provider.dart';
 import 'package:shopverse/providers/cart_provider.dart';
-import 'package:shopverse/utils/app_colors.dart';
+import 'package:shopverse/core/theme/app_colors.dart';
 import 'package:shopverse/widgets/custom_button.dart';
 
 class ComparisonScreen extends StatelessWidget {
@@ -17,76 +18,83 @@ class ComparisonScreen extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0F0F1A) : AppColors.backgroundColor,
-      appBar: AppBar(
-        title: const Text('Product Comparison', style: TextStyle(fontWeight: FontWeight.w900)),
-        backgroundColor: isDark ? const Color(0xFF0F0F1A) : Colors.white,
-        actions: [
-          if (products.isNotEmpty)
-            TextButton(
-              onPressed: () => compareProv.clear(),
-              child: const Text('Clear All', style: TextStyle(color: AppColors.brandRed)),
-            ),
-        ],
-      ),
-      body: products.isEmpty
-          ? _buildEmptyState(context, isDark)
-          : Column(
-              children: [
-                // Top Header Row showing images & names
-                Container(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  color: isDark ? const Color(0xFF1E1E2F) : Colors.white,
-                  child: Row(
+      backgroundColor: isDark ? AppColors.darkBackground : AppColors.backgroundColor,
+      body: CustomScrollView(
+        slivers: [
+          CupertinoSliverNavigationBar(
+            largeTitle: const Text('Compare'),
+            backgroundColor: isDark 
+                ? AppColors.darkBackground.withOpacity(0.85) 
+                : AppColors.backgroundColor.withOpacity(0.85),
+            border: null,
+            trailing: products.isNotEmpty
+                ? CupertinoButton(
+                    padding: EdgeInsets.zero,
+                    onPressed: () => compareProv.clear(),
+                    child: const Text('Clear All', style: TextStyle(color: AppColors.brandRed)),
+                  )
+                : null,
+          ),
+          SliverToBoxAdapter(
+            child: products.isEmpty
+                ? _buildEmptyState(context, isDark)
+                : Column(
                     children: [
-                      // Spec Labels Column Placeholder
-                      const SizedBox(
-                        width: 100,
-                        child: Center(
-                          child: Text(
-                            'Products',
-                            style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.textMuted),
-                          ),
-                        ),
-                      ),
-                      // Product Columns
-                      Expanded(
+                      // Top Header Row showing images & names
+                      Container(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        color: isDark ? AppColors.darkSurface : AppColors.surface,
                         child: Row(
-                          children: products.map((p) => _buildProductHeader(context, p, compareProv)).toList(),
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            // Spec Labels Column Placeholder
+                            const SizedBox(
+                              width: 100,
+                              child: Padding(
+                                padding: EdgeInsets.only(left: 16, bottom: 8),
+                                child: Text(
+                                  'Features',
+                                  style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.textMuted, fontSize: 13),
+                                ),
+                              ),
+                            ),
+                            // Product Columns
+                            Expanded(
+                              child: Row(
+                                children: products.map((p) => _buildProductHeader(context, p, compareProv)).toList(),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
+                      const SizedBox(height: 12),
+                      // Detailed Specs List
+                      Container(
+                        color: isDark ? AppColors.darkSurface : AppColors.surface,
+                        child: Column(
+                          children: [
+                            _buildSpecRow('Price', products.map((p) => '₹${p.price.toInt()}').toList(), isDark, highlightMin: true),
+                            _buildSpecRow('Brand', products.map((p) => p.brand).toList(), isDark),
+                            _buildSpecRow('Rating', products.map((p) => '${p.rating} ★').toList(), isDark),
+                            _buildSpecRow('Reviews', products.map((p) => '${p.reviews}').toList(), isDark),
+                            _buildSpecRow('Category', products.map((p) => p.category).toList(), isDark),
+                            // Collect all spec keys from compared items
+                            ..._gatherAllSpecKeys(products).map((key) {
+                              return _buildSpecRow(
+                                key,
+                                products.map((p) => p.specifications[key] ?? '-').toList(),
+                                isDark,
+                              );
+                            }),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 40),
                     ],
                   ),
-                ),
-                const SizedBox(height: 8),
-                // Detailed Specs List
-                Expanded(
-                  child: SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    child: Container(
-                      color: isDark ? const Color(0xFF1E1E2F) : Colors.white,
-                      child: Column(
-                        children: [
-                          _buildSpecRow('Price', products.map((p) => '₹${p.price.toInt()}').toList(), isDark, highlightMin: true),
-                          _buildSpecRow('Brand', products.map((p) => p.brand).toList(), isDark),
-                          _buildSpecRow('Rating', products.map((p) => '${p.rating} ★').toList(), isDark),
-                          _buildSpecRow('Reviews', products.map((p) => '${p.reviews}').toList(), isDark),
-                          _buildSpecRow('Category', products.map((p) => p.category).toList(), isDark),
-                          // Collect all spec keys from compared items
-                          ..._gatherAllSpecKeys(products).map((key) {
-                            return _buildSpecRow(
-                              key,
-                              products.map((p) => p.specifications[key] ?? '-').toList(),
-                              isDark,
-                            );
-                          }),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -124,6 +132,8 @@ class ComparisonScreen extends StatelessWidget {
   }
 
   Widget _buildProductHeader(BuildContext context, Product p, CompareProvider compareProv) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    
     return Expanded(
       child: Stack(
         children: [
@@ -131,32 +141,43 @@ class ComparisonScreen extends StatelessWidget {
             padding: const EdgeInsets.all(8),
             margin: const EdgeInsets.symmetric(horizontal: 4),
             decoration: BoxDecoration(
-              border: Border.all(color: Colors.black.withValues(alpha: 0.05)),
-              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: isDark ? AppColors.darkSeparator : AppColors.separator,
+                width: 0.5,
+              ),
+              borderRadius: BorderRadius.circular(16),
+              color: isDark ? AppColors.darkSurface2 : AppColors.surface2,
             ),
             child: Column(
               children: [
-                CachedNetworkImage(
-                  imageUrl: p.imageUrl,
-                  height: 70,
-                  fit: BoxFit.contain,
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: CachedNetworkImage(
+                    imageUrl: p.imageUrl,
+                    height: 70,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   p.name,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11),
+                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 11),
                   textAlign: TextAlign.center,
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 12),
                 SizedBox(
                   width: double.infinity,
-                  height: 30,
+                  height: 32,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       padding: EdgeInsets.zero,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     ),
                     onPressed: () {
                       Provider.of<CartProvider>(context, listen: false).addItem(p);
@@ -164,7 +185,7 @@ class ComparisonScreen extends StatelessWidget {
                         const SnackBar(content: Text('Added to Bag'), backgroundColor: Colors.green),
                       );
                     },
-                    child: const Text('ADD', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
+                    child: const Text('Add', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
                   ),
                 ),
               ],
@@ -176,10 +197,13 @@ class ComparisonScreen extends StatelessWidget {
             right: 2,
             child: GestureDetector(
               onTap: () => compareProv.removeProduct(p.id),
-              child: const CircleAvatar(
-                radius: 10,
-                backgroundColor: Colors.redAccent,
-                child: Icon(Icons.close, size: 10, color: Colors.white),
+              child: Container(
+                padding: const EdgeInsets.all(4),
+                decoration: const BoxDecoration(
+                  color: AppColors.brandRed,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.close, size: 12, color: Colors.white),
               ),
             ),
           ),
@@ -191,7 +215,10 @@ class ComparisonScreen extends StatelessWidget {
   Widget _buildSpecRow(String label, List<String> values, bool isDark, {bool highlightMin = false}) {
     return Container(
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: isDark ? Colors.grey[850]! : Colors.grey[100]!)),
+        border: Border(bottom: BorderSide(
+          color: isDark ? AppColors.darkSeparator : AppColors.separator,
+          width: 0.5,
+        )),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -199,25 +226,39 @@ class ComparisonScreen extends StatelessWidget {
           // Row Label
           Container(
             width: 100,
-            padding: const EdgeInsets.all(16),
-            color: isDark ? const Color(0xFF131320) : Colors.grey[50],
+            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+            decoration: BoxDecoration(
+              border: Border(right: BorderSide(
+                color: isDark ? AppColors.darkSeparator : AppColors.separator,
+                width: 0.5,
+              )),
+            ),
             child: Text(
               label,
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppColors.textSecondary),
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
             ),
           ),
-          // Row Values
+          // Values
           Expanded(
             child: Row(
-              children: values.map((val) {
+              children: values.map((v) {
                 return Expanded(
                   child: Container(
-                    padding: const EdgeInsets.all(16),
-                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+                    decoration: BoxDecoration(
+                      border: Border(right: BorderSide(
+                        color: isDark ? AppColors.darkSeparator : AppColors.separator,
+                        width: 0.5,
+                      )),
+                    ),
                     child: Text(
-                      val,
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                      v,
                       textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 );

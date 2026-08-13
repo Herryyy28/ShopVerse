@@ -1,6 +1,10 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:shopverse/utils/app_colors.dart';
+import 'package:shopverse/core/theme/app_colors.dart';
+import 'package:shopverse/core/theme/app_typography.dart';
+import 'package:shopverse/widgets/premium_card.dart';
+import 'package:shopverse/widgets/premium_button.dart';
 import 'package:shopverse/providers/auth_provider.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -13,6 +17,8 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   bool _biometrics = true;
   bool _notifications = true;
+  bool _memoryEnabled = true;
+  bool _aiPredictions = true;
 
   @override
   Widget build(BuildContext context) {
@@ -20,105 +26,150 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final authProv = Provider.of<AuthProvider>(context);
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0F0F1A) : AppColors.backgroundColor,
-      appBar: AppBar(
-        title: const Text('Settings', style: TextStyle(fontWeight: FontWeight.w900)),
-        backgroundColor: isDark ? const Color(0xFF0F0F1A) : Colors.white,
-      ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('APP PREFERENCES', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.textSecondary, fontSize: 11)),
-              const SizedBox(height: 12),
-              
-              // Dark Mode switcher
-              _buildSettingCard(
-                icon: Icons.dark_mode_outlined,
-                title: 'Dark Theme Mode',
-                subtitle: 'Enable premium dark aesthetics',
-                trailing: Switch(
-                  value: isDark,
-                  onChanged: (val) {
-                    // Toggle local app brightness mode settings (mocked or theme notifier integration)
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Theme switched!'), behavior: SnackBarBehavior.floating),
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              // Push notifications options
-              _buildSettingCard(
-                icon: Icons.notifications_active_outlined,
-                title: 'Push Notifications',
-                subtitle: 'Alerts on deals and pantry expiry',
-                trailing: Switch(
-                  value: _notifications,
-                  onChanged: (val) {
-                    setState(() {
-                      _notifications = val;
-                    });
-                  },
-                ),
-              ),
-              const SizedBox(height: 32),
-
-              const Text('SECURITY', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.textSecondary, fontSize: 11)),
-              const SizedBox(height: 12),
-
-              // Biometric Auth lock toggle
-              _buildSettingCard(
-                icon: Icons.fingerprint_outlined,
-                title: 'Biometric Face ID Lock',
-                subtitle: 'Secure wallet checkouts with biometric locks',
-                trailing: Switch(
-                  value: _biometrics,
-                  onChanged: (val) {
-                    setState(() {
-                      _biometrics = val;
-                    });
-                  },
-                ),
-              ),
-              const SizedBox(height: 32),
-
-              const Text('ACCOUNT & HELP', style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.textSecondary, fontSize: 11)),
-              const SizedBox(height: 12),
-
-              // Account info details
-              _buildSettingCard(
-                icon: Icons.info_outline,
-                title: 'About ShopVerse',
-                subtitle: 'Version 2.4.0 (Build 7829)',
-                trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: Colors.grey),
-              ),
-              const SizedBox(height: 48),
-
-              // Go to logout
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  onPressed: () {
-                    Navigator.pop(context);
-                    authProv.logout();
-                  },
-                  icon: const Icon(Icons.logout, size: 18),
-                  label: const Text('LOG OUT ACCOUNT', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.redAccent,
-                    foregroundColor: Colors.white,
-                    minimumSize: const Size(double.infinity, 50),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  ),
-                ),
-              ),
-            ],
+      backgroundColor: isDark ? AppColors.darkBackground : AppColors.backgroundColor,
+      body: CustomScrollView(
+        slivers: [
+          CupertinoSliverNavigationBar(
+            largeTitle: const Text('Settings'),
+            backgroundColor: isDark 
+                ? AppColors.darkBackground.withOpacity(0.85) 
+                : AppColors.backgroundColor.withOpacity(0.85),
+            border: null,
           ),
-        ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.all(24.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('APP PREFERENCES', style: AppTypography.caption(isDark).copyWith(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 12),
+                  
+                  // Dark Mode switcher
+                  _buildSettingCard(
+                    icon: CupertinoIcons.moon_stars_fill,
+                    title: 'Dark Theme Mode',
+                    subtitle: 'Enable premium dark aesthetics',
+                    trailing: CupertinoSwitch(
+                      value: isDark,
+                      activeColor: AppColors.primary,
+                      onChanged: (val) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Theme switched!'), behavior: SnackBarBehavior.floating),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Push notifications options
+                  _buildSettingCard(
+                    icon: CupertinoIcons.bell_fill,
+                    title: 'Push Notifications',
+                    subtitle: 'Alerts on deals and pantry expiry',
+                    trailing: CupertinoSwitch(
+                      value: _notifications,
+                      activeColor: AppColors.primary,
+                      onChanged: (val) {
+                        setState(() {
+                          _notifications = val;
+                        });
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 32),
+
+                  // Phase 13: Shopping Memory Settings
+                  Text('SHOPPING MEMORY & AI', style: AppTypography.caption(isDark).copyWith(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 12),
+                  _buildSettingCard(
+                    icon: CupertinoIcons.brain,
+                    title: 'Remember My Preferences',
+                    subtitle: 'ShopVerse AI learns your style and sizes',
+                    trailing: CupertinoSwitch(
+                      value: _memoryEnabled,
+                      activeColor: AppColors.primary,
+                      onChanged: (val) {
+                        setState(() {
+                          _memoryEnabled = val;
+                        });
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  _buildSettingCard(
+                    icon: CupertinoIcons.sparkles,
+                    title: 'AI Buy Again Predictions',
+                    subtitle: 'Predicts when you run out of essentials',
+                    trailing: CupertinoSwitch(
+                      value: _aiPredictions,
+                      activeColor: AppColors.primary,
+                      onChanged: (val) {
+                        setState(() {
+                          _aiPredictions = val;
+                        });
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 32),
+
+                  Text('SECURITY', style: AppTypography.caption(isDark).copyWith(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 12),
+
+                  // Biometric Auth lock toggle
+                  _buildSettingCard(
+                    icon: CupertinoIcons.lock_fill,
+                    title: 'Biometric Face ID Lock',
+                    subtitle: 'Secure wallet checkouts with biometric locks',
+                    trailing: CupertinoSwitch(
+                      value: _biometrics,
+                      activeColor: AppColors.primary,
+                      onChanged: (val) {
+                        setState(() {
+                          _biometrics = val;
+                        });
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 32),
+
+                  Text('ACCOUNT & HELP', style: AppTypography.caption(isDark).copyWith(fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 12),
+
+                  // Account info details
+                  _buildSettingCard(
+                    icon: CupertinoIcons.info_circle_fill,
+                    title: 'About ShopVerse',
+                    subtitle: 'Version 2.4.0 (Build 7829)',
+                    trailing: const Icon(CupertinoIcons.chevron_forward, size: 16, color: AppColors.textMuted),
+                  ),
+                  const SizedBox(height: 48),
+
+                  // Go to logout
+                  SizedBox(
+                    width: double.infinity,
+                    child: CupertinoButton(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      color: CupertinoColors.destructiveRed.withOpacity(0.1),
+                      onPressed: () {
+                        Navigator.pop(context);
+                        authProv.logout();
+                      },
+                      child: const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(CupertinoIcons.square_arrow_right, size: 18, color: CupertinoColors.destructiveRed),
+                          SizedBox(width: 8),
+                          Text('LOG OUT ACCOUNT', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: CupertinoColors.destructiveRed)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -131,27 +182,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Container(
+    return PremiumCard(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E1E2F) : Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.black.withValues(alpha: 0.05)),
-      ),
       child: Row(
         children: [
-          CircleAvatar(
-            backgroundColor: Colors.grey.withValues(alpha: 0.1),
-            child: Icon(icon, color: AppColors.primary),
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: AppColors.primary.withOpacity(0.1),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: AppColors.primary, size: 22),
           ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                const SizedBox(height: 2),
-                Text(subtitle, style: const TextStyle(color: AppColors.textSecondary, fontSize: 11)),
+                Text(title, style: AppTypography.headline(isDark)),
+                const SizedBox(height: 4),
+                Text(subtitle, style: AppTypography.caption(isDark)),
               ],
             ),
           ),

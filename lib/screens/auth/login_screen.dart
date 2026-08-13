@@ -4,7 +4,7 @@ import 'package:shopverse/providers/auth_provider.dart';
 import 'package:shopverse/screens/auth/signup_screen.dart';
 import 'package:shopverse/widgets/custom_button.dart';
 import 'package:shopverse/widgets/custom_text_field.dart';
-import 'package:shopverse/utils/app_colors.dart';
+import 'package:shopverse/core/theme/app_colors.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});

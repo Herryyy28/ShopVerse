@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shopverse/models/review_model.dart';
 import 'package:shopverse/providers/review_provider.dart';
-import 'package:shopverse/utils/app_colors.dart';
+import 'package:shopverse/core/theme/app_colors.dart';
 
 class ReviewSectionWidget extends StatelessWidget {
   final String productId;
@@ -35,6 +35,12 @@ class ReviewSectionWidget extends StatelessWidget {
             // Rating overview
             _buildRatingOverview(avgRating, total, distribution),
             const SizedBox(height: 20),
+
+            // AI Review Summary
+            if (total > 0)
+              _buildAISummary(context),
+            if (total > 0)
+              const SizedBox(height: 20),
 
             // Sort & Filter bar
             _buildSortFilterBar(context, reviewProv),
@@ -76,6 +82,63 @@ class ReviewSectionWidget extends StatelessWidget {
             SizedBox(width: 6),
             Text('Write Review', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 12)),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAISummary(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.darkSurface2 : AppColors.surface2,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.auto_awesome, color: AppColors.primary, size: 18),
+              const SizedBox(width: 8),
+              Text('AI Review Summary', style: TextStyle(fontWeight: FontWeight.w800, color: isDark ? Colors.white : AppColors.textPrimary)),
+            ],
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'Customers highly rate the build quality and value for money. Some users mentioned that the sizing runs slightly small. Overall, 92% of buyers recommend this product.',
+            style: TextStyle(color: AppColors.textMuted, fontSize: 13, height: 1.4),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              _buildTag('Good Quality', true),
+              const SizedBox(width: 8),
+              _buildTag('Value for Money', true),
+              const SizedBox(width: 8),
+              _buildTag('Runs Small', false),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTag(String text, bool positive) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: positive ? AppColors.success.withValues(alpha: 0.1) : AppColors.brandRed.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(
+          color: positive ? AppColors.success : AppColors.brandRed,
+          fontSize: 11,
+          fontWeight: FontWeight.bold,
         ),
       ),
     );

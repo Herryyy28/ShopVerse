@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:shopverse/providers/coupon_provider.dart';
 import 'package:shopverse/models/coupon_model.dart';
-import 'package:shopverse/utils/app_colors.dart';
+import 'package:shopverse/core/theme/app_colors.dart';
 
 class CouponsScreen extends StatefulWidget {
   final double orderAmount;

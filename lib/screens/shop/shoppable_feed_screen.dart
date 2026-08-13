@@ -8,7 +8,7 @@ import 'package:shopverse/providers/feed_provider.dart';
 import 'package:shopverse/providers/product_provider.dart';
 import 'package:shopverse/providers/cart_provider.dart';
 import 'package:shopverse/screens/shop/product_details_screen.dart';
-import 'package:shopverse/utils/app_colors.dart';
+import 'package:shopverse/core/theme/app_colors.dart';
 
 class ShoppableFeedScreen extends StatelessWidget {
   const ShoppableFeedScreen({super.key});

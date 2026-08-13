@@ -23,7 +23,7 @@ import 'package:shopverse/providers/compare_provider.dart';
 import 'package:shopverse/providers/review_provider.dart';
 import 'package:shopverse/providers/coupon_provider.dart';
 import 'package:shopverse/providers/feed_provider.dart';
-import 'package:shopverse/utils/app_theme.dart';
+import 'package:shopverse/core/theme/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

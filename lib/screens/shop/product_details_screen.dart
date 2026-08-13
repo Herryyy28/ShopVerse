@@ -10,7 +10,7 @@ import 'package:shopverse/providers/recent_provider.dart';
 import 'package:shopverse/providers/compare_provider.dart';
 import 'package:shopverse/screens/shop/comparison_screen.dart';
 import 'package:shopverse/services/ai_service.dart';
-import 'package:shopverse/utils/app_colors.dart';
+import 'package:shopverse/core/theme/app_colors.dart';
 import 'package:shopverse/widgets/custom_button.dart';
 import 'package:shopverse/widgets/video_preview_dialog.dart';
 import 'package:shopverse/widgets/view_360_dialog.dart';
@@ -21,6 +21,7 @@ import 'package:shopverse/widgets/drag_to_buy_slider.dart';
 import 'package:shopverse/screens/shop/vendor_profile_screen.dart';
 import 'package:shopverse/widgets/digital_wrapper_dialog.dart';
 import 'package:shopverse/widgets/review_section_widget.dart';
+import 'package:shopverse/widgets/qna_section_widget.dart';
 import 'package:shopverse/screens/shop/widgets/product_gallery.dart';
 import 'package:shopverse/screens/shop/widgets/product_action_bar.dart';
 
@@ -209,9 +210,9 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     ReviewSectionWidget(productId: product.id),
                     const SizedBox(height: 40),
 
-                    _QASection(),
+                    QnASectionWidget(productId: product.id),
                     const SizedBox(height: 40),
-
+                    
                     if (recommended.isNotEmpty) ...[
                       _RecommendedPairingsSection(recommended: recommended),
                       const SizedBox(height: 40),
