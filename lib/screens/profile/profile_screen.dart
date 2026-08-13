@@ -10,6 +10,7 @@ import 'package:shopverse/screens/profile/wallet_screen.dart';
 import 'package:shopverse/screens/admin/admin_dashboard.dart';
 import 'package:shopverse/screens/core/chat_screen.dart';
 import 'package:shopverse/core/theme/app_colors.dart';
+import 'package:shopverse/core/theme/app_radius.dart';
 import 'package:shopverse/core/theme/app_spacing.dart';
 import 'package:shopverse/widgets/custom_button.dart';
 import 'package:shopverse/screens/shop/video_feed_screen.dart';
@@ -551,7 +552,13 @@ class _StatBox extends StatelessWidget {
           decoration: BoxDecoration(
             color: isDark ? AppColors.darkCard : Colors.white,
             borderRadius: BorderRadius.circular(AppRadius.lg),
-            boxShadow: AppShadow.sm,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.05),
+                blurRadius: 10,
+                offset: const Offset(0, 2),
+              ),
+            ],
           ),
           child: Column(
             children: [

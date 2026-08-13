@@ -74,13 +74,11 @@ class _SmartListScreenState extends State<SmartListScreen> {
       int qty = 1;
       String searchStr = cleanLine;
 
-      // Extract leading quantity (e.g. "2 milk" -> qty=2, searchStr="milk")
       final leadingMatch = RegExp(r'^(\d+)\s*(?:x|packs?|pcs?|kg|l|ltr|litres?|ml)?\s+(.+)$', caseSensitive: false).firstMatch(cleanLine);
       if (leadingMatch != null) {
         qty = int.tryParse(leadingMatch.group(1) ?? '1') ?? 1;
         searchStr = leadingMatch.group(2) ?? cleanLine;
       } else {
-        // Check for trailing quantity (e.g. "milk 2" -> qty=2, searchStr="milk")
         final trailingMatch = RegExp(r'^(.+?)\s+(\d+)\s*(?:x|packs?|pcs?|kg|l|ltr|litres?|ml)?$', caseSensitive: false).firstMatch(cleanLine);
         if (trailingMatch != null) {
           qty = int.tryParse(trailingMatch.group(2) ?? '1') ?? 1;
@@ -88,7 +86,6 @@ class _SmartListScreenState extends State<SmartListScreen> {
         }
       }
 
-      // Perform a scoring match over catalog products
       Product? bestMatch;
       double bestScore = 0;
       final queryWords = searchStr.toLowerCase().split(RegExp(r'\s+')).where((w) => w.length > 1).toList();
@@ -100,7 +97,6 @@ class _SmartListScreenState extends State<SmartListScreen> {
 
         double score = 0;
 
-        // Exact match
         if (nameLower == searchStr.toLowerCase()) {
           score += 10.0;
         } else if (nameLower.startsWith(searchStr.toLowerCase())) {
@@ -109,7 +105,6 @@ class _SmartListScreenState extends State<SmartListScreen> {
           score += 5.0;
         }
 
-        // Token match overlap
         int overlapCount = 0;
         for (var word in queryWords) {
           if (nameLower.contains(word) || brandLower.contains(word) || catLower.contains(word)) {
@@ -282,8 +277,8 @@ class _SmartListScreenState extends State<SmartListScreen> {
         slivers: [
           CupertinoSliverNavigationBar(
             largeTitle: const Text('Goal Planner'),
-            backgroundColor: isDark 
-                ? AppColors.darkBackground.withOpacity(0.85) 
+            backgroundColor: isDark
+                ? AppColors.darkBackground.withOpacity(0.85)
                 : AppColors.backgroundColor.withOpacity(0.85),
             border: null,
           ),
@@ -294,7 +289,7 @@ class _SmartListScreenState extends State<SmartListScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Text Area Input Card
+                  // Input Card
                   PremiumCard(
                     padding: const EdgeInsets.all(16),
                     child: Column(
@@ -363,7 +358,7 @@ class _SmartListScreenState extends State<SmartListScreen> {
 
                   const SizedBox(height: 24),
 
-                  // Match Checklist Results Header
+                  // Checklist Header
                   if (_parsedItems.isNotEmpty) ...[
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -375,202 +370,7 @@ class _SmartListScreenState extends State<SmartListScreen> {
                     const SizedBox(height: 12),
                   ],
 
-                  // Parsed Checklist or Empty Placeholder
-                  if (_isParsing)
-                    const Center(child: Padding(padding: EdgeInsets.all(32), child: CircularProgressIndicator()))
-                  else if (_parsedItems.isEmpty)
-                    _buildEmptyState()
-                  else
-                    ListView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: _parsedItems.length,
-                      itemBuilder: (context, index) {
-                        final item = _parsedItems[index];
-                        final isMatched = item.matchedProduct != null;
-
-                        return PremiumCard(
-                          margin: const EdgeInsets.only(bottom: 12),
-                          padding: const EdgeInsets.all(12),
-                          child: Row(
-                            children: [
-                              CupertinoCheckbox(
-                                value: item.isSelected && isMatched,
-                                activeColor: AppColors.success,
-                                onChanged: isMatched
-                                    ? (val) {
-                                        setState(() {
-                                          item.isSelected = val ?? false;
-                                        });
-                                      }
-                                    : null,
-                              ),
-                              const SizedBox(width: 4),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      item.originalText,
-                                      style: AppTypography.headline(isDark),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    if (isMatched)
-                                      Row(
-                                        children: [
-                                          const Icon(Icons.check_circle_rounded, color: Colors.green, size: 14),
-                                          const SizedBox(width: 4),
-                                          Expanded(
-                                            child: Text(
-                                              'Matched: ${item.matchedProduct!.name} (${item.matchedProduct!.unit})',
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(color: Colors.green, fontSize: 11, fontWeight: FontWeight.w600),
-                                            ),
-                                          ),
-                                        ],
-                                      )
-                                    else
-                                      Row(
-                                        children: [
-                                          const Icon(Icons.warning_amber_rounded, color: Colors.orange, size: 14),
-                                          const SizedBox(width: 4),
-                                          const Text(
-                                            'No product match found',
-                                            style: TextStyle(color: Colors.orange, fontSize: 11, fontWeight: FontWeight.w600),
-                                          ),
-                                        ],
-                                      ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              if (isMatched) ...[
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    GestureDetector(
-                                      onTap: () {
-                                        if (item.quantity > 1) {
-                                          setState(() => item.quantity--);
-                                        }
-                                      },
-                                      child: Container(
-                                        padding: const EdgeInsets.all(4),
-                                        decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.grey[200]),
-                                        child: const Icon(Icons.remove, size: 14, color: Colors.black54),
-                                      ),
-                                    ),
-                                    Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                                      child: Text(
-                                        '${item.quantity}',
-                                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                                      ),
-                                    ),
-                                    GestureDetector(
-                                      onTap: () {
-                                        setState(() => item.quantity++);
-                                      },
-                                      child: Container(
-                                        padding: const EdgeInsets.all(4),
-                                        decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.grey[200]),
-                                        child: const Icon(Icons.add, size: 14, color: Colors.black54),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(width: 12),
-                                Text(
-                                  '₹${(item.matchedProduct!.price * item.quantity).toInt()}',
-                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-                                ),
-                              ] else
-                                TextButton(
-                                  onPressed: () => _showLinkProductDialog(item),
-                                  style: TextButton.styleFrom(
-                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                                    backgroundColor: Colors.orange.withValues(alpha: 0.1),
-padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Type or paste your shopping goal',
-                          style: AppTypography.headline(isDark),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Enter one item per line (e.g. 2 milk, 1 headphones)',
-                          style: AppTypography.caption(isDark),
-                        ),
-                        const SizedBox(height: 12),
-                        CupertinoTextField(
-                          controller: _listController,
-                          maxLines: 4,
-                          placeholder: "e.g.,\n2 milk\n1 headphones\n1 sunflower oil\n1 watch",
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: isDark ? AppColors.darkSurface2 : AppColors.surface2,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          onChanged: (val) => _parseList(),
-                        ),
-                        const SizedBox(height: 16),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: CupertinoButton(
-                                padding: const EdgeInsets.symmetric(vertical: 12),
-                                color: CupertinoColors.activeBlue.withOpacity(0.1),
-                                onPressed: _startVoiceInput,
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: const [
-                                    Icon(CupertinoIcons.mic, color: CupertinoColors.activeBlue, size: 16),
-                                    SizedBox(width: 8),
-                                    Text('RECORD', style: TextStyle(color: CupertinoColors.activeBlue, fontWeight: FontWeight.bold, fontSize: 12)),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: CupertinoButton(
-                                padding: const EdgeInsets.symmetric(vertical: 12),
-                                color: CupertinoColors.systemPurple.withOpacity(0.1),
-                                onPressed: _parseList,
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: const [
-                                    Icon(CupertinoIcons.sparkles, color: CupertinoColors.systemPurple, size: 16),
-                                    SizedBox(width: 8),
-                                    Text('PARSE LIST', style: TextStyle(color: CupertinoColors.systemPurple, fontWeight: FontWeight.bold, fontSize: 12)),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: 24),
-
-                  // Match Checklist Results Header
-                  if (_parsedItems.isNotEmpty) ...[
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text('Goal Checklist', style: AppTypography.title3(isDark)),
-                        Text('$_selectedCount matched', style: AppTypography.caption(isDark)),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                  ],
-
-                  // Parsed Checklist or Empty Placeholder
+                  // Parsed Checklist
                   if (_isParsing)
                     const Center(child: Padding(padding: EdgeInsets.all(32), child: CircularProgressIndicator()))
                   else if (_parsedItems.isEmpty)

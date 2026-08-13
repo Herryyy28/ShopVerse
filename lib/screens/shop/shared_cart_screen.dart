@@ -321,19 +321,20 @@ class _SharedCartScreenState extends State<SharedCartScreen> {
                               child: IconButton(
                                 icon: const Icon(CupertinoIcons.paperplane_fill, color: CupertinoColors.activeBlue, size: 20),
                                 onPressed: () {
-                            if (_commentController.text.isNotEmpty) {
-                              setState(() {
-                                _comments.add('You: ${_commentController.text}');
-                                _commentController.clear();
-                              });
-                            }
-                          },
+                                  if (_commentController.text.isNotEmpty) {
+                                    setState(() {
+                                      _comments.add('You: ${_commentController.text}');
+                                      _commentController.clear();
+                                    });
+                                  }
+                                },
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                  ],
-                ),
-              ),
+                  ),
 
                   const SizedBox(height: 24),
                   const Divider(),

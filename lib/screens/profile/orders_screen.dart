@@ -6,6 +6,7 @@ import 'package:shopverse/providers/order_provider.dart';
 import 'package:intl/intl.dart';
 import 'package:shopverse/screens/checkout/tracking_screen.dart';
 import 'package:shopverse/core/theme/app_colors.dart';
+import 'package:shopverse/core/theme/app_radius.dart';
 import 'package:shopverse/core/theme/app_spacing.dart';
 
 class OrdersScreen extends StatelessWidget {
@@ -232,26 +233,29 @@ class _OrderCard extends StatelessWidget {
                     ),
                   )
                 else
-                  Row(
-                    children: [
-                      _ActionButton(
-                        label: 'Support',
-                        icon: CupertinoIcons.chat_bubble_text_fill,
-                        color: CupertinoColors.activeBlue,
-                        onTap: () {
-                          // Support action
-                        },
-                      ),
-                      const SizedBox(width: 8),
-                      _ActionButton(
-                        label: 'Return',
-                        icon: CupertinoIcons.arrow_counterclockwise,
-                        color: CupertinoColors.destructiveRed,
-                        onTap: () {
-                          // Return action
-                        },
-                      ),
-                    ],
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Row(
+                      children: [
+                        _ActionButton(
+                          label: 'Support',
+                          icon: CupertinoIcons.chat_bubble_text_fill,
+                          color: CupertinoColors.activeBlue,
+                          onTap: () {
+                            // Support action
+                          },
+                        ),
+                        const SizedBox(width: 8),
+                        _ActionButton(
+                          label: 'Return',
+                          icon: CupertinoIcons.arrow_counterclockwise,
+                          color: CupertinoColors.destructiveRed,
+                          onTap: () {
+                            // Return action
+                          },
+                        ),
+                      ],
+                    ),
                   ),
               ],
             ),

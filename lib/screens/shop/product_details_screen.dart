@@ -360,18 +360,24 @@ class _ProductHeaderSection extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(color: Colors.black.withOpacity(0.04), borderRadius: BorderRadius.circular(20)),
-              child: Text(
-                product.brand.toUpperCase(),
-                style: const TextStyle(color: AppColors.textSecondary, letterSpacing: 1.5, fontSize: 11, fontWeight: FontWeight.w900),
+            Flexible(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(color: Colors.black.withOpacity(0.04), borderRadius: BorderRadius.circular(20)),
+                child: Text(
+                  product.brand.toUpperCase(),
+                  style: const TextStyle(color: AppColors.textSecondary, letterSpacing: 1.5, fontSize: 11, fontWeight: FontWeight.w900),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ),
+            const SizedBox(width: 8),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(color: Colors.orange.withOpacity(0.1), borderRadius: BorderRadius.circular(20)),
               child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   const Icon(Icons.star_rounded, color: Colors.orange, size: 16),
                   const SizedBox(width: 4),
@@ -382,7 +388,12 @@ class _ProductHeaderSection extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        Text(product.name, style: const TextStyle(color: AppColors.textPrimary, fontSize: 28, fontWeight: FontWeight.w900, height: 1.2)),
+        Text(
+          product.name,
+          style: const TextStyle(color: AppColors.textPrimary, fontSize: 26, fontWeight: FontWeight.w900, height: 1.2),
+          overflow: TextOverflow.ellipsis,
+          maxLines: 3,
+        ),
         const SizedBox(height: 16),
         GestureDetector(
           onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => VendorProfileScreen(vendorId: product.vendorId))),
@@ -394,7 +405,14 @@ class _ProductHeaderSection extends StatelessWidget {
                 child: const Icon(Icons.storefront_rounded, size: 18, color: AppColors.brandRed),
               ),
               const SizedBox(width: 12),
-              Text('Sold by ${product.vendorName}', style: const TextStyle(color: AppColors.textPrimary, fontSize: 14, fontWeight: FontWeight.w700)),
+              Expanded(
+                child: Text(
+                  'Sold by ${product.vendorName}',
+                  style: const TextStyle(color: AppColors.textPrimary, fontSize: 14, fontWeight: FontWeight.w700),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
               const Icon(Icons.chevron_right_rounded, size: 18, color: AppColors.textMuted),
             ],
           ),

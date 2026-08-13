@@ -83,7 +83,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   Text('SHOPPING MEMORY & AI', style: AppTypography.caption(isDark).copyWith(fontWeight: FontWeight.bold)),
                   const SizedBox(height: 12),
                   _buildSettingCard(
-                    icon: CupertinoIcons.brain,
+                    icon: CupertinoIcons.memories,
                     title: 'Remember My Preferences',
                     subtitle: 'ShopVerse AI learns your style and sizes',
                     trailing: CupertinoSwitch(

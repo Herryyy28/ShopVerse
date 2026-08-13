@@ -8,6 +8,7 @@ import 'package:shopverse/providers/cart_provider.dart';
 import 'package:shopverse/providers/wishlist_provider.dart';
 import 'package:shopverse/screens/shop/product_details_screen.dart';
 import 'package:shopverse/core/theme/app_colors.dart';
+import 'package:shopverse/core/theme/app_radius.dart';
 import 'package:shopverse/core/theme/app_spacing.dart';
 
 class ProductCard extends StatefulWidget {
@@ -59,7 +60,7 @@ class _ProductCardState extends State<ProductCard> with TickerProviderStateMixin
           margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
           decoration: BoxDecoration(
             color: cardColor,
-            borderRadius: AppRadius.xlBR,
+            borderRadius: AppRadius.xlRadius,
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.06),
@@ -162,27 +163,34 @@ class _ProductCardState extends State<ProductCard> with TickerProviderStateMixin
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              '₹${widget.product.price.toInt()}',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w900,
-                                fontSize: 15,
-                                color: isDark ? Colors.white : AppColors.textPrimary,
-                              ),
-                            ),
-                            if (widget.product.oldPrice > widget.product.price)
+                        Flexible(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
                               Text(
-                                '₹${widget.product.oldPrice.toInt()}',
-                                style: const TextStyle(
-                                  decoration: TextDecoration.lineThrough,
-                                  color: AppColors.textMuted,
-                                  fontSize: 10,
+                                '₹${widget.product.price.toInt()}',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 15,
+                                  color: isDark ? Colors.white : AppColors.textPrimary,
                                 ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
-                          ],
+                              if (widget.product.oldPrice > widget.product.price)
+                                Text(
+                                  '₹${widget.product.oldPrice.toInt()}',
+                                  style: const TextStyle(
+                                    decoration: TextDecoration.lineThrough,
+                                    color: AppColors.textMuted,
+                                    fontSize: 10,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                            ],
+                          ),
                         ),
                         AddButtonSmall(product: widget.product),
                       ],

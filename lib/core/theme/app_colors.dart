@@ -57,7 +57,15 @@ class AppColors {
   static const Color border = separator;
   static const Color borderDark = darkSeparator;
   static const Color brandRed = Color(0xFFE23744);
+  static const Color brandRedLight = Color(0xFFFFEBEE);
+  static const Color primaryLight = Color(0xFFEEEEFF);
+  static const Color warningLight = Color(0xFFFFF3E0);
+  static const Color infoLight = Color(0xFFE3F2FD);
   static const Color successLight = Color(0xFFE8F5E9);
+  static const Color blinkitYellow = Color(0xFFF7B731);
+  static const Color blinkitYellowLight = Color(0xFFFFF9E6);
+  static const Color accentGreen = Color(0xFF20BF6B);
+  static const Color accentGreenLight = Color(0xFFE8F8F0);
   static const Color textMuted = textSecondary;
   static const LinearGradient heroGradient = LinearGradient(
     colors: [Color(0xFF5B61F4), Color(0xFF8B5CF6)],

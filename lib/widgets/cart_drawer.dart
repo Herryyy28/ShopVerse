@@ -133,7 +133,7 @@ class CartDrawer extends StatelessWidget {
                                 ClipRRect(
                                   borderRadius: BorderRadius.circular(8),
                                   child: CachedNetworkImage(
-                                    imageUrl: product.imageUrl,
+                                    imageUrl: item.product.imageUrl,
                                     width: 60,
                                     height: 60,
                                     fit: BoxFit.cover,
@@ -145,7 +145,7 @@ class CartDrawer extends StatelessWidget {
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        product.name,
+                                        item.product.name,
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
                                         style: AppTypography.body(isDark).copyWith(fontWeight: FontWeight.bold),
@@ -154,13 +154,13 @@ class CartDrawer extends StatelessWidget {
                                       Row(
                                         children: [
                                           Text(
-                                            '₹${product.price.toInt()}',
+                                            '₹${item.product.price.toInt()}',
                                             style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 14),
                                           ),
-                                          if (product.oldPrice > product.price) ...[
+                                          if (item.product.oldPrice > item.product.price) ...[
                                             const SizedBox(width: 4),
                                             Text(
-                                              '₹${product.oldPrice.toInt()}',
+                                              '₹${item.product.oldPrice.toInt()}',
                                               style: TextStyle(color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary, decoration: TextDecoration.lineThrough, fontSize: 11),
                                             ),
                                           ],
@@ -174,7 +174,7 @@ class CartDrawer extends StatelessWidget {
                                 Row(
                                   children: [
                                     GestureDetector(
-                                      onTap: () => cartProv.removeSingleItem(product.id),
+                                      onTap: () => cartProv.removeSingleItem(item.product.id),
                                       child: Container(
                                         padding: const EdgeInsets.all(6),
                                         decoration: BoxDecoration(
@@ -191,7 +191,7 @@ class CartDrawer extends StatelessWidget {
                                     ),
                                     const SizedBox(width: 12),
                                     GestureDetector(
-                                      onTap: () => cartProv.addItem(product),
+                                      onTap: () => cartProv.addItem(item.product),
                                       child: Container(
                                         padding: const EdgeInsets.all(6),
                                         decoration: BoxDecoration(

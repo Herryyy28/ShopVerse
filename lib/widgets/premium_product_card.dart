@@ -149,68 +149,77 @@ class _PremiumProductCardState extends State<PremiumProductCard> with SingleTick
               ),
               
               // Product Info
-              Expanded(
+              Flexible(
                 flex: widget.isCompact ? 1 : 3,
                 child: Padding(
                   padding: EdgeInsets.all(widget.isCompact ? 8 : 12),
                   child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (!widget.isCompact) ...[
-                              Text(
-                                widget.product.brand ?? 'ShopVerse',
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  color: CupertinoColors.systemGrey,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              const SizedBox(height: 2),
-                            ],
+                      // Product name & brand
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (!widget.isCompact) ...[
                             Text(
-                              widget.product.name,
-                              style: TextStyle(
-                                fontSize: widget.isCompact ? 13 : 14,
-                                fontWeight: FontWeight.w500,
-                                color: isDark ? Colors.white : Colors.black,
-                                height: 1.2,
+                              widget.product.brand ?? 'ShopVerse',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: CupertinoColors.systemGrey,
+                                fontWeight: FontWeight.w600,
                               ),
-                              maxLines: widget.isCompact ? 1 : 2,
+                              maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
+                            const SizedBox(height: 2),
                           ],
-                        ),
+                          Text(
+                            widget.product.name,
+                            style: TextStyle(
+                              fontSize: widget.isCompact ? 12 : 13,
+                              fontWeight: FontWeight.w500,
+                              color: isDark ? Colors.white : Colors.black,
+                              height: 1.2,
+                            ),
+                            maxLines: widget.isCompact ? 1 : 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
                       ),
+                      const SizedBox(height: 4),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              if (widget.product.oldPrice > widget.product.price)
-                                Text(
-                                  '₹${widget.product.oldPrice.toInt()}',
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    color: CupertinoColors.systemGrey,
-                                    decoration: TextDecoration.lineThrough,
+                          Flexible(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                if (widget.product.oldPrice > widget.product.price)
+                                  Text(
+                                    '₹${widget.product.oldPrice.toInt()}',
+                                    style: const TextStyle(
+                                      fontSize: 10,
+                                      color: CupertinoColors.systemGrey,
+                                      decoration: TextDecoration.lineThrough,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                   ),
+                                Text(
+                                  '₹${widget.product.price.toInt()}',
+                                  style: TextStyle(
+                                    fontSize: widget.isCompact ? 14 : 15,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
-                              Text(
-                                '₹${widget.product.price.toInt()}',
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                           Consumer<CartProvider>(
                             builder: (context, cart, _) {
