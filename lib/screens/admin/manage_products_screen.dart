@@ -120,18 +120,15 @@ class _ProductListItemState extends State<_ProductListItem> {
           ),
           child: ListTile(
             contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            leading: Hero(
-              tag: 'product_image_${widget.product.id}',
-              child: Container(
-                width: 60,
-                height: 60,
-                decoration: BoxDecoration(
-                  color: AppColors.backgroundColor,
-                  borderRadius: BorderRadius.circular(16),
-                  image: DecorationImage(
-                    image: NetworkImage(widget.product.imageUrl),
-                    fit: BoxFit.cover,
-                  ),
+            leading: Container(
+              width: 60,
+              height: 60,
+              decoration: BoxDecoration(
+                color: AppColors.backgroundColor,
+                borderRadius: BorderRadius.circular(16),
+                image: DecorationImage(
+                  image: NetworkImage(widget.product.imageUrl),
+                  fit: BoxFit.cover,
                 ),
               ),
             ),

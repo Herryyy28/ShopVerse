@@ -71,12 +71,13 @@ class OrderProvider with ChangeNotifier {
     _orderSubscription = _firestore
         .collection('orders')
         .where('userId', isEqualTo: userId)
-        .orderBy('createdAt', descending: true)
         .snapshots()
         .listen((snapshot) {
-      _orders = snapshot.docs
+      final docs = snapshot.docs
           .map((doc) => OrderModel.fromJson(doc.data()))
           .toList();
+      docs.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      _orders = docs;
       notifyListeners();
     }, onError: (e) {
       debugPrint('User orders stream error: $e');
@@ -90,12 +91,13 @@ class OrderProvider with ChangeNotifier {
     _orderSubscription = _firestore
         .collection('orders')
         .where('status', whereIn: ['confirmed', 'packed', 'out_for_delivery'])
-        .orderBy('createdAt', descending: true)
         .snapshots()
         .listen((snapshot) {
-      _orders = snapshot.docs
+      final docs = snapshot.docs
           .map((doc) => OrderModel.fromJson(doc.data()))
           .toList();
+      docs.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      _orders = docs;
       notifyListeners();
     }, onError: (e) {
       debugPrint('Delivery orders stream error: $e');

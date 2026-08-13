@@ -92,7 +92,7 @@ class _DeliveryScreenState extends State<DeliveryScreen>
         child: Column(
           children: [
             // Header
-            _buildHeader(auth, todayEarnings, todayDeliveries.length, isDark),
+            _buildHeader(context, auth, todayEarnings, todayDeliveries.length, isDark),
             // Stats row
             _buildStatsRow(activeOrders.length, completedOrders.length, isDark),
             // Tabs
@@ -113,11 +113,20 @@ class _DeliveryScreenState extends State<DeliveryScreen>
     );
   }
 
-  Widget _buildHeader(AuthProvider auth, double earnings, int count, bool isDark) {
+  Widget _buildHeader(BuildContext context, AuthProvider auth, double earnings, int count, bool isDark) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+      padding: const EdgeInsets.fromLTRB(16, 16, 20, 0),
       child: Row(
         children: [
+          if (Navigator.canPop(context))
+            IconButton(
+              icon: Icon(CupertinoIcons.back, color: isDark ? Colors.white : Colors.black),
+              onPressed: () => Navigator.pop(context),
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(),
+            ),
+          if (Navigator.canPop(context))
+            const SizedBox(width: 12),
           Container(
             width: 48,
             height: 48,
