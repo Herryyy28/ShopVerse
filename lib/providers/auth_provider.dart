@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth_platform_interface/firebase_auth_platform_interface.dart';
+import 'package:flutter/services.dart';
 import 'package:shopverse/models/user_model.dart';
 import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -47,10 +48,10 @@ class AuthProvider with ChangeNotifier {
           uid: cachedUid,
           name: cachedRole == 'admin'
               ? 'Cached Admin'
-              : (cachedRole == 'seller' ? 'Cached Seller' : 'Cached User'),
+              : (cachedRole == 'delivery' ? 'Cached Delivery' : 'Cached User'),
           email: cachedRole == 'admin'
               ? 'admin@demo.com'
-              : (cachedRole == 'seller' ? 'seller@demo.com' : 'demo@demo.com'),
+              : (cachedRole == 'delivery' ? 'delivery@demo.com' : 'demo@demo.com'),
           role: cachedRole,
           createdAt: DateTime.now(),
         );
@@ -72,10 +73,10 @@ class AuthProvider with ChangeNotifier {
           uid: cachedUid,
           name: cachedRole == 'admin'
               ? 'Cached Admin'
-              : (cachedRole == 'seller' ? 'Cached Seller' : 'Cached User'),
+              : (cachedRole == 'delivery' ? 'Cached Delivery' : 'Cached User'),
           email: cachedRole == 'admin'
               ? 'admin@demo.com'
-              : (cachedRole == 'seller' ? 'seller@demo.com' : 'demo@demo.com'),
+              : (cachedRole == 'delivery' ? 'delivery@demo.com' : 'demo@demo.com'),
           role: cachedRole,
           createdAt: DateTime.now(),
         );
@@ -95,7 +96,7 @@ class AuthProvider with ChangeNotifier {
           // If a demo or mock user is currently logged in, ignore null updates from Firebase Auth
           if (_user != null &&
               (_user!.uid == 'demo_user' ||
-               _user!.uid == 'seller_user' ||
+               _user!.uid == 'delivery_user' ||
                _user!.uid == 'admin_user' ||
                _user!.uid == 'google_mock_user_123' ||
                _user!.email.endsWith('@demo.com'))) {
@@ -177,25 +178,25 @@ class AuthProvider with ChangeNotifier {
     }
   }
 
-  Future<String?> signIn(String email, String password) async {
+  Future<String?> signIn(String email, String password, {String role = 'customer'}) async {
     try {
       if (email == 'demo@demo.com' ||
           email == 'admin@demo.com' ||
-          email == 'seller@demo.com') {
+          email == 'delivery@demo.com') {
         _isAuthenticated = true;
         String role = 'customer';
         if (email == 'admin@demo.com') {
           role = 'admin';
-        } else if (email == 'seller@demo.com') {
-          role = 'seller';
+        } else if (email == 'delivery@demo.com') {
+          role = 'delivery';
         }
         _user = UserModel(
           uid: email == 'admin@demo.com'
               ? 'admin_user'
-              : (email == 'seller@demo.com' ? 'seller_user' : 'demo_user'),
+              : (email == 'delivery@demo.com' ? 'delivery_user' : 'demo_user'),
           name: email == 'admin@demo.com'
               ? 'Demo Admin'
-              : (email == 'seller@demo.com' ? 'Demo Seller' : 'Demo User'),
+              : (email == 'delivery@demo.com' ? 'Demo Delivery' : 'Demo User'),
           email: email,
           role: role,
           createdAt: DateTime.now(),
@@ -211,7 +212,19 @@ class AuthProvider with ChangeNotifier {
         return "Firebase is not initialized. Please click 'Demo User', 'Demo Seller', or 'Demo Admin' below to log in.";
       }
 
-      await _auth.signInWithEmailAndPassword(email: email, password: password);
+      final userCredential = await _auth.signInWithEmailAndPassword(email: email, password: password);
+      
+      // Enforce Role Exclusivity
+      if (userCredential.user != null) {
+        final userDoc = await _firestore.collection('users').doc(userCredential.user!.uid).get();
+        if (userDoc.exists) {
+          final existingRole = userDoc.data()?['role'] ?? 'customer';
+          if (existingRole != role) {
+            await _auth.signOut();
+            return "Access Denied: This account is registered as a $existingRole. You cannot log in through the $role portal.";
+          }
+        }
+      }
       return null;
     } on FirebaseAuthException catch (e) {
       return e.message;
@@ -277,7 +290,7 @@ class AuthProvider with ChangeNotifier {
     }
   }
 
-  Future<String?> verifyOtp(String phone, String otp) async {
+  Future<String?> verifyOtp(String phone, String otp, {String role = 'customer'}) async {
     try {
       if (kIsWeb) {
         if (_webConfirmationResult == null) {
@@ -296,7 +309,7 @@ class AuthProvider with ChangeNotifier {
               name: 'User ${phone.substring(phone.length - 4)}',
               email: firebaseUser.email ?? '',
               phone: phone,
-              role: 'customer',
+              role: role,
               createdAt: DateTime.now(),
             );
             await _firestore
@@ -331,7 +344,7 @@ class AuthProvider with ChangeNotifier {
                 : 'Phone User',
             email: firebaseUser.email ?? '',
             phone: phone,
-            role: 'customer',
+            role: role,
             createdAt: DateTime.now(),
           );
           await _firestore
@@ -355,24 +368,28 @@ class AuthProvider with ChangeNotifier {
     }
   }
 
-  Future<String?> signInWithGoogle() async {
+  Future<String?> signInWithGoogle({String role = 'customer'}) async {
     try {
-      // Mock Google Login on Windows Desktop or when Firebase is uninitialized
-      if ((!kIsWeb && Platform.isWindows) || Firebase.apps.isEmpty) {
+      // Mock Google Login on Windows Desktop because google_sign_in doesn't support Windows natively
+      if (!kIsWeb && Platform.isWindows) {
         _isAuthenticated = true;
         _user = UserModel(
           uid: 'google_mock_user_123',
           name: 'Mock Google User',
           email: 'mock_google@gmail.com',
-          role: 'customer',
+          role: role,
           profileImageUrl: 'https://ui-avatars.com/api/?name=Mock+Google+User&background=5B61F4&color=fff',
           createdAt: DateTime.now(),
         );
-        _isAdmin = false;
+        _isAdmin = role == 'admin';
         await SecureStorageService.write('user_uid', _user!.uid);
         await SecureStorageService.write('user_role', _user!.role);
         notifyListeners();
         return null;
+      }
+
+      if (Firebase.apps.isEmpty) {
+        return "Firebase is not initialized. Cannot perform Google Sign-In.";
       }
 
       final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
@@ -398,7 +415,7 @@ class AuthProvider with ChangeNotifier {
             uid: firebaseUser.uid,
             name: firebaseUser.displayName ?? 'Google User',
             email: firebaseUser.email ?? '',
-            role: 'customer',
+            role: role,
             profileImageUrl: firebaseUser.photoURL,
             createdAt: DateTime.now(),
           );
@@ -407,6 +424,12 @@ class AuthProvider with ChangeNotifier {
               .doc(firebaseUser.uid)
               .set(_user!.toJson());
         } else {
+          final existingRole = userDoc.data()?['role'] ?? 'customer';
+          if (existingRole != role) {
+            await _auth.signOut();
+            await _googleSignIn.signOut();
+            return "Access Denied: This account is registered as a $existingRole. You cannot log in through the $role portal.";
+          }
           _user = UserModel.fromJson(userDoc.data()!);
         }
         _isAuthenticated = true;
@@ -416,6 +439,13 @@ class AuthProvider with ChangeNotifier {
         notifyListeners();
       }
       return null;
+    } on PlatformException catch (e) {
+      if (e.code == 'network_error') {
+        return "Network error. Please check your connection.";
+      }
+      return "Google Sign-In Error: ${e.message}";
+    } on MissingPluginException {
+      return "Google Sign-In is only supported on Android, iOS, and Web. Please run this app on an emulator or browser to use real Google Auth.";
     } catch (e) {
       return e.toString();
     }
@@ -460,7 +490,7 @@ class AuthProvider with ChangeNotifier {
     }
   }
 
-  Future<String?> signUp(String email, String password, String name) async {
+  Future<String?> signUp(String email, String password, String name, {String role = 'customer'}) async {
     try {
       if (Firebase.apps.isEmpty) {
         return "Sign up requires Firebase. Please log in using a Demo account.";
@@ -476,7 +506,7 @@ class AuthProvider with ChangeNotifier {
           uid: firebaseUser.uid,
           name: name,
           email: email,
-          role: 'customer',
+          role: role,
           createdAt: DateTime.now(),
         );
         await _firestore

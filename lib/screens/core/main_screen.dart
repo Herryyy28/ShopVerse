@@ -7,7 +7,12 @@ import 'package:shopverse/screens/shop/home_screen.dart';
 import 'package:shopverse/screens/shop/search_screen.dart';
 import 'package:shopverse/screens/shop/shoppable_feed_screen.dart';
 import 'package:shopverse/screens/profile/profile_screen.dart';
+import 'package:shopverse/screens/admin/admin_dashboard.dart';
+import 'package:shopverse/screens/admin/admin_orders_screen.dart';
+import 'package:shopverse/screens/admin/manage_products_screen.dart';
+import 'package:shopverse/screens/delivery/delivery_screen.dart';
 import 'package:shopverse/providers/cart_provider.dart';
+import 'package:shopverse/providers/auth_provider.dart';
 import 'package:shopverse/core/theme/app_colors.dart';
 import 'package:shopverse/widgets/cart_drawer.dart';
 
@@ -22,13 +27,7 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   late AnimationController _cartStripController;
   late Animation<double> _cartStripAnim;
-
-  final List<Widget> _screens = [
-    const HomeScreen(),
-    const SearchScreen(),
-    const ShoppableFeedScreen(),
-    const ProfileScreen(),
-  ];
+  int _currentIndex = 0;
 
   @override
   void initState() {
@@ -49,64 +48,158 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     super.dispose();
   }
 
+  // ── Role-based tab configs ─────────────────────────────────────────────────
+
+  List<Widget> _screensForRole(String role) {
+    switch (role) {
+      case 'admin':
+        return [
+          const AdminDashboard(),
+          const AdminOrdersScreen(),
+          const ManageProductsScreen(),
+          const ProfileScreen(),
+        ];
+      case 'delivery':
+        return [
+          const DeliveryScreen(),
+          const ProfileScreen(),
+        ];
+      default: // customer / vendor
+        return [
+          const HomeScreen(),
+          const SearchScreen(),
+          const ShoppableFeedScreen(),
+          const ProfileScreen(),
+        ];
+    }
+  }
+
+  List<BottomNavigationBarItem> _tabsForRole(String role) {
+    switch (role) {
+      case 'admin':
+        return const [
+          BottomNavigationBarItem(
+            icon: Icon(CupertinoIcons.chart_bar),
+            activeIcon: Icon(CupertinoIcons.chart_bar_fill),
+            label: 'Dashboard',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(CupertinoIcons.doc_text),
+            activeIcon: Icon(CupertinoIcons.doc_text_fill),
+            label: 'Orders',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(CupertinoIcons.bag),
+            activeIcon: Icon(CupertinoIcons.bag_fill),
+            label: 'Products',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(CupertinoIcons.person),
+            activeIcon: Icon(CupertinoIcons.person_fill),
+            label: 'Profile',
+          ),
+        ];
+      case 'delivery':
+        return const [
+          BottomNavigationBarItem(
+            icon: Icon(CupertinoIcons.car),
+            activeIcon: Icon(CupertinoIcons.car_fill),
+            label: 'Deliveries',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(CupertinoIcons.person),
+            activeIcon: Icon(CupertinoIcons.person_fill),
+            label: 'Profile',
+          ),
+        ];
+      default:
+        return const [
+          BottomNavigationBarItem(
+            icon: Icon(CupertinoIcons.house),
+            activeIcon: Icon(CupertinoIcons.house_fill),
+            label: 'Home',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(CupertinoIcons.search),
+            activeIcon: Icon(CupertinoIcons.search),
+            label: 'Search',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(CupertinoIcons.play_rectangle),
+            activeIcon: Icon(CupertinoIcons.play_rectangle_fill),
+            label: 'ShopTok',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(CupertinoIcons.person),
+            activeIcon: Icon(CupertinoIcons.person_fill),
+            label: 'Profile',
+          ),
+        ];
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final auth = context.watch<AuthProvider>();
+    final role = auth.user?.role ?? 'customer';
+    final screens = _screensForRole(role);
+    final tabs = _tabsForRole(role);
+
+    // Reset index if tab count changed (e.g. role switch)
+    if (_currentIndex >= screens.length) _currentIndex = 0;
 
     return Scaffold(
       key: _scaffoldKey,
-      endDrawer: const CartDrawer(),
+      endDrawer: role == 'customer' ? const CartDrawer() : null,
       body: Stack(
         children: [
-          CupertinoTabScaffold(
-            tabBar: CupertinoTabBar(
-              backgroundColor: isDark 
-                  ? AppColors.darkSurface.withOpacity(0.85) 
-                  : Colors.white.withOpacity(0.85),
-              activeColor: AppColors.primary,
-              inactiveColor: isDark ? const Color(0xFF8E8E93) : const Color(0xFF8E8E93),
-              border: Border(
-                top: BorderSide(
-                  color: isDark ? const Color(0xFF38383A) : const Color(0xFFC6C6C8),
-                  width: 0.5,
-                ),
-              ),
-              items: const [
-                BottomNavigationBarItem(
-                  icon: Icon(CupertinoIcons.house),
-                  activeIcon: Icon(CupertinoIcons.house_fill),
-                  label: 'Home',
-                ),
-                BottomNavigationBarItem(
-                  icon: Icon(CupertinoIcons.search),
-                  activeIcon: Icon(CupertinoIcons.search),
-                  label: 'Search',
-                ),
-                BottomNavigationBarItem(
-                  icon: Icon(CupertinoIcons.play_rectangle),
-                  activeIcon: Icon(CupertinoIcons.play_rectangle_fill),
-                  label: 'ShopTok',
-                ),
-                BottomNavigationBarItem(
-                  icon: Icon(CupertinoIcons.person),
-                  activeIcon: Icon(CupertinoIcons.person_fill),
-                  label: 'Profile',
-                ),
-              ],
-              onTap: (index) {
-                HapticFeedback.selectionClick();
-              },
-            ),
-            tabBuilder: (context, index) {
-              return CupertinoTabView(
-                builder: (context) {
-                  return _screens[index];
-                },
-              );
-            },
+          // Main indexed body
+          IndexedStack(
+            index: _currentIndex,
+            children: screens,
           ),
-          _buildFloatingCartStrip(context),
+          // Floating cart strip (customers only)
+          if (role == 'customer') _buildFloatingCartStrip(context),
         ],
+      ),
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: isDark
+              ? AppColors.darkSurface.withOpacity(0.95)
+              : Colors.white.withOpacity(0.95),
+          border: Border(
+            top: BorderSide(
+              color: isDark
+                  ? const Color(0xFF38383A)
+                  : const Color(0xFFC6C6C8),
+              width: 0.5,
+            ),
+          ),
+        ),
+        child: SafeArea(
+          top: false,
+          child: BottomNavigationBar(
+            currentIndex: _currentIndex,
+            onTap: (index) {
+              HapticFeedback.selectionClick();
+              setState(() => _currentIndex = index);
+            },
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            type: BottomNavigationBarType.fixed,
+            selectedItemColor: AppColors.primary,
+            unselectedItemColor: isDark
+                ? const Color(0xFF8E8E93)
+                : const Color(0xFF8E8E93),
+            selectedLabelStyle: const TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+            ),
+            unselectedLabelStyle: const TextStyle(fontSize: 10),
+            items: tabs,
+          ),
+        ),
       ),
     );
   }
@@ -115,7 +208,6 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     return Consumer<CartProvider>(
       builder: (context, cart, _) {
         final hasItems = cart.itemCount > 0;
-
         if (hasItems) {
           _cartStripController.forward();
         } else {
@@ -123,7 +215,7 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
         }
 
         return Positioned(
-          bottom: 100, // Above the CupertinoTabBar (which is roughly 50-80px depending on safe area)
+          bottom: 80,
           left: 16,
           right: 16,
           child: ScaleTransition(
@@ -138,11 +230,14 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
                         child: BackdropFilter(
                           filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 12),
                             decoration: BoxDecoration(
                               color: AppColors.primary.withOpacity(0.9),
                               borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: Colors.white.withOpacity(0.2), width: 0.5),
+                              border: Border.all(
+                                  color: Colors.white.withOpacity(0.2),
+                                  width: 0.5),
                               boxShadow: [
                                 BoxShadow(
                                   color: AppColors.primary.withOpacity(0.3),
@@ -153,35 +248,49 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
                             ),
                             child: Row(
                               children: [
-                                const Icon(CupertinoIcons.bag, color: Colors.white, size: 22),
+                                const Icon(CupertinoIcons.bag,
+                                    color: Colors.white, size: 22),
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: Column(
                                     mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         '${cart.itemCount} ${cart.itemCount == 1 ? "item" : "items"}',
-                                        style: const TextStyle(color: Colors.white70, fontSize: 12, fontWeight: FontWeight.w500),
+                                        style: const TextStyle(
+                                            color: Colors.white70,
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w500),
                                       ),
                                       Text(
                                         '₹${cart.totalAmount.toInt()}',
-                                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 15),
+                                        style: const TextStyle(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: 15),
                                       ),
                                     ],
                                   ),
                                 ),
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 6),
                                   decoration: BoxDecoration(
                                     color: Colors.white.withOpacity(0.2),
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: const Row(
                                     children: [
-                                      Text('View', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13)),
+                                      Text('View',
+                                          style: TextStyle(
+                                              color: Colors.white,
+                                              fontWeight: FontWeight.w600,
+                                              fontSize: 13)),
                                       SizedBox(width: 4),
-                                      Icon(CupertinoIcons.chevron_right, color: Colors.white, size: 12),
+                                      Icon(CupertinoIcons.chevron_right,
+                                          color: Colors.white, size: 12),
                                     ],
                                   ),
                                 ),

@@ -33,14 +33,23 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
   Timer? _timer;
   Duration _timeLeft = Duration.zero;
   StreamSubscription? _flashSaleSubscription;
+  late AnimationController _shimmerController;
+  late Animation<double> _shimmerAnim;
 
   @override
   void initState() {
     super.initState();
+    _shimmerController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2000),
+    )..repeat();
+    _shimmerAnim = Tween<double>(begin: -1.0, end: 2.0).animate(
+      CurvedAnimation(parent: _shimmerController, curve: Curves.easeInOut),
+    );
     _initFlashSaleSync();
   }
 
@@ -73,6 +82,7 @@ class _HomeScreenState extends State<HomeScreen> {
   void dispose() {
     _timer?.cancel();
     _flashSaleSubscription?.cancel();
+    _shimmerController.dispose();
     super.dispose();
   }
 
@@ -129,7 +139,30 @@ class _HomeScreenState extends State<HomeScreen> {
                 physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
                 slivers: [
                   CupertinoSliverNavigationBar(
-                    largeTitle: const Text('ShopVerse'),
+                    largeTitle: AnimatedBuilder(
+                      animation: _shimmerAnim,
+                      builder: (context, child) => ShaderMask(
+                        shaderCallback: (bounds) => LinearGradient(
+                          colors: const [
+                            Color(0xFF5B61F4),
+                            Colors.white,
+                            Color(0xFF5B61F4),
+                          ],
+                          stops: [
+                            (_shimmerAnim.value - 0.3).clamp(0.0, 1.0),
+                            _shimmerAnim.value.clamp(0.0, 1.0),
+                            (_shimmerAnim.value + 0.3).clamp(0.0, 1.0),
+                          ],
+                        ).createShader(bounds),
+                        child: const Text(
+                          'ShopVerse',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ),
                     backgroundColor: Theme.of(context).scaffoldBackgroundColor.withOpacity(0.85),
                     border: null, // No border when scrolled
                     trailing: Row(

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -5,18 +6,80 @@ import 'package:shopverse/models/product.dart';
 
 class ProductProvider with ChangeNotifier {
   List<Product> _products = [];
-  
+  StreamSubscription<QuerySnapshot>? _productSubscription;
+
   // Use lazy getter to avoid "No Firebase App" crash during provider initialization
   FirebaseFirestore get _firestore => FirebaseFirestore.instance;
 
   List<Product> get products => [..._products];
-  
+
   List<Product> getProductsByVendor(String vendorId) {
     return _products.where((p) => p.vendorId == vendorId).toList();
   }
 
   ProductProvider() {
-    _safeFetchProducts();
+    _initLiveStream();
+  }
+
+  /// Subscribes to a real-time Firestore stream.
+  /// All roles (admin, user, delivery) observe the same live collection.
+  Future<void> _initLiveStream() async {
+    try {
+      if (Firebase.apps.isEmpty) {
+        _loadMockData();
+        return;
+      }
+
+      // Check if Firestore has products — auto-seed on first launch
+      final snap = await _firestore.collection('products').limit(1).get();
+      if (snap.docs.isEmpty) {
+        await _seedAndListen();
+        return;
+      }
+
+      _listenToProducts();
+    } catch (e) {
+      debugPrint('ProductProvider stream init failed: $e');
+      _loadMockData();
+    }
+  }
+
+  /// Seeds mock data to Firestore then starts the live stream.
+  Future<void> _seedAndListen() async {
+    try {
+      _loadMockData(); // populate _products with mock
+      final batch = _firestore.batch();
+      for (var product in _products) {
+        final docRef = _firestore.collection('products').doc(product.id);
+        batch.set(docRef, product.toJson());
+      }
+      await batch.commit();
+      debugPrint('✅ Firestore seeded with ${_products.length} products');
+    } catch (e) {
+      debugPrint('Seeding failed: $e');
+    }
+    _listenToProducts();
+  }
+
+  /// Attaches a persistent real-time listener to the products collection.
+  /// Any change (add/update/delete) by any role is reflected immediately.
+  void _listenToProducts() {
+    _productSubscription?.cancel();
+    _productSubscription = _firestore
+        .collection('products')
+        .snapshots()
+        .listen((snapshot) {
+      _products = snapshot.docs.map((doc) => Product.fromJson(doc.data())).toList();
+      notifyListeners();
+    }, onError: (e) {
+      debugPrint('Products stream error: $e');
+    });
+  }
+
+  @override
+  void dispose() {
+    _productSubscription?.cancel();
+    super.dispose();
   }
 
   Future<void> _safeFetchProducts() async {

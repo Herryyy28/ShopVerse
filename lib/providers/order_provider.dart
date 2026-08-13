@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -8,27 +9,108 @@ import 'package:shopverse/models/product.dart';
 
 class OrderProvider with ChangeNotifier {
   List<OrderModel> _orders = [];
+  StreamSubscription<QuerySnapshot>? _orderSubscription;
 
   FirebaseFirestore get _firestore => FirebaseFirestore.instance;
   FirebaseAuth get _auth => FirebaseAuth.instance;
 
   List<OrderModel> get orders => [..._orders];
 
+  /// All orders regardless of status (admin view)
+  List<OrderModel> get allOrders => [..._orders];
+
+  /// Active orders for delivery panel (not yet delivered)
+  List<OrderModel> get deliveryOrders => _orders
+      .where((o) =>
+          o.status == OrderStatus.confirmed ||
+          o.status == OrderStatus.packed ||
+          o.status == OrderStatus.out_for_delivery)
+      .toList();
+
   OrderProvider() {
-    _safeFetchOrders();
+    _initLiveStream();
   }
 
-  Future<void> _safeFetchOrders() async {
+  /// Initialize with admin-level stream (all orders).
+  /// Call [listenAsUser] after login for user-specific filtering.
+  Future<void> _initLiveStream() async {
     try {
-      if (Firebase.apps.isNotEmpty) {
-        await fetchOrders();
-      } else {
+      if (Firebase.apps.isEmpty) {
         _loadMockOrders();
+        return;
       }
+      _listenToAllOrders();
     } catch (e) {
-      debugPrint('Firebase not ready for orders: $e');
+      debugPrint('OrderProvider stream init failed: $e');
       _loadMockOrders();
     }
+  }
+
+  /// Admin & Delivery: listen to ALL orders in real-time.
+  void _listenToAllOrders() {
+    _orderSubscription?.cancel();
+    _orderSubscription = _firestore
+        .collection('orders')
+        .orderBy('createdAt', descending: true)
+        .snapshots()
+        .listen((snapshot) {
+      _orders = snapshot.docs
+          .map((doc) => OrderModel.fromJson(doc.data()))
+          .toList();
+      notifyListeners();
+    }, onError: (e) {
+      debugPrint('Orders stream error: $e');
+    });
+  }
+
+  /// Customer: listen only to their own orders.
+  void listenAsUser(String userId) {
+    if (Firebase.apps.isEmpty) return;
+    _orderSubscription?.cancel();
+    _orderSubscription = _firestore
+        .collection('orders')
+        .where('userId', isEqualTo: userId)
+        .orderBy('createdAt', descending: true)
+        .snapshots()
+        .listen((snapshot) {
+      _orders = snapshot.docs
+          .map((doc) => OrderModel.fromJson(doc.data()))
+          .toList();
+      notifyListeners();
+    }, onError: (e) {
+      debugPrint('User orders stream error: $e');
+    });
+  }
+
+  /// Delivery agent: listen to active (non-delivered) orders in real-time.
+  void listenAsDelivery() {
+    if (Firebase.apps.isEmpty) return;
+    _orderSubscription?.cancel();
+    _orderSubscription = _firestore
+        .collection('orders')
+        .where('status', whereIn: ['confirmed', 'packed', 'out_for_delivery'])
+        .orderBy('createdAt', descending: true)
+        .snapshots()
+        .listen((snapshot) {
+      _orders = snapshot.docs
+          .map((doc) => OrderModel.fromJson(doc.data()))
+          .toList();
+      notifyListeners();
+    }, onError: (e) {
+      debugPrint('Delivery orders stream error: $e');
+    });
+  }
+
+  /// Switch back to admin (all-orders) stream.
+  void listenAsAdmin() {
+    if (Firebase.apps.isEmpty) return;
+    _listenToAllOrders();
+  }
+
+  @override
+  void dispose() {
+    _orderSubscription?.cancel();
+    super.dispose();
   }
 
   void _loadMockOrders() {
@@ -106,7 +188,7 @@ class OrderProvider with ChangeNotifier {
     try {
       final snapshot = await _firestore
           .collection('orders')
-          .orderBy('dateTime', descending: true)
+          .orderBy('createdAt', descending: true)
           .get();
       _orders = snapshot.docs.map((doc) => OrderModel.fromJson(doc.data())).toList();
       notifyListeners();
@@ -116,7 +198,10 @@ class OrderProvider with ChangeNotifier {
     }
   }
 
+  /// Updates order status in Firestore — all listeners (admin, user, delivery)
+  /// see the change instantly via their active streams.
   Future<void> updateOrderStatus(String orderId, OrderStatus newStatus) async {
+    // Optimistic local update
     final index = _orders.indexWhere((o) => o.id == orderId);
     if (index >= 0) {
       final current = _orders[index];
@@ -137,9 +222,13 @@ class OrderProvider with ChangeNotifier {
       notifyListeners();
     }
 
+    // Sync to Firestore — triggers all active streams
     try {
       if (Firebase.apps.isNotEmpty) {
-        await _firestore.collection('orders').doc(orderId).update({'status': newStatus.toString().split('.').last});
+        await _firestore.collection('orders').doc(orderId).update({
+          'status': newStatus.toString().split('.').last,
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
       }
     } catch (e) {
       debugPrint('Error syncing status to Firebase: $e');
@@ -149,7 +238,11 @@ class OrderProvider with ChangeNotifier {
   Stream<List<OrderModel>> get ordersStream {
     try {
       if (Firebase.apps.isEmpty) return Stream.value(_orders);
-      return _firestore.collection('orders').orderBy('createdAt', descending: true).snapshots().map((snapshot) {
+      return _firestore
+          .collection('orders')
+          .orderBy('createdAt', descending: true)
+          .snapshots()
+          .map((snapshot) {
         return snapshot.docs.map((doc) => OrderModel.fromJson(doc.data())).toList();
       });
     } catch (e) {
@@ -181,9 +274,11 @@ class OrderProvider with ChangeNotifier {
       createdAt: DateTime.now(),
     );
 
+    // Optimistic local insert
     _orders.insert(0, newOrder);
     notifyListeners();
 
+    // Write to Firestore — admin and delivery streams pick it up immediately
     try {
       if (Firebase.apps.isNotEmpty) {
         await _firestore.collection('orders').doc(orderId).set(newOrder.toJson());

@@ -1,0 +1,486 @@
+import 'dart:ui';
+import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:provider/provider.dart';
+import 'package:shopverse/core/theme/app_colors.dart';
+import 'package:shopverse/models/order_model.dart';
+import 'package:shopverse/providers/order_provider.dart';
+import 'package:shopverse/providers/auth_provider.dart';
+
+class DeliveryScreen extends StatefulWidget {
+  const DeliveryScreen({super.key});
+
+  @override
+  State<DeliveryScreen> createState() => _DeliveryScreenState();
+}
+
+class _DeliveryScreenState extends State<DeliveryScreen>
+    with SingleTickerProviderStateMixin {
+  late TabController _tabController;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 2, vsync: this);
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final auth = context.watch<AuthProvider>();
+    final orderProv = context.watch<OrderProvider>();
+
+    final activeOrders = orderProv.deliveryOrders;
+    final completedOrders = orderProv.orders
+        .where((o) => o.status == OrderStatus.delivered)
+        .toList();
+
+    // Today's earnings from delivered orders today
+    final today = DateTime.now();
+    final todayDeliveries = completedOrders.where((o) =>
+        o.createdAt.year == today.year &&
+        o.createdAt.month == today.month &&
+        o.createdAt.day == today.day).toList();
+    final todayEarnings = todayDeliveries.length * 40.0; // ₹40 per delivery
+
+    return Scaffold(
+      backgroundColor: isDark ? AppColors.darkBackground : const Color(0xFFF5F7FA),
+      body: SafeArea(
+        child: Column(
+          children: [
+            // Header
+            _buildHeader(auth, todayEarnings, todayDeliveries.length, isDark),
+            // Stats row
+            _buildStatsRow(activeOrders.length, completedOrders.length, isDark),
+            // Tabs
+            _buildTabBar(isDark),
+            // Content
+            Expanded(
+              child: TabBarView(
+                controller: _tabController,
+                children: [
+                  _buildOrdersList(activeOrders, isActive: true, isDark: isDark),
+                  _buildOrdersList(completedOrders, isActive: false, isDark: isDark),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader(AuthProvider auth, double earnings, int count, bool isDark) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+      child: Row(
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: const LinearGradient(
+                colors: [AppColors.primary, Color(0xFF7C3AED)],
+              ),
+            ),
+            child: Center(
+              child: Text(
+                (auth.user?.name.isNotEmpty == true)
+                    ? auth.user!.name[0].toUpperCase()
+                    : 'D',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Hey, ${auth.user?.name.split(' ').first ?? 'Driver'} 👋',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    color: isDark ? Colors.white : const Color(0xFF1A1A2E),
+                  ),
+                ),
+                Text(
+                  'Delivery Agent · Online',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: isDark ? Colors.white54 : Colors.black45,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: Colors.green.withOpacity(0.12),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: Colors.green.withOpacity(0.3)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 7,
+                  height: 7,
+                  decoration: const BoxDecoration(
+                    color: Colors.green,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 5),
+                const Text(
+                  'Active',
+                  style: TextStyle(
+                    color: Colors.green,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatsRow(int active, int completed, bool isDark) {
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        children: [
+          _buildStatCard('Active', active.toString(), Icons.local_shipping_rounded,
+              AppColors.primary, isDark),
+          const SizedBox(width: 12),
+          _buildStatCard('Delivered', completed.toString(),
+              Icons.check_circle_rounded, Colors.green, isDark),
+          const SizedBox(width: 12),
+          _buildStatCard(
+              'Earnings',
+              '₹${(completed * 40).toInt()}',
+              Icons.account_balance_wallet_rounded,
+              Colors.orange,
+              isDark),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatCard(
+      String label, String value, IconData icon, Color color, bool isDark) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
+        decoration: BoxDecoration(
+          color: isDark ? AppColors.darkCard : Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.04),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: color, size: 20),
+            const SizedBox(height: 8),
+            Text(
+              value,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w800,
+                color: isDark ? Colors.white : const Color(0xFF1A1A2E),
+              ),
+            ),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11,
+                color: isDark ? Colors.white54 : Colors.black45,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTabBar(bool isDark) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.darkCard : Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 8,
+          ),
+        ],
+      ),
+      child: TabBar(
+        controller: _tabController,
+        indicator: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          gradient: const LinearGradient(
+            colors: [AppColors.primary, Color(0xFF7C3AED)],
+          ),
+        ),
+        labelColor: Colors.white,
+        unselectedLabelColor: isDark ? Colors.white54 : Colors.black45,
+        labelStyle:
+            const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+        tabs: const [
+          Tab(text: 'Active Orders'),
+          Tab(text: 'Delivered'),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOrdersList(List<OrderModel> orders,
+      {required bool isActive, required bool isDark}) {
+    if (orders.isEmpty) {
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              isActive
+                  ? Icons.local_shipping_outlined
+                  : Icons.check_circle_outline,
+              size: 64,
+              color: isDark ? Colors.white24 : Colors.black12,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              isActive ? 'No active orders' : 'No deliveries yet',
+              style: TextStyle(
+                color: isDark ? Colors.white38 : Colors.black38,
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return ListView.builder(
+      padding: const EdgeInsets.all(16),
+      itemCount: orders.length,
+      itemBuilder: (context, i) => _buildOrderCard(orders[i], isActive, isDark),
+    );
+  }
+
+  Widget _buildOrderCard(OrderModel order, bool isActive, bool isDark) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.darkCard : Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Order ID + Status chip
+            Row(
+              children: [
+                Text(
+                  order.id,
+                  style: TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                    color: isDark ? Colors.white : const Color(0xFF1A1A2E),
+                  ),
+                ),
+                const Spacer(),
+                _buildStatusChip(order.status),
+              ],
+            ),
+            const SizedBox(height: 10),
+            // Items summary
+            Text(
+              '${order.items.length} item${order.items.length > 1 ? 's' : ''} · ₹${order.totalAmount.toInt()}',
+              style: TextStyle(
+                fontSize: 13,
+                color: isDark ? Colors.white60 : Colors.black54,
+              ),
+            ),
+            const SizedBox(height: 8),
+            // Address
+            Row(
+              children: [
+                Icon(CupertinoIcons.location_solid,
+                    size: 13,
+                    color: isDark ? Colors.white38 : Colors.black38),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    order.deliveryAddress.replaceAll('\n', ', '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: isDark ? Colors.white38 : Colors.black38,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            // Action buttons for active orders
+            if (isActive) ...[
+              const SizedBox(height: 14),
+              const Divider(height: 1),
+              const SizedBox(height: 14),
+              _buildActionButtons(order),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatusChip(OrderStatus status) {
+    Color color;
+    String label;
+    switch (status) {
+      case OrderStatus.confirmed:
+        color = Colors.blue;
+        label = 'Confirmed';
+        break;
+      case OrderStatus.packed:
+        color = Colors.orange;
+        label = 'Packed';
+        break;
+      case OrderStatus.out_for_delivery:
+        color = AppColors.primary;
+        label = 'Out for Delivery';
+        break;
+      case OrderStatus.delivered:
+        color = Colors.green;
+        label = 'Delivered';
+        break;
+      default:
+        color = Colors.grey;
+        label = status.name;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.12),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withOpacity(0.3)),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: color,
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildActionButtons(OrderModel order) {
+    final orderProv = context.read<OrderProvider>();
+
+    // Determine next status
+    OrderStatus? nextStatus;
+    String? nextLabel;
+    IconData? nextIcon;
+
+    if (order.status == OrderStatus.confirmed) {
+      nextStatus = OrderStatus.packed;
+      nextLabel = 'Mark as Packed';
+      nextIcon = Icons.inventory_2_rounded;
+    } else if (order.status == OrderStatus.packed) {
+      nextStatus = OrderStatus.out_for_delivery;
+      nextLabel = 'Start Delivery';
+      nextIcon = Icons.local_shipping_rounded;
+    } else if (order.status == OrderStatus.out_for_delivery) {
+      nextStatus = OrderStatus.delivered;
+      nextLabel = 'Mark Delivered';
+      nextIcon = Icons.check_circle_rounded;
+    }
+
+    if (nextStatus == null) return const SizedBox.shrink();
+
+    return Row(
+      children: [
+        Expanded(
+          child: GestureDetector(
+            onTap: () async {
+              await orderProv.updateOrderStatus(order.id, nextStatus!);
+              if (mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                  content: Text('Order ${order.id} updated → $nextLabel'),
+                  backgroundColor: Colors.green,
+                  behavior: SnackBarBehavior.floating,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)),
+                  margin: const EdgeInsets.all(16),
+                ));
+              }
+            },
+            child: Container(
+              height: 44,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [AppColors.primary, Color(0xFF7C3AED)],
+                ),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(nextIcon, color: Colors.white, size: 16),
+                  const SizedBox(width: 8),
+                  Text(
+                    nextLabel!,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

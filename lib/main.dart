@@ -1,10 +1,10 @@
 import 'package:firebase_core/firebase_core.dart';
+import 'package:shopverse/firebase_options.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shopverse/screens/auth/splash_screen.dart';
 import 'package:shopverse/screens/auth/login_screen.dart';
-import 'package:shopverse/screens/auth/onboarding_screen.dart';
 import 'package:shopverse/screens/core/main_screen.dart';
 import 'package:shopverse/providers/recent_provider.dart';
 import 'package:shopverse/providers/cart_provider.dart';
@@ -28,9 +28,12 @@ import 'package:shopverse/core/theme/app_theme.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   try {
-    await Firebase.initializeApp();
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+    debugPrint('Firebase initialized successfully');
   } catch (e) {
-    debugPrint("Firebase initialization failed: $e");
+    debugPrint('Firebase initialization failed: $e');
   }
 
   runApp(
@@ -67,22 +70,7 @@ class ShopVerseApp extends StatefulWidget {
 }
 
 class _ShopVerseAppState extends State<ShopVerseApp> {
-  bool _onboardingComplete = true;
-  bool _loading = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _checkOnboarding();
-  }
-
-  Future<void> _checkOnboarding() async {
-    final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      _onboardingComplete = prefs.getBool('onboarding_complete') ?? false;
-      _loading = false;
-    });
-  }
+  bool _splashDone = false;
 
   @override
   Widget build(BuildContext context) {
@@ -94,20 +82,39 @@ class _ShopVerseAppState extends State<ShopVerseApp> {
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,
           themeMode: themeProvider.themeMode,
-          home: _loading
-              ? const Scaffold(body: Center(child: CircularProgressIndicator()))
-              : !_onboardingComplete
-              ? OnboardingScreen(
-                  onComplete: () => setState(() => _onboardingComplete = true),
-                )
-              : Consumer<AuthProvider>(
-                  builder: (context, auth, _) {
-                    return auth.isAuthenticated
-                        ? const MainScreen()
-                        : const LoginScreen();
-                  },
-                ),
+          home: _splashDone ? _buildHome() : _buildSplash(),
         );
+      },
+    );
+  }
+
+  Widget _buildSplash() {
+    return SplashScreen(
+      onDone: () {
+        if (mounted) setState(() => _splashDone = true);
+      },
+    );
+  }
+
+  Widget _buildHome() {
+    return Consumer<AuthProvider>(
+      builder: (context, auth, _) {
+        if (!auth.isAuthenticated) return const LoginScreen();
+
+        // Wire OrderProvider stream to role on each auth change
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          final orderProv = context.read<OrderProvider>();
+          final role = auth.user?.role ?? 'customer';
+          if (role == 'admin') {
+            orderProv.listenAsAdmin();
+          } else if (role == 'delivery') {
+            orderProv.listenAsDelivery();
+          } else {
+            orderProv.listenAsUser(auth.user!.uid);
+          }
+        });
+
+        return const MainScreen();
       },
     );
   }
