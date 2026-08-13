@@ -10,6 +10,7 @@ import 'package:shopverse/services/firebase_service.dart';
 import 'package:shopverse/screens/admin/admin_orders_screen.dart';
 import 'package:shopverse/screens/admin/add_product_screen.dart';
 import 'package:shopverse/screens/admin/manage_products_screen.dart';
+import 'package:shopverse/screens/admin/bulk_import_screen.dart';
 import 'package:shopverse/screens/shop/categories_screen.dart';
 import 'package:shopverse/screens/profile/notifications_screen.dart';
 import 'package:shopverse/screens/admin/admin_chat_list_screen.dart';
@@ -193,7 +194,10 @@ class AdminDashboard extends StatelessWidget {
                             _ActionTile(icon: Icons.local_shipping_outlined, title: 'Delivery Partners', subtitle: 'Manage riders and assign orders', index: 4, onTap: () {
                                _showDeliveryPartnerManagement(context);
                             }),
-                            _ActionTile(icon: Icons.bar_chart_outlined, title: 'Sales Reports', subtitle: 'Detailed revenue & order trends', index: 5, onTap: () {
+                            _ActionTile(icon: Icons.cloud_download_outlined, title: 'Bulk Import Products', subtitle: 'Import catalog via DummyJSON, JSON, or CSV', index: 5, onTap: () {
+                               Navigator.push(context, MaterialPageRoute(builder: (_) => const BulkImportScreen()));
+                            }),
+                            _ActionTile(icon: Icons.bar_chart_outlined, title: 'Sales Reports', subtitle: 'Detailed revenue & order trends', index: 6, onTap: () {
                                _showSalesReport(context);
                             }),
                           ],

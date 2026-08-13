@@ -169,6 +169,7 @@ class _SmartListScreenState extends State<SmartListScreen> {
               title: Text('Link Product for "${item.originalText}"', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
               content: SizedBox(
                 width: double.maxFinite,
+                height: 350,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -321,32 +322,38 @@ class _SmartListScreenState extends State<SmartListScreen> {
                           children: [
                             Expanded(
                               child: CupertinoButton(
-                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
                                 color: CupertinoColors.activeBlue.withOpacity(0.1),
                                 onPressed: _startVoiceInput,
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: const [
-                                    Icon(CupertinoIcons.mic, color: CupertinoColors.activeBlue, size: 16),
-                                    SizedBox(width: 8),
-                                    Text('RECORD', style: TextStyle(color: CupertinoColors.activeBlue, fontWeight: FontWeight.bold, fontSize: 12)),
-                                  ],
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: const [
+                                      Icon(CupertinoIcons.mic, color: CupertinoColors.activeBlue, size: 16),
+                                      SizedBox(width: 6),
+                                      Text('RECORD', style: TextStyle(color: CupertinoColors.activeBlue, fontWeight: FontWeight.bold, fontSize: 12)),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 12),
+                            const SizedBox(width: 10),
                             Expanded(
                               child: CupertinoButton(
-                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
                                 color: CupertinoColors.systemPurple.withOpacity(0.1),
                                 onPressed: _parseList,
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: const [
-                                    Icon(CupertinoIcons.sparkles, color: CupertinoColors.systemPurple, size: 16),
-                                    SizedBox(width: 8),
-                                    Text('PARSE LIST', style: TextStyle(color: CupertinoColors.systemPurple, fontWeight: FontWeight.bold, fontSize: 12)),
-                                  ],
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: const [
+                                      Icon(CupertinoIcons.sparkles, color: CupertinoColors.systemPurple, size: 16),
+                                      SizedBox(width: 6),
+                                      Text('PARSE LIST', style: TextStyle(color: CupertinoColors.systemPurple, fontWeight: FontWeight.bold, fontSize: 12)),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),

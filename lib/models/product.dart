@@ -44,6 +44,19 @@ class Product {
   final String vendorId;
   final String vendorName;
 
+  // New database-driven and e-commerce fields
+  final int stock;
+  final String sku;
+  final int lowStockThreshold;
+  final String subcategory;
+  final bool isFeatured;
+  final bool isBestSeller;
+  final bool isNew;
+  final List<String> tags;
+  final String deliveryInfo;
+  final String returnPolicy;
+  final String warranty;
+
   Product({
     required this.id,
     required this.name,
@@ -65,6 +78,17 @@ class Product {
     this.view360Url,
     this.vendorId = 'shopverse_official',
     this.vendorName = 'ShopVerse Official',
+    this.stock = 50,
+    this.sku = '',
+    this.lowStockThreshold = 5,
+    this.subcategory = '',
+    this.isFeatured = false,
+    this.isBestSeller = false,
+    this.isNew = true,
+    this.tags = const [],
+    this.deliveryInfo = 'Standard Delivery (2-4 days)',
+    this.returnPolicy = '7 Days Return Policy',
+    this.warranty = 'No Warranty',
   });
 
   int get discount => oldPrice > price 
@@ -93,6 +117,17 @@ class Product {
       'view360Url': view360Url,
       'vendorId': vendorId,
       'vendorName': vendorName,
+      'stock': stock,
+      'sku': sku,
+      'lowStockThreshold': lowStockThreshold,
+      'subcategory': subcategory,
+      'isFeatured': isFeatured,
+      'isBestSeller': isBestSeller,
+      'isNew': isNew,
+      'tags': tags,
+      'deliveryInfo': deliveryInfo,
+      'returnPolicy': returnPolicy,
+      'warranty': warranty,
     };
   }
 
@@ -125,6 +160,17 @@ class Product {
       view360Url: json['view360Url'],
       vendorId: json['vendorId'] ?? 'shopverse_official',
       vendorName: json['vendorName'] ?? 'ShopVerse Official',
+      stock: json['stock'] ?? 50,
+      sku: json['sku'] ?? '',
+      lowStockThreshold: json['lowStockThreshold'] ?? 5,
+      subcategory: json['subcategory'] ?? '',
+      isFeatured: json['isFeatured'] ?? false,
+      isBestSeller: json['isBestSeller'] ?? false,
+      isNew: json['isNew'] ?? true,
+      tags: (json['tags'] is List) ? List<String>.from(json['tags']) : [],
+      deliveryInfo: json['deliveryInfo'] ?? 'Standard Delivery (2-4 days)',
+      returnPolicy: json['returnPolicy'] ?? '7 Days Return Policy',
+      warranty: json['warranty'] ?? 'No Warranty',
     );
   }
 }

@@ -344,7 +344,10 @@ class _SharedCartScreenState extends State<SharedCartScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('Total Group Bill:', style: AppTypography.headline(isDark)),
+                      Expanded(
+                        child: Text('Total Group Bill:', style: AppTypography.headline(isDark)),
+                      ),
+                      const SizedBox(width: 8),
                       Text('₹${_totalCartVal.toStringAsFixed(2)}', style: AppTypography.title2(isDark)),
                     ],
                   ),
@@ -352,7 +355,10 @@ class _SharedCartScreenState extends State<SharedCartScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('Your Equal Share (1/3):', style: AppTypography.headline(isDark)),
+                      Expanded(
+                        child: Text('Your Equal Share (1/3):', style: AppTypography.headline(isDark)),
+                      ),
+                      const SizedBox(width: 8),
                       Text(
                         '₹${(_totalCartVal / 3).toStringAsFixed(2)}',
                         style: AppTypography.title2(isDark).copyWith(color: AppColors.success),
