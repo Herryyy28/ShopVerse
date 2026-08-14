@@ -194,15 +194,22 @@ class _SearchScreenState extends State<SearchScreen> {
     });
 
     if (query.isNotEmpty) {
-      final suggestions = await AIService.getSearchSuggestions(query);
+      final parsed = AIService.parseNaturalSearchQuery(query);
+      final suggestions = await AIService.getSearchSuggestions(parsed.cleanKeyword);
+      if (!mounted) return;
       setState(() {
         _aiSuggestions = suggestions;
         _filteredProducts = _allProducts
-            .where(
-              (p) =>
-                  p.name.toLowerCase().contains(query.toLowerCase()) ||
-                  p.category.toLowerCase().contains(query.toLowerCase()),
-            )
+            .where((p) {
+              final keyword = parsed.cleanKeyword.toLowerCase();
+              final matchesKeyword = keyword.isEmpty ||
+                  p.name.toLowerCase().contains(keyword) ||
+                  p.category.toLowerCase().contains(keyword) ||
+                  p.description.toLowerCase().contains(keyword) ||
+                  p.brand.toLowerCase().contains(keyword);
+              final matchesBudget = parsed.maxBudget == null || p.price <= parsed.maxBudget!;
+              return matchesKeyword && matchesBudget;
+            })
             .toList();
       });
     }

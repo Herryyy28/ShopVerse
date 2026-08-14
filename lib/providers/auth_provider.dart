@@ -42,19 +42,15 @@ class AuthProvider with ChangeNotifier {
     try {
       final cachedUid = await SecureStorageService.read('user_uid');
       final cachedRole = await SecureStorageService.read('user_role');
+      final cachedName = await SecureStorageService.read('user_name') ?? 'User';
+      final cachedEmail = await SecureStorageService.read('user_email') ?? '';
       if (cachedUid != null && cachedRole != null) {
         _isAuthenticated = true;
         _isAdmin = cachedRole == 'admin';
         _user = UserModel(
           uid: cachedUid,
-          name: cachedRole == 'admin'
-              ? 'Cached Admin'
-              : (cachedRole == 'delivery' ? 'Cached Delivery' : 'Cached User'),
-          email: cachedRole == 'admin'
-              ? 'admin@demo.com'
-              : (cachedRole == 'delivery'
-                    ? 'delivery@demo.com'
-                    : 'demo@demo.com'),
+          name: cachedName,
+          email: cachedEmail,
           role: cachedRole,
           createdAt: DateTime.now(),
         );
@@ -69,19 +65,15 @@ class AuthProvider with ChangeNotifier {
     try {
       final cachedUid = await SecureStorageService.read('user_uid');
       final cachedRole = await SecureStorageService.read('user_role');
+      final cachedName = await SecureStorageService.read('user_name') ?? 'User';
+      final cachedEmail = await SecureStorageService.read('user_email') ?? '';
       if (cachedUid != null && cachedRole != null) {
         _isAuthenticated = true;
         _isAdmin = cachedRole == 'admin';
         _user = UserModel(
           uid: cachedUid,
-          name: cachedRole == 'admin'
-              ? 'Cached Admin'
-              : (cachedRole == 'delivery' ? 'Cached Delivery' : 'Cached User'),
-          email: cachedRole == 'admin'
-              ? 'admin@demo.com'
-              : (cachedRole == 'delivery'
-                    ? 'delivery@demo.com'
-                    : 'demo@demo.com'),
+          name: cachedName,
+          email: cachedEmail,
           role: cachedRole,
           createdAt: DateTime.now(),
         );
@@ -132,6 +124,8 @@ class AuthProvider with ChangeNotifier {
         _isAdmin = _user!.role == 'admin';
         await SecureStorageService.write('user_uid', _user!.uid);
         await SecureStorageService.write('user_role', _user!.role);
+        await SecureStorageService.write('user_name', _user!.name);
+        await SecureStorageService.write('user_email', _user!.email);
       } else {
         final firebaseUser = _auth.currentUser;
         if (firebaseUser != null) {
@@ -141,6 +135,8 @@ class AuthProvider with ChangeNotifier {
             _isAdmin = _user!.role == 'admin';
             await SecureStorageService.write('user_uid', _user!.uid);
             await SecureStorageService.write('user_role', _user!.role);
+            await SecureStorageService.write('user_name', _user!.name);
+            await SecureStorageService.write('user_email', _user!.email);
           } else {
             // Wait 1000ms and try to fetch one more time in case of slower Firestore writes
             await Future.delayed(const Duration(milliseconds: 1000));
@@ -154,6 +150,8 @@ class AuthProvider with ChangeNotifier {
               _isAdmin = _user!.role == 'admin';
               await SecureStorageService.write('user_uid', _user!.uid);
               await SecureStorageService.write('user_role', _user!.role);
+              await SecureStorageService.write('user_name', _user!.name);
+              await SecureStorageService.write('user_email', _user!.email);
             } else {
               // Fallback to create a default profile so the app does not crash
               _user = UserModel(
@@ -176,6 +174,8 @@ class AuthProvider with ChangeNotifier {
               _isAdmin = false;
               await SecureStorageService.write('user_uid', _user!.uid);
               await SecureStorageService.write('user_role', _user!.role);
+              await SecureStorageService.write('user_name', _user!.name);
+              await SecureStorageService.write('user_email', _user!.email);
             }
           }
         } else {

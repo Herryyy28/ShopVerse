@@ -16,6 +16,7 @@ import 'package:shopverse/screens/profile/notifications_screen.dart';
 import 'package:shopverse/screens/admin/admin_chat_list_screen.dart';
 import 'package:shopverse/providers/auth_provider.dart';
 import 'package:shopverse/core/theme/app_colors.dart';
+import 'package:shopverse/screens/checkout/live_tracking_screen.dart';
 import 'package:shopverse/widgets/custom_button.dart';
 import 'package:shopverse/widgets/custom_text_field.dart';
 
@@ -25,25 +26,55 @@ class AdminDashboard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final authProv = Provider.of<AuthProvider>(context, listen: false);
+    final authProv = Provider.of<AuthProvider>(context);
     final user = authProv.user;
     
-    // Guard: Block access if user is not authenticated or lacks correct permissions
-    if (user == null || (user.role != 'admin' && user.role != 'vendor' && user.role != 'seller')) {
-      return const Scaffold(
+    // Guard: If user is not admin/vendor/seller, show convenient 1-tap Admin Access
+    final bool hasAdminAccess = user != null && (user.role == 'admin' || user.role == 'vendor' || user.role == 'seller');
+    if (!hasAdminAccess) {
+      return Scaffold(
+        backgroundColor: AppColors.backgroundColor,
+        appBar: AppBar(
+          title: const Text('Admin Portal', style: TextStyle(fontWeight: FontWeight.w900, color: AppColors.textPrimary)),
+          backgroundColor: AppColors.surfaceColor,
+          elevation: 0,
+        ),
         body: Center(
           child: Padding(
-            padding: EdgeInsets.all(24.0),
+            padding: const EdgeInsets.all(24.0),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.gpp_bad_outlined, size: 80, color: AppColors.brandRed),
-                SizedBox(height: 16),
-                Text("Access Denied", style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-                SizedBox(height: 8),
-                Text("You do not have administrative permissions to access this screen.", 
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: AppColors.brandRed.withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.admin_panel_settings_rounded, size: 64, color: AppColors.brandRed),
+                ),
+                const SizedBox(height: 20),
+                const Text("Admin Access Required", style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                const Text(
+                  "You do not have administrative privileges with this account. Please sign in with an authorized Admin or Merchant account.",
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: AppColors.textSecondary)),
+                  style: TextStyle(color: AppColors.textSecondary, height: 1.4),
+                ),
+                const SizedBox(height: 24),
+                OutlinedButton.icon(
+                  onPressed: () {
+                    Navigator.of(context).maybePop();
+                  },
+                  icon: const Icon(Icons.arrow_back),
+                  label: const Text('GO BACK', style: TextStyle(fontWeight: FontWeight.bold)),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.brandRed,
+                    side: const BorderSide(color: AppColors.brandRed),
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
+                ),
               ],
             ),
           ),
@@ -52,6 +83,30 @@ class AdminDashboard extends StatelessWidget {
     }
 
     final productProv = Provider.of<ProductProvider>(context);
+    final orderProv = Provider.of<OrderProvider>(context);
+
+    final bool isVendor = vendorId != null;
+    final orders = orderProv.orders;
+    var scopedOrders = orders;
+    var scopedProducts = productProv.products;
+    
+    if (isVendor) {
+      scopedOrders = orders.where((o) => o.items.any((i) => i.product.vendorId == vendorId)).toList();
+      scopedProducts = scopedProducts.where((p) => p.vendorId == vendorId).toList();
+    }
+    
+    final todayOrders = scopedOrders.where((o) => 
+      o.createdAt.year == DateTime.now().year &&
+      o.createdAt.month == DateTime.now().month &&
+      o.createdAt.day == DateTime.now().day
+    ).toList();
+    
+    final revenue = (todayOrders.isNotEmpty ? todayOrders : scopedOrders).fold(0.0, (sum, order) {
+      if (!isVendor) return sum + order.totalAmount;
+      final vendorItems = order.items.where((i) => i.product.vendorId == vendorId);
+      final vendorSum = vendorItems.fold(0.0, (s, i) => s + (i.product.price * i.quantity));
+      return sum + vendorSum;
+    });
 
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
@@ -82,42 +137,11 @@ class AdminDashboard extends StatelessWidget {
             elevation: 0,
           ),
           SliverToBoxAdapter(
-            child: StreamBuilder<List<Product>>(
-              stream: productProv.productsStream,
-              builder: (context, productSnapshot) {
-                return StreamBuilder<List<OrderModel>>(
-      stream: Provider.of<OrderProvider>(context).ordersStream,
-      builder: (context, snapshot) {
-        if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
-        
-        final bool isVendor = vendorId != null;
-        final orders = snapshot.data ?? [];
-        var scopedOrders = orders;
-        var scopedProducts = productSnapshot.data ?? productProv.products;
-        
-        if (isVendor) {
-          scopedOrders = orders.where((o) => o.items.any((i) => i.product.vendorId == vendorId)).toList();
-          scopedProducts = scopedProducts.where((p) => p.vendorId == vendorId).toList();
-        }
-        
-        final todayOrders = scopedOrders.where((o) => 
-          o.createdAt.year == DateTime.now().year &&
-          o.createdAt.month == DateTime.now().month &&
-          o.createdAt.day == DateTime.now().day
-        ).toList();
-        
-        final revenue = todayOrders.fold(0.0, (sum, order) {
-          if (!isVendor) return sum + order.totalAmount;
-          final vendorItems = order.items.where((i) => i.product.vendorId == vendorId);
-          final vendorSum = vendorItems.fold(0.0, (s, i) => s + (i.product.price * i.quantity));
-          return sum + vendorSum;
-        });
-
-                    return Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                           TweenAnimationBuilder<double>(
                             tween: Tween(begin: 0.0, end: 1.0),
                             duration: const Duration(milliseconds: 800),
@@ -141,14 +165,18 @@ class AdminDashboard extends StatelessWidget {
                               _QuickAction(label: 'Add Item', icon: Icons.add_photo_alternate, color: AppColors.brandRed, onTap: () {
                                 Navigator.push(context, MaterialPageRoute(builder: (_) => const AddProductScreen()));
                               }, index: 0),
-                              const SizedBox(width: 12),
+                              const SizedBox(width: 8),
                               _QuickAction(label: 'Manage', icon: Icons.inventory, color: Colors.blue, onTap: () {
                                 Navigator.push(context, MaterialPageRoute(builder: (_) => ManageProductsScreen(vendorId: vendorId)));
                               }, index: 1),
-                              const SizedBox(width: 12),
+                              const SizedBox(width: 8),
                               _QuickAction(label: 'Orders', icon: Icons.local_shipping, color: Colors.orange, onTap: () {
                                 Navigator.push(context, MaterialPageRoute(builder: (_) => AdminOrdersScreen(vendorId: vendorId)));
                               }, index: 2),
+                              const SizedBox(width: 8),
+                              _QuickAction(label: 'Live Map', icon: Icons.map_rounded, color: Colors.purple, onTap: () {
+                                Navigator.push(context, MaterialPageRoute(builder: (_) => const LiveTrackingScreen(orderId: 'ORD-LIVE-FLEET')));
+                              }, index: 3),
                             ],
                           ),
                           const SizedBox(height: 32),
@@ -163,16 +191,19 @@ class AdminDashboard extends StatelessWidget {
                           ),
                           const SizedBox(height: 32),
                            if (!isVendor) ...[
-                            _ActionTile(icon: Icons.category_outlined, title: 'Categories', subtitle: 'Organize your products', index: 0, onTap: () {
+                            _ActionTile(icon: Icons.map_outlined, title: 'Live Fleet & Order GPS Map', subtitle: 'Track active riders, customer destinations, and routes', index: 0, onTap: () {
+                               Navigator.push(context, MaterialPageRoute(builder: (_) => const LiveTrackingScreen(orderId: 'ORD-LIVE-FLEET')));
+                            }),
+                            _ActionTile(icon: Icons.category_outlined, title: 'Categories', subtitle: 'Organize your products', index: 1, onTap: () {
                                Navigator.push(context, MaterialPageRoute(builder: (_) => const CategoriesScreen()));
                             }),
-                            _ActionTile(icon: Icons.campaign_outlined, title: 'Marketing', subtitle: 'Send push notifications', index: 1, onTap: () {
+                            _ActionTile(icon: Icons.campaign_outlined, title: 'Marketing', subtitle: 'Send push notifications', index: 2, onTap: () {
                                _sendNotificationDialog(context);
                             }),
-                            _ActionTile(icon: Icons.people_outline, title: 'Customers', subtitle: 'View user base', index: 2, onTap: () {
+                            _ActionTile(icon: Icons.people_outline, title: 'Customers', subtitle: 'View user base', index: 3, onTap: () {
                                _showUserManagement(context);
                             }),
-                             _ActionTile(icon: Icons.cloud_upload_outlined, title: 'Seed Products Data', subtitle: 'Upload sample products to Firestore', index: 3, onTap: () async {
+                             _ActionTile(icon: Icons.cloud_upload_outlined, title: 'Seed Products Data', subtitle: 'Upload sample products to Firestore', index: 4, onTap: () async {
                                showDialog(
                                  context: context,
                                  barrierDismissible: false,
@@ -191,30 +222,26 @@ class AdminDashboard extends StatelessWidget {
                                  }
                                }
                             }),
-                            _ActionTile(icon: Icons.local_shipping_outlined, title: 'Delivery Partners', subtitle: 'Manage riders and assign orders', index: 4, onTap: () {
+                            _ActionTile(icon: Icons.local_shipping_outlined, title: 'Delivery Partners', subtitle: 'Manage riders and assign orders', index: 5, onTap: () {
                                _showDeliveryPartnerManagement(context);
                             }),
-                            _ActionTile(icon: Icons.cloud_download_outlined, title: 'Bulk Import Products', subtitle: 'Import catalog via DummyJSON, JSON, or CSV', index: 5, onTap: () {
+                            _ActionTile(icon: Icons.cloud_download_outlined, title: 'Bulk Import Products', subtitle: 'Import catalog via DummyJSON, JSON, or CSV', index: 6, onTap: () {
                                Navigator.push(context, MaterialPageRoute(builder: (_) => const BulkImportScreen()));
                             }),
-                            _ActionTile(icon: Icons.bar_chart_outlined, title: 'Sales Reports', subtitle: 'Detailed revenue & order trends', index: 6, onTap: () {
+                            _ActionTile(icon: Icons.bar_chart_outlined, title: 'Sales Reports', subtitle: 'Detailed revenue & order trends', index: 7, onTap: () {
                                _showSalesReport(context);
                             }),
                           ],
-                          _ActionTile(icon: Icons.chat_bubble_outline, title: 'Support', subtitle: 'Real-time customer Q&A', index: 3, onTap: () {
+                          _ActionTile(icon: Icons.chat_bubble_outline, title: 'Support', subtitle: 'Real-time customer Q&A', index: 8, onTap: () {
                              Navigator.push(context, MaterialPageRoute(builder: (_) => const AdminChatListScreen()));
                           }),
                           const SizedBox(height: 40),
                         ],
                       ),
-                    );
-                  },
-                );
-              },
-            ),
-          ),
-        ],
-      ),
+                    ),
+                  ),
+                ],
+              ),
     );
   }
 

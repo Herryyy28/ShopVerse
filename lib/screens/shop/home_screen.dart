@@ -25,6 +25,8 @@ import 'package:shopverse/screens/shop/shared_cart_screen.dart';
 import 'package:shopverse/screens/shop/shoppable_feed_screen.dart';
 import 'package:shopverse/screens/shop/smart_list_screen.dart';
 import 'package:shopverse/widgets/shopverse_ai_agent_sheet.dart';
+import 'package:shopverse/screens/intelligence/smart_hub_screen.dart';
+import 'package:shopverse/screens/checkout/live_tracking_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -33,64 +35,13 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateMixin {
-  Timer? _timer;
-  Duration _timeLeft = Duration.zero;
-  StreamSubscription? _flashSaleSubscription;
-  late AnimationController _shimmerController;
-  late Animation<double> _shimmerAnim;
-
-  @override
-  void initState() {
-    super.initState();
-    _shimmerController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2000),
-    )..repeat();
-    _shimmerAnim = Tween<double>(begin: -1.0, end: 2.0).animate(
-      CurvedAnimation(parent: _shimmerController, curve: Curves.easeInOut),
-    );
-    _initFlashSaleSync();
-  }
-
-  void _initFlashSaleSync() {
-    _flashSaleSubscription = FirebaseService.getFlashSaleEndTime().listen((
-      endTime,
-    ) {
-      _startTimer(endTime);
-    });
-  }
-
-  void _startTimer(DateTime endTime) {
-    _timer?.cancel();
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      final now = DateTime.now();
-      if (endTime.isAfter(now)) {
-        setState(() {
-          _timeLeft = endTime.difference(now);
-        });
-      } else {
-        setState(() {
-          _timeLeft = Duration.zero;
-        });
-        _timer?.cancel();
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    _flashSaleSubscription?.cancel();
-    _shimmerController.dispose();
-    super.dispose();
-  }
-
-  String _formatDuration(int value) => value.toString().padLeft(2, '0');
-
+class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final productProv = Provider.of<ProductProvider>(context);
+    final allProducts = productProv.products;
+    final recommended = AIService.getRecommendations(allProducts);
+    final newlyAdded = allProducts.reversed.take(5).toList();
 
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
@@ -104,103 +55,64 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         ),
       ),
       body: SafeArea(
-        child: StreamBuilder<List<Product>>(
-          stream: productProv.productsStream,
-          builder: (context, snapshot) {
-            final allProducts = snapshot.data ?? productProv.products;
-
-            if (snapshot.connectionState == ConnectionState.waiting &&
-                allProducts.isEmpty) {
-              return _buildShimmerLoading();
+        child: RefreshIndicator(
+          color: AppColors.primary,
+          backgroundColor: Colors.white,
+          strokeWidth: 3,
+          displacement: 60,
+          onRefresh: () async {
+            await Future.delayed(const Duration(milliseconds: 600));
+            if (context.mounted) {
+              productProv.refreshProducts();
             }
-
-            final recommended = AIService.getRecommendations(allProducts);
-            final newlyAdded = allProducts.reversed.take(5).toList();
-
-            return RefreshIndicator(
-              color: AppColors.primary,
-              backgroundColor: Colors.white,
-              strokeWidth: 3,
-              displacement: 60,
-              onRefresh: () async {
-                await Future.delayed(const Duration(milliseconds: 1500));
-                if (context.mounted) {
-                  productProv.refreshProducts();
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Feed refreshed! ✨'),
-                      duration: Duration(milliseconds: 800),
-                      behavior: SnackBarBehavior.floating,
-                    ),
-                  );
-                }
-              },
-              child: CustomScrollView(
-                physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
-                slivers: [
-                  CupertinoSliverNavigationBar(
-                    largeTitle: AnimatedBuilder(
-                      animation: _shimmerAnim,
-                      builder: (context, child) => ShaderMask(
-                        shaderCallback: (bounds) => LinearGradient(
-                          colors: const [
-                            Color(0xFF5B61F4),
-                            Colors.white,
-                            Color(0xFF5B61F4),
+          },
+          child: CustomScrollView(
+            physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+            slivers: [
+              CupertinoSliverNavigationBar(
+                largeTitle: const Text(
+                  'ShopVerse',
+                  style: TextStyle(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -0.5,
+                  ),
+                ),
+                backgroundColor: Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.85),
+                border: null,
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Consumer<LocationProvider>(
+                      builder: (context, locationProvider, _) => GestureDetector(
+                        onTap: () => _showLocationPicker(context, locationProvider),
+                        child: Row(
+                          children: [
+                            const Icon(CupertinoIcons.location_solid, size: 16, color: AppColors.primary),
+                            const SizedBox(width: 4),
+                            Text(
+                              locationProvider.selectedAddress.label,
+                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.primary),
+                            ),
+                            const Icon(CupertinoIcons.chevron_down, size: 12, color: AppColors.primary),
                           ],
-                          stops: [
-                            (_shimmerAnim.value - 0.3).clamp(0.0, 1.0),
-                            _shimmerAnim.value.clamp(0.0, 1.0),
-                            (_shimmerAnim.value + 0.3).clamp(0.0, 1.0),
-                          ],
-                        ).createShader(bounds),
-                        child: const Text(
-                          'ShopVerse',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800,
-                          ),
                         ),
                       ),
                     ),
-                    backgroundColor: Theme.of(context).scaffoldBackgroundColor.withOpacity(0.85),
-                    border: null, // No border when scrolled
-                    trailing: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Consumer<LocationProvider>(
-                          builder: (context, locationProvider, _) => GestureDetector(
-                            onTap: () => _showLocationPicker(context, locationProvider),
-                            child: Row(
-                              children: [
-                                const Icon(CupertinoIcons.location_solid, size: 16, color: AppColors.primary),
-                                const SizedBox(width: 4),
-                                Text(
-                                  locationProvider.selectedAddress.label,
-                                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.primary),
-                                ),
-                                const Icon(CupertinoIcons.chevron_down, size: 12, color: AppColors.primary),
-                              ],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        const Icon(CupertinoIcons.bell, size: 22, color: AppColors.primary),
-                      ],
-                    ),
-                  ),
-                  _buildStickySearch(context),
-                  SliverToBoxAdapter(
-                    child: Column(
-                      children: [
-                        const SizedBox(height: 16),
-                        const DeliveryEtaBanner(),
-                        _buildSmartListBanner(context),
-                        _buildAIHub(context),
-                        _buildShoppableFeedLauncher(context),
-                        _buildPromotionBanner(),
-                        _buildCategoryGrid(),
-                        _buildFlashSaleTimer(context),
+                    const SizedBox(width: 12),
+                    const Icon(CupertinoIcons.bell, size: 22, color: AppColors.primary),
+                  ],
+                ),
+              ),
+              _buildStickySearch(context),
+              SliverToBoxAdapter(
+                child: Column(
+                  children: [
+                    const SizedBox(height: 16),
+                    _buildShoppableFeedLauncher(context),
+                    _buildPromotionBanner(),
+                    _buildCategoryGrid(),
+                    const FlashSaleTimerWidget(),
 
                         if (newlyAdded.isNotEmpty) ...[
                           _buildSectionHeader('Newly Added', 'Fresh in stock!'),
@@ -254,11 +166,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   ),
                 ],
               ),
-            );
-          },
-        ),
-      ),
-    );
+            ),
+          ),
+        );
   }
 
   Widget _buildShimmerLoading() {
@@ -1163,230 +1073,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     );
   }
 
-  Widget _buildFlashSaleTimer(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFFFF416C), Color(0xFFFF4B2B)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFFFF416C).withValues(alpha: 0.3),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Flash Sale Ending In',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    _TimerBox(value: _formatDuration(_timeLeft.inHours)),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 4),
-                      child: Text(
-                        ':',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    _TimerBox(value: _formatDuration(_timeLeft.inMinutes % 60)),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 4),
-                      child: Text(
-                        ':',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    _TimerBox(value: _formatDuration(_timeLeft.inSeconds % 60)),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: const Text(
-              'View All',
-              style: TextStyle(
-                color: Color(0xFFFF416C),
-                fontWeight: FontWeight.w900,
-                fontSize: 12,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 
-  Widget _buildSmartListBanner(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF8B5CF6), Color(0xFFD946EF)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF8B5CF6).withValues(alpha: 0.25),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.playlist_add_check_rounded, color: Colors.white, size: 28),
-          const SizedBox(width: 14),
-          const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'AI Shopping List Importer',
-                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
-                ),
-                Text(
-                  'Paste or record a list to add all items at once!',
-                  style: TextStyle(color: Colors.white70, fontSize: 11),
-                ),
-              ],
-            ),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.push(context, MaterialPageRoute(builder: (_) => const SmartListScreen()));
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.white,
-              foregroundColor: const Color(0xFF8B5CF6),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-              elevation: 0,
-            ),
-            child: const Text('IMPORT', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
-          ),
-        ],
-      ),
-    );
-  }
 
-  Widget _buildAIHub(BuildContext context) {
-    final tools = [
-      {
-        'title': 'Smart List Importer',
-        'sub': 'Import text/voice list',
-        'icon': Icons.playlist_add_check_rounded,
-        'gradient': [const Color(0xFF8B5CF6), const Color(0xFFD946EF)],
-        'screen': const SmartListScreen(),
-      },
 
-    ];
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _buildSectionHeader('AI Assistants & Tools Hub', 'Interactive smart shopping assistants', isAI: true),
-        SizedBox(
-          height: 110,
-          child: ListView.builder(
-            scrollDirection: Axis.horizontal,
-            physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            itemCount: tools.length,
-            itemBuilder: (context, index) {
-              final tool = tools[index];
-              return GestureDetector(
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => tool['screen'] as Widget),
-                  );
-                },
-                child: Container(
-                  width: 170,
-                  margin: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: tool['gradient'] as List<Color>,
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: (tool['gradient'] as List<Color>).first.withValues(alpha: 0.2),
-                        blurRadius: 8,
-                        offset: const Offset(0, 3),
-                      )
-                    ],
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Icon(tool['icon'] as IconData, color: Colors.white, size: 22),
-                          const Icon(Icons.arrow_forward_rounded, color: Colors.white70, size: 14),
-                        ],
-                      ),
-                      const Spacer(),
-                      Text(
-                        tool['title'] as String,
-                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      Text(
-                        tool['sub'] as String,
-                        style: const TextStyle(color: Colors.white70, fontSize: 9),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
-      ],
-    );
-  }
+
 }
 
 class _TimerBox extends StatelessWidget {
@@ -1464,4 +1155,138 @@ class _StickySearchDelegate extends SliverPersistentHeaderDelegate {
   @override
   bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) => false;
 }
+
+class FlashSaleTimerWidget extends StatefulWidget {
+  const FlashSaleTimerWidget({super.key});
+
+  @override
+  State<FlashSaleTimerWidget> createState() => _FlashSaleTimerWidgetState();
+}
+
+class _FlashSaleTimerWidgetState extends State<FlashSaleTimerWidget> {
+  Timer? _timer;
+  Duration _timeLeft = const Duration(hours: 3, minutes: 15, seconds: 42);
+  StreamSubscription? _subscription;
+
+  @override
+  void initState() {
+    super.initState();
+    _subscription = FirebaseService.getFlashSaleEndTime().listen((endTime) {
+      _startTimer(endTime);
+    });
+  }
+
+  void _startTimer(DateTime endTime) {
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) return;
+      final now = DateTime.now();
+      if (endTime.isAfter(now)) {
+        setState(() {
+          _timeLeft = endTime.difference(now);
+        });
+      } else {
+        setState(() {
+          _timeLeft = Duration.zero;
+        });
+        _timer?.cancel();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _subscription?.cancel();
+    super.dispose();
+  }
+
+  String _format(int value) => value.toString().padLeft(2, '0');
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFFFF416C), Color(0xFFFF4B2B)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFFFF416C).withValues(alpha: 0.3),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Flash Sale Ending In',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    _TimerBox(value: _format(_timeLeft.inHours)),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 4),
+                      child: Text(
+                        ':',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    _TimerBox(value: _format(_timeLeft.inMinutes % 60)),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 4),
+                      child: Text(
+                        ':',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                    _TimerBox(value: _format(_timeLeft.inSeconds % 60)),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: const Text(
+              'View All',
+              style: TextStyle(
+                color: Color(0xFFFF416C),
+                fontWeight: FontWeight.w900,
+                fontSize: 12,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 

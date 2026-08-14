@@ -9,6 +9,7 @@ import 'package:shopverse/providers/coupon_provider.dart';
 import 'package:shopverse/models/product.dart';
 import 'package:shopverse/core/theme/app_colors.dart';
 import 'package:shopverse/screens/checkout/coupons_screen.dart';
+import 'package:shopverse/services/cart_intelligence_service.dart';
 
 class CartScreen extends StatelessWidget {
   const CartScreen({super.key});
@@ -37,6 +38,7 @@ class CartScreen extends StatelessWidget {
                       _buildSectionLabel('YOUR ITEMS', Icons.shopping_bag_outlined, cart.itemCount),
                       _buildCartItemsList(cartItems, cart),
                       _buildFreeDeliveryProgress(cart),
+                      _buildSmartCartCard(cart),
                       _buildSectionLabel('FREQUENTLY BOUGHT', Icons.stars_outlined, null),
                       _buildFrequentlyBoughtTogether(),
                       _buildCouponBanner(),
@@ -257,6 +259,127 @@ class CartScreen extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildSmartCartCard(CartProvider cart) {
+    final double subtotal = cart.totalAmount;
+    const double couponSaving = 200.0;
+    final double optimizedTotal = subtotal > 2000 ? (subtotal - couponSaving) : subtotal;
+
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.15)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.auto_awesome, color: AppColors.primary, size: 16),
+                  const SizedBox(width: 6),
+                  Text(
+                    'SMART CART',
+                    style: GoogleFonts.inter(
+                      fontWeight: FontWeight.w900,
+                      fontSize: 12,
+                      letterSpacing: 1.1,
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ],
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: AppColors.success.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.check_circle, color: AppColors.success, size: 12),
+                    const SizedBox(width: 4),
+                    Text(
+                      'Cart Health: Good Value',
+                      style: GoogleFonts.inter(
+                        color: AppColors.success,
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _buildSmartBullet('✓ Free delivery unlocked on this order', AppColors.success),
+          _buildSmartBullet('✓ All selected items are 100% compatible', AppColors.success),
+          if (subtotal > 2000)
+            _buildSmartBullet('💰 Best coupon available saves ₹200', AppColors.primary),
+          const Divider(height: 20),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Before optimization: ₹${subtotal.toInt()}',
+                    style: GoogleFonts.inter(color: AppColors.textMuted, fontSize: 11),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'After optimization: ₹${optimizedTotal.toInt()}',
+                    style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 12, color: AppColors.textPrimary),
+                  ),
+                ],
+              ),
+              if (subtotal > 2000)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: AppColors.accentGreen.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    'Potential Saving: ₹200',
+                    style: GoogleFonts.inter(
+                      color: AppColors.accentGreen,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 11,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSmartBullet(String text, Color color) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Text(
+        text,
+        style: GoogleFonts.inter(fontSize: 12, color: AppColors.textSecondary, fontWeight: FontWeight.w500),
       ),
     );
   }

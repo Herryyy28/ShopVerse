@@ -5,7 +5,153 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:shopverse/models/product.dart';
 
 class ProductProvider with ChangeNotifier {
-  List<Product> _products = [];
+  static final List<Product> _defaultMockProducts = [
+    Product(
+      id: 'p0',
+      name: 'Neon Velocity G7 Pro',
+      brand: 'APEX FOOTWEAR',
+      description: 'Engineered for the neon-lit streets and high-velocity performance...',
+      price: 189.0,
+      oldPrice: 245.0,
+      imageUrl: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800',
+      images: [
+        'https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=800',
+        'https://images.unsplash.com/photo-1605405748283-9463ae74c65e?w=800'
+      ],
+      category: 'Footwear',
+      subcategory: 'Sneakers',
+      rating: 4.9,
+      reviews: 2400,
+      isVeg: true,
+      videoUrl: 'https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4',
+      arModelUrl: 'https://modelviewer.dev/shared-assets/models/Astronaut.glb',
+      view360Url: 'true',
+      variants: [
+        ProductVariant(id: 'v1', name: 'Color', options: ['Neon Green', 'Space Black', 'Solar Red']),
+        ProductVariant(id: 'v2', name: 'Size', options: ['UK 7', 'UK 8', 'UK 9', 'UK 10']),
+      ],
+      specifications: {
+        'Material': 'Synthetic Knit',
+        'Sole': 'Aerogel Reactive',
+        'Weight': '210g',
+        'Style': 'Low-top'
+      },
+      vendorId: 'v_fashion',
+      vendorName: 'Apex Footwear',
+      stock: 12,
+      sku: 'APX-NV-G7',
+      lowStockThreshold: 3,
+      isFeatured: true,
+      isBestSeller: true,
+      isNew: true,
+      tags: ['running', 'neon', 'sport', 'shoes'],
+      deliveryInfo: 'Free Next-Day Delivery',
+      returnPolicy: '30-day hassle-free return policy',
+      warranty: '2 Year APEX Warranty',
+    ),
+    Product(
+      id: 'p1',
+      name: 'Amul Taaza Milk',
+      description: 'Fresh toned milk',
+      price: 27.0,
+      oldPrice: 30.0,
+      imageUrl: 'https://images.unsplash.com/photo-1563636619-e9143da7973b?w=800',
+      category: 'Dairy',
+      unit: '500 ml',
+      rating: 4.8,
+      isVeg: true,
+      vendorId: 'v_grocery',
+      vendorName: 'Fresh Mart',
+    ),
+    Product(
+      id: 'p2',
+      name: 'Fortune Sunlite Sunflower Oil',
+      brand: 'Fortune',
+      description: 'Light and healthy sunflower oil for daily cooking.',
+      price: 145.0,
+      oldPrice: 170.0,
+      imageUrl: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=800',
+      category: 'Grocery',
+      unit: '1 Litre',
+      rating: 4.5,
+      isVeg: true,
+      vendorId: 'v_grocery',
+      vendorName: 'Fresh Mart',
+    ),
+    Product(
+      id: 'p3',
+      name: 'Aashirvaad Superior MP Atta',
+      brand: 'Aashirvaad',
+      description: 'Premium whole wheat flour for soft rotis.',
+      price: 245.0,
+      oldPrice: 280.0,
+      imageUrl: 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=800',
+      category: 'Grocery',
+      unit: '5 kg',
+      rating: 4.7,
+      isVeg: true,
+      vendorId: 'v_grocery',
+      vendorName: 'Fresh Mart',
+    ),
+    Product(
+      id: 'p4',
+      name: 'Aura Pro Wireless Headphones - Midnight Purple',
+      brand: 'AURA',
+      description: 'Immersive sound with active noise cancellation and 40-hour battery life.',
+      price: 299.0,
+      oldPrice: 349.0,
+      imageUrl: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800',
+      category: 'Electronics',
+      rating: 4.8,
+      reviews: 1240,
+      vendorId: 'v_tech',
+      vendorName: 'Tech Haven',
+    ),
+    Product(
+      id: 'p5',
+      name: 'Chronos Classic Steel Edition',
+      brand: 'CHRONOS',
+      description: 'Timeless design meets modern precision. Sapphire glass and genuine leather strap.',
+      price: 185.0,
+      oldPrice: 220.0,
+      imageUrl: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800',
+      category: 'Accessories',
+      rating: 4.7,
+      reviews: 850,
+      vendorId: 'v_fashion',
+      vendorName: 'Apex Footwear',
+    ),
+    Product(
+      id: 'p6',
+      name: 'Swift-Run Nitro Pro - Crimson',
+      brand: 'SWIFT',
+      description: 'Ultra-lightweight running shoes with Nitro-foam technology.',
+      price: 120.0,
+      oldPrice: 150.0,
+      imageUrl: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800',
+      category: 'Footwear',
+      rating: 4.9,
+      reviews: 2100,
+      vendorId: 'v_fashion',
+      vendorName: 'Apex Footwear',
+    ),
+    Product(
+      id: 'p7',
+      name: 'Horizon Wayfarer - Tortoise Shell',
+      brand: 'HORIZON',
+      description: 'Handcrafted acetate frames with polarized lenses for 100% UV protection.',
+      price: 75.0,
+      oldPrice: 95.0,
+      imageUrl: 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=800',
+      category: 'Accessories',
+      rating: 4.6,
+      reviews: 540,
+      vendorId: 'v_fashion',
+      vendorName: 'Apex Footwear',
+    ),
+  ];
+
+  List<Product> _products = [..._defaultMockProducts];
   StreamSubscription<QuerySnapshot>? _productSubscription;
 
   // Use lazy getter to avoid "No Firebase App" crash during provider initialization
@@ -26,7 +172,6 @@ class ProductProvider with ChangeNotifier {
   Future<void> _initLiveStream() async {
     try {
       if (Firebase.apps.isEmpty) {
-        _loadMockData();
         return;
       }
 
@@ -40,14 +185,12 @@ class ProductProvider with ChangeNotifier {
       _listenToProducts();
     } catch (e) {
       debugPrint('ProductProvider stream init failed: $e');
-      _loadMockData();
     }
   }
 
   /// Seeds mock data to Firestore then starts the live stream.
   Future<void> _seedAndListen() async {
     try {
-      _loadMockData(); // populate _products with mock
       final batch = _firestore.batch();
       for (var product in _products) {
         final docRef = _firestore.collection('products').doc(product.id);
@@ -86,161 +229,14 @@ class ProductProvider with ChangeNotifier {
     try {
       if (Firebase.apps.isNotEmpty) {
         await fetchProducts();
-      } else {
-        _loadMockData();
       }
     } catch (e) {
       debugPrint('Firebase not ready for products: $e');
-      _loadMockData();
     }
   }
 
   void _loadMockData() {
-    _products = [
-      Product(
-        id: 'p0',
-        name: 'Neon Velocity G7 Pro',
-        brand: 'APEX FOOTWEAR',
-        description: 'Engineered for the neon-lit streets and high-velocity performance...',
-        price: 189.0,
-        oldPrice: 245.0,
-        imageUrl: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800',
-        images: [
-          'https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?w=800',
-          'https://images.unsplash.com/photo-1605405748283-9463ae74c65e?w=800'
-        ],
-        category: 'Footwear',
-        subcategory: 'Sneakers',
-        rating: 4.9,
-        reviews: 2400,
-        isVeg: true,
-        videoUrl: 'https://flutter.github.io/assets-for-api-docs/assets/videos/butterfly.mp4',
-        arModelUrl: 'https://modelviewer.dev/shared-assets/models/Astronaut.glb',
-        view360Url: 'true',
-        variants: [
-          ProductVariant(id: 'v1', name: 'Color', options: ['Neon Green', 'Space Black', 'Solar Red']),
-          ProductVariant(id: 'v2', name: 'Size', options: ['UK 7', 'UK 8', 'UK 9', 'UK 10']),
-        ],
-        specifications: {
-          'Material': 'Synthetic Knit',
-          'Sole': 'Aerogel Reactive',
-          'Weight': '210g',
-          'Style': 'Low-top'
-        },
-        vendorId: 'v_fashion',
-        vendorName: 'Apex Footwear',
-        stock: 12,
-        sku: 'APX-NV-G7',
-        lowStockThreshold: 3,
-        isFeatured: true,
-        isBestSeller: true,
-        isNew: true,
-        tags: ['running', 'neon', 'sport', 'shoes'],
-        deliveryInfo: 'Free Next-Day Delivery',
-        returnPolicy: '30-day hassle-free return policy',
-        warranty: '2 Year APEX Warranty',
-      ),
-      Product(
-        id: 'p1',
-        name: 'Amul Taaza Milk',
-        description: 'Fresh toned milk',
-        price: 27.0,
-        oldPrice: 30.0,
-        imageUrl: 'https://images.unsplash.com/photo-1563636619-e9143da7973b?w=800',
-        category: 'Dairy',
-        unit: '500 ml',
-        rating: 4.8,
-        isVeg: true,
-        vendorId: 'v_grocery',
-        vendorName: 'Fresh Mart',
-      ),
-      Product(
-        id: 'p2',
-        name: 'Fortune Sunlite Sunflower Oil',
-        brand: 'Fortune',
-        description: 'Light and healthy sunflower oil for daily cooking.',
-        price: 145.0,
-        oldPrice: 170.0,
-        imageUrl: 'https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5?w=800',
-        category: 'Grocery',
-        unit: '1 Litre',
-        rating: 4.5,
-        isVeg: true,
-        vendorId: 'v_grocery',
-        vendorName: 'Fresh Mart',
-      ),
-      Product(
-        id: 'p3',
-        name: 'Aashirvaad Superior MP Atta',
-        brand: 'Aashirvaad',
-        description: 'Premium whole wheat flour for soft rotis.',
-        price: 245.0,
-        oldPrice: 280.0,
-        imageUrl: 'https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?w=800',
-        category: 'Grocery',
-        unit: '5 kg',
-        rating: 4.7,
-        isVeg: true,
-        vendorId: 'v_grocery',
-        vendorName: 'Fresh Mart',
-      ),
-      Product(
-        id: 'p4',
-        name: 'Aura Pro Wireless Headphones - Midnight Purple',
-        brand: 'AURA',
-        description: 'Immersive sound with active noise cancellation and 40-hour battery life.',
-        price: 299.0,
-        oldPrice: 349.0,
-        imageUrl: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800',
-        category: 'Electronics',
-        rating: 4.8,
-        reviews: 1240,
-        vendorId: 'v_tech',
-        vendorName: 'Tech Haven',
-      ),
-      Product(
-        id: 'p5',
-        name: 'Chronos Classic Steel Edition',
-        brand: 'CHRONOS',
-        description: 'Timeless design meets modern precision. Sapphire glass and genuine leather strap.',
-        price: 185.0,
-        oldPrice: 220.0,
-        imageUrl: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800',
-        category: 'Accessories',
-        rating: 4.7,
-        reviews: 850,
-        vendorId: 'v_fashion',
-        vendorName: 'Apex Footwear',
-      ),
-      Product(
-        id: 'p6',
-        name: 'Swift-Run Nitro Pro - Crimson',
-        brand: 'SWIFT',
-        description: 'Ultra-lightweight running shoes with Nitro-foam technology.',
-        price: 120.0,
-        oldPrice: 150.0,
-        imageUrl: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800',
-        category: 'Footwear',
-        rating: 4.9,
-        reviews: 2100,
-        vendorId: 'v_fashion',
-        vendorName: 'Apex Footwear',
-      ),
-      Product(
-        id: 'p7',
-        name: 'Horizon Wayfarer - Tortoise Shell',
-        brand: 'HORIZON',
-        description: 'Handcrafted acetate frames with polarized lenses for 100% UV protection.',
-        price: 75.0,
-        oldPrice: 95.0,
-        imageUrl: 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=800',
-        category: 'Accessories',
-        rating: 4.6,
-        reviews: 540,
-        vendorId: 'v_fashion',
-        vendorName: 'Apex Footwear',
-      ),
-    ];
+    _products = [..._defaultMockProducts];
     notifyListeners();
   }
 
@@ -250,12 +246,9 @@ class ProductProvider with ChangeNotifier {
       if (snapshot.docs.isNotEmpty) {
         _products = snapshot.docs.map((doc) => Product.fromJson(doc.data())).toList();
         notifyListeners();
-      } else {
-        _loadMockData();
       }
     } catch (e) {
       debugPrint('Error fetching products: $e');
-      _loadMockData();
     }
   }
 
@@ -264,7 +257,6 @@ class ProductProvider with ChangeNotifier {
       if (Firebase.apps.isEmpty) {
         throw Exception("Firebase is not initialized");
       }
-      // Populate local list with mock products
       _loadMockData();
       
       final batch = _firestore.batch();
@@ -302,7 +294,6 @@ class ProductProvider with ChangeNotifier {
       }
     } catch (e) {
       debugPrint('Error updating product: $e');
-      // Update local state anyway if Firestore fails (mock mode)
       final index = _products.indexWhere((p) => p.id == product.id);
       if (index >= 0) {
         _products[index] = product;

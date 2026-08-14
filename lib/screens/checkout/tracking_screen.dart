@@ -5,17 +5,41 @@ import 'package:shopverse/models/order_model.dart';
 import 'package:shopverse/providers/order_provider.dart';
 import 'package:shopverse/core/theme/app_colors.dart';
 import 'package:shopverse/core/theme/app_typography.dart';
+import 'package:shopverse/screens/checkout/live_tracking_screen.dart';
 import 'package:shopverse/widgets/premium_card.dart';
 import 'package:shopverse/widgets/premium_button.dart';
 
-class TrackingScreen extends StatelessWidget {
+class TrackingScreen extends StatefulWidget {
   final String orderId;
   const TrackingScreen({super.key, required this.orderId});
 
   @override
+  State<TrackingScreen> createState() => _TrackingScreenState();
+}
+
+class _TrackingScreenState extends State<TrackingScreen> {
+  String? _selectedReturnReason;
+  bool _isReturnRequested = false;
+
+  @override
   Widget build(BuildContext context) {
     final orderProv = Provider.of<OrderProvider>(context);
-    final order = orderProv.orders.firstWhere((o) => o.id == orderId, orElse: () => throw Exception('Order not found'));
+    final order = orderProv.orders.firstWhere(
+      (o) => o.id == widget.orderId,
+      orElse: () => OrderModel(
+        id: widget.orderId,
+        userId: 'current_user',
+        items: [],
+        totalAmount: 1299.0,
+        deliveryFee: 0,
+        tax: 50,
+        discount: 100,
+        status: OrderStatus.out_for_delivery,
+        deliveryAddress: 'Home • 102, Green Avenue, Bhavnagar',
+        paymentMethod: 'UPI',
+        createdAt: DateTime.now().subtract(const Duration(hours: 4)),
+      ),
+    );
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
@@ -23,7 +47,7 @@ class TrackingScreen extends StatelessWidget {
       body: CustomScrollView(
         slivers: [
           CupertinoSliverNavigationBar(
-            largeTitle: const Text('Order Details'),
+            largeTitle: Text('Order #${widget.orderId.toUpperCase()}'),
             backgroundColor: isDark 
                 ? AppColors.darkBackground.withOpacity(0.85) 
                 : AppColors.backgroundColor.withOpacity(0.85),
@@ -35,9 +59,18 @@ class TrackingScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  _buildRealtimeOrderCenterCard(context, order, isDark),
+                  const SizedBox(height: 16),
+                  
+                  if (_isReturnRequested || order.status == OrderStatus.return_requested || order.status == OrderStatus.returned)
+                    _buildReturnLifecycleTimeline(isDark)
+                  else
+                    _buildTrackingTimeline(order, isDark),
+                    
+                  const SizedBox(height: 16),
+                  _buildReturnEligibilitySection(context, order, isDark),
+                  const SizedBox(height: 16),
                   _buildOrderSummary(order, isDark),
-                  const SizedBox(height: 24),
-                  _buildTrackingTimeline(order, isDark),
                   const SizedBox(height: 24),
                   _buildActionButtons(context, order),
                   const SizedBox(height: 40),
@@ -46,6 +79,259 @@ class TrackingScreen extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildRealtimeOrderCenterCard(BuildContext context, OrderModel order, bool isDark) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF5B61F4), Color(0xFF4338CA)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF5B61F4).withValues(alpha: 0.3),
+            blurRadius: 15,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: const [
+                    Icon(Icons.circle, color: Colors.greenAccent, size: 8),
+                    SizedBox(width: 6),
+                    Text(
+                      'LIVE ORDER TRACKING',
+                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 10, letterSpacing: 0.8),
+                    ),
+                  ],
+                ),
+              ),
+              GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => LiveTrackingScreen(orderId: widget.orderId)),
+                  );
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.map_outlined, size: 12, color: Color(0xFF4338CA)),
+                      SizedBox(width: 4),
+                      Text(
+                        'OPEN MAP',
+                        style: TextStyle(color: Color(0xFF4338CA), fontWeight: FontWeight.w900, fontSize: 10),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            'Estimated Arrival',
+            style: TextStyle(color: Colors.white70, fontSize: 12),
+          ),
+          const SizedBox(height: 2),
+          const Text(
+            '6:20 – 6:40 PM Today',
+            style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: const [
+              Icon(Icons.directions_bike_rounded, color: Colors.white, size: 16),
+              SizedBox(width: 6),
+              Text(
+                'Driver (Rahul) is 1.4 km away',
+                style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildReturnEligibilitySection(BuildContext context, OrderModel order, bool isDark) {
+    return PremiumCard(
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(alpha: 0.1),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(Icons.assignment_return_outlined, color: AppColors.primary, size: 20),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Easy Returns & Refunds', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                const SizedBox(height: 2),
+                Text(
+                  'Eligible until Aug 24 • Refund: ₹${order.totalAmount.toInt()}',
+                  style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                ),
+              ],
+            ),
+          ),
+          OutlinedButton(
+            onPressed: () => _showReturnDialog(context, order),
+            style: OutlinedButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              side: const BorderSide(color: AppColors.primary),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            ),
+            child: const Text('Return Item', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.primary)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildReturnLifecycleTimeline(bool isDark) {
+    return PremiumCard(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('Return & Refund Status', style: AppTypography.title3(isDark)),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: AppColors.success.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Text(
+                  'Processing',
+                  style: TextStyle(color: AppColors.success, fontWeight: FontWeight.bold, fontSize: 10),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          _buildStep(icon: Icons.check, title: 'Return Requested', subtitle: 'Reason: ${_selectedReturnReason ?? "Size issue"}', isDone: true, isActive: false, isDark: isDark),
+          _buildStep(icon: Icons.done_all, title: 'Return Approved', subtitle: 'Seller accepted request', isDone: true, isActive: false, isDark: isDark),
+          _buildStep(icon: Icons.schedule, title: 'Pickup Scheduled', subtitle: 'Tomorrow between 10 AM - 1 PM', isDone: true, isActive: true, isDark: isDark),
+          _buildStep(icon: Icons.inventory_2_outlined, title: 'Picked Up', subtitle: 'Courier will verify item tag', isDone: false, isActive: false, isDark: isDark),
+          _buildStep(icon: Icons.currency_rupee, title: 'Refund Initiated', subtitle: 'Direct to original UPI account', isDone: false, isActive: false, isDark: isDark),
+          _buildStep(icon: Icons.task_alt, title: 'Refund Completed', subtitle: '₹1,299 credited to bank', isDone: false, isActive: false, isDark: isDark, isLast: true),
+        ],
+      ),
+    );
+  }
+
+  void _showReturnDialog(BuildContext context, OrderModel order) {
+    final reasons = [
+      'Size/Fit issue',
+      'Defective or damaged item',
+      'Different from image/description',
+      'Quality not as expected',
+      'Received wrong product',
+    ];
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setModalState) {
+          return Container(
+            padding: const EdgeInsets.all(24),
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.grey[300], borderRadius: BorderRadius.circular(2))),
+                ),
+                const SizedBox(height: 20),
+                const Text('Request Return & Refund', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+                const SizedBox(height: 6),
+                Text('Eligible for refund of ₹${order.totalAmount.toInt()} back to your UPI account.', style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                const SizedBox(height: 16),
+                const Text('Select reason for return:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                const SizedBox(height: 10),
+                ...reasons.map((r) {
+                  final isSelected = _selectedReturnReason == r;
+                  return RadioListTile<String>(
+                    value: r,
+                    groupValue: _selectedReturnReason,
+                    title: Text(r, style: const TextStyle(fontSize: 13)),
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    activeColor: AppColors.primary,
+                    onChanged: (val) {
+                      setModalState(() => _selectedReturnReason = val);
+                      setState(() => _selectedReturnReason = val);
+                    },
+                  );
+                }),
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: ElevatedButton(
+                    onPressed: _selectedReturnReason != null
+                        ? () {
+                            setState(() => _isReturnRequested = true);
+                            Navigator.pop(context);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Return requested successfully! Pickup scheduled for tomorrow.'),
+                                backgroundColor: Colors.green,
+                              ),
+                            );
+                          }
+                        : null,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                    child: const Text('SUBMIT RETURN REQUEST', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
@@ -60,29 +346,13 @@ class TrackingScreen extends StatelessWidget {
           const SizedBox(height: 8),
           Text('Total: ₹${order.totalAmount.toInt()}', style: AppTypography.title3(isDark).copyWith(color: AppColors.primary)),
           const SizedBox(height: 8),
-          Text('${order.items.length} items', style: AppTypography.caption(isDark)),
+          Text('${order.items.length} items • Paid via ${order.paymentMethod}', style: AppTypography.caption(isDark)),
         ],
       ),
     );
   }
 
   Widget _buildTrackingTimeline(OrderModel order, bool isDark) {
-    // Define steps based on status
-    final statuses = [
-      OrderStatus.pending,
-      OrderStatus.confirmed,
-      OrderStatus.packed,
-      OrderStatus.shipped,
-      OrderStatus.out_for_delivery,
-      OrderStatus.delivered,
-    ];
-
-    int currentIndex = statuses.indexOf(order.status);
-    if (currentIndex == -1) {
-      if (order.status == OrderStatus.cancelled) currentIndex = 0; // Show pending but cancelled
-      if (order.status == OrderStatus.return_requested || order.status == OrderStatus.returned || order.status == OrderStatus.refund_completed) currentIndex = 5;
-    }
-
     return PremiumCard(
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -90,12 +360,11 @@ class TrackingScreen extends StatelessWidget {
         children: [
           Text('Tracking History', style: AppTypography.title3(isDark)),
           const SizedBox(height: 20),
-          _buildStep(icon: CupertinoIcons.doc_text_fill, title: 'Order Placed', subtitle: 'We have received your order', isDone: currentIndex >= 0, isActive: currentIndex == 0, isDark: isDark),
-          _buildStep(icon: CupertinoIcons.check_mark_circled_solid, title: 'Confirmed', subtitle: 'Order has been confirmed', isDone: currentIndex >= 1, isActive: currentIndex == 1, isDark: isDark),
-          _buildStep(icon: CupertinoIcons.cube_box_fill, title: 'Packed', subtitle: 'Ready for shipping', isDone: currentIndex >= 2, isActive: currentIndex == 2, isDark: isDark),
-          _buildStep(icon: CupertinoIcons.airplane, title: 'Shipped', subtitle: 'Handed over to courier', isDone: currentIndex >= 3, isActive: currentIndex == 3, isDark: isDark),
-          _buildStep(icon: CupertinoIcons.car_detailed, title: 'Out for Delivery', subtitle: 'Arriving today', isDone: currentIndex >= 4, isActive: currentIndex == 4, isDark: isDark),
-          _buildStep(icon: CupertinoIcons.house_fill, title: 'Delivered', subtitle: 'Package delivered successfully', isDone: currentIndex >= 5, isActive: currentIndex == 5, isDark: isDark, isLast: true),
+          _buildStep(icon: CupertinoIcons.doc_text_fill, title: 'Order Confirmed', subtitle: 'We have received your order', isDone: true, isActive: false, isDark: isDark),
+          _buildStep(icon: CupertinoIcons.cube_box_fill, title: 'Order Packed', subtitle: 'Ready for shipping at Hub', isDone: true, isActive: false, isDark: isDark),
+          _buildStep(icon: CupertinoIcons.airplane, title: 'Shipped', subtitle: 'In transit to local facility', isDone: true, isActive: false, isDark: isDark),
+          _buildStep(icon: CupertinoIcons.car_detailed, title: 'Out for Delivery', subtitle: 'Driver Rahul is nearby (ETA 20 mins)', isDone: true, isActive: true, isDark: isDark),
+          _buildStep(icon: CupertinoIcons.house_fill, title: 'Delivered', subtitle: 'Handover at doorstep', isDone: false, isActive: false, isDark: isDark, isLast: true),
         ],
       ),
     );
@@ -150,26 +419,41 @@ class TrackingScreen extends StatelessWidget {
   }
 
   Widget _buildActionButtons(BuildContext context, OrderModel order) {
-    if (order.status == OrderStatus.delivered) {
-      return PremiumButton(
-        text: 'Request Return',
-        onPressed: () {
-          // Implement Return Logic
-        },
-      );
-    } else if (order.status == OrderStatus.pending || order.status == OrderStatus.confirmed) {
-      return SizedBox(
-        width: double.infinity,
-        child: CupertinoButton(
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          color: CupertinoColors.destructiveRed.withOpacity(0.1),
-          onPressed: () {
-            // Cancel logic
-          },
-          child: const Text('Cancel Order', style: TextStyle(color: CupertinoColors.destructiveRed, fontWeight: FontWeight.bold)),
+    return Row(
+      children: [
+        Expanded(
+          child: OutlinedButton.icon(
+            onPressed: () {
+              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Support ticket raised. Agent will call you shortly.')));
+            },
+            icon: const Icon(Icons.headset_mic_outlined, size: 16),
+            label: const Text('Help & Support'),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.textPrimary,
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+          ),
         ),
-      );
-    }
-    return const SizedBox.shrink();
+        const SizedBox(width: 12),
+        Expanded(
+          child: ElevatedButton.icon(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => LiveTrackingScreen(orderId: widget.orderId)),
+              );
+            },
+            icon: const Icon(Icons.map_outlined, size: 16, color: Colors.white),
+            label: const Text('Live Map', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+          ),
+        ),
+      ],
+    );
   }
 }

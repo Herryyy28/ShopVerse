@@ -3,7 +3,11 @@ import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
 import 'package:shopverse/providers/auth_provider.dart';
 import 'package:shopverse/providers/theme_provider.dart';
+import 'package:shopverse/providers/order_provider.dart';
+import 'package:shopverse/providers/wishlist_provider.dart';
+import 'package:shopverse/providers/wallet_provider.dart';
 import 'package:shopverse/screens/profile/orders_screen.dart';
+import 'package:shopverse/screens/profile/wishlist_screen.dart';
 import 'package:shopverse/screens/profile/notifications_screen.dart';
 import 'package:shopverse/screens/profile/edit_profile_screen.dart';
 import 'package:shopverse/screens/profile/wallet_screen.dart';
@@ -62,6 +66,14 @@ class ProfileScreen extends StatelessWidget {
 
     final isAdmin = user.role == 'admin';
     final isSeller = user.role == 'vendor' || user.role == 'seller';
+
+    final orderProv = Provider.of<OrderProvider>(context);
+    final wishlistProv = Provider.of<WishlistProvider>(context);
+    final walletProv = Provider.of<WalletProvider>(context);
+
+    final int liveOrdersCount = orderProv.orders.length;
+    final int liveWishlistCount = wishlistProv.itemCount;
+    final String liveWalletBalance = '₹${walletProv.balance.toStringAsFixed(0)}';
 
     return Scaffold(
       backgroundColor: isDark ? AppColors.darkBackground : AppColors.backgroundColor,
@@ -132,7 +144,7 @@ class ProfileScreen extends StatelessWidget {
                 children: [
                   _StatBox(
                     label: 'Orders',
-                    value: '12',
+                    value: '$liveOrdersCount',
                     icon: Icons.inventory_2_outlined,
                     color: AppColors.primary,
                     onTap: () => Navigator.push(
@@ -144,16 +156,19 @@ class ProfileScreen extends StatelessWidget {
                   const SizedBox(width: 10),
                   _StatBox(
                     label: 'Wishlist',
-                    value: '5',
+                    value: '$liveWishlistCount',
                     icon: Icons.favorite_border_rounded,
                     color: AppColors.brandRed,
-                    onTap: () {},
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const WishlistScreen()),
+                    ),
                     isDark: isDark,
                   ),
                   const SizedBox(width: 10),
                   _StatBox(
                     label: 'Wallet',
-                    value: '₹500',
+                    value: liveWalletBalance,
                     icon: Icons.account_balance_wallet_outlined,
                     color: AppColors.accentGreen,
                     onTap: () => Navigator.push(
@@ -289,10 +304,8 @@ class ProfileScreen extends StatelessWidget {
             ),
           ),
 
-          const SliverToBoxAdapter(child: SizedBox(height: 12)),
-
-          // ── Admin / Seller Panel ──────────────────────────────────────────
-          if (isAdmin || isSeller)
+          if (isAdmin || isSeller) ...[
+            const SliverToBoxAdapter(child: SizedBox(height: 12)),
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -303,9 +316,9 @@ class ProfileScreen extends StatelessWidget {
                 ),
               ),
             ),
+          ],
 
-          if (isAdmin || isSeller)
-            const SliverToBoxAdapter(child: SizedBox(height: 12)),
+          const SliverToBoxAdapter(child: SizedBox(height: 12)),
 
           // ── Logout ────────────────────────────────────────────────────────
           SliverToBoxAdapter(
@@ -382,7 +395,9 @@ class ProfileScreen extends StatelessWidget {
             ),
             onPressed: () {
               Navigator.pop(ctx);
-              auth.logout();
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                auth.logout();
+              });
             },
             child: const Text('Log Out', style: TextStyle(fontWeight: FontWeight.w700)),
           ),
@@ -390,6 +405,7 @@ class ProfileScreen extends StatelessWidget {
       ),
     );
   }
+
 }
 
 // ── Sub-Widgets ────────────────────────────────────────────────────────────────

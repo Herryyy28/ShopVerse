@@ -48,7 +48,7 @@ class ProductActionBar extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '\$${product.price.toStringAsFixed(2)}',
+                      '₹${product.price.toInt()}',
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w700,

@@ -12,79 +12,74 @@ class ManageProductsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final productProv = Provider.of<ProductProvider>(context);
-    return StreamBuilder<List<Product>>(
-      stream: productProv.productsStream,
-      builder: (context, snapshot) {
-        var products = snapshot.data ?? productProv.products;
-        if (vendorId != null) {
-          products = products.where((p) => p.vendorId == vendorId).toList();
-        }
+    var products = productProv.products;
+    if (vendorId != null) {
+      products = products.where((p) => p.vendorId == vendorId).toList();
+    }
 
-        return Scaffold(
-          backgroundColor: AppColors.backgroundColor,
-          appBar: AppBar(
-            title: const Text('Manage Products', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: -0.5)),
-            backgroundColor: AppColors.surfaceColor,
-            foregroundColor: AppColors.textPrimary,
-            elevation: 0,
-            actions: [
-              IconButton(
-                icon: const Icon(Icons.add_circle_outline),
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const AddProductScreen()),
+    return Scaffold(
+      backgroundColor: AppColors.backgroundColor,
+      appBar: AppBar(
+        title: const Text('Manage Products', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: -0.5)),
+        backgroundColor: AppColors.surfaceColor,
+        foregroundColor: AppColors.textPrimary,
+        elevation: 0,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.add_circle_outline),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const AddProductScreen()),
+              );
+            },
+          ),
+        ],
+      ),
+      body: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 500),
+        child: products.isEmpty
+            ? Center(
+                key: const ValueKey('empty'),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    TweenAnimationBuilder<double>(
+                      tween: Tween(begin: 0.0, end: 1.0),
+                      duration: const Duration(seconds: 1),
+                      curve: Curves.elasticOut,
+                      builder: (context, value, child) => Transform.scale(scale: value, child: child),
+                      child: Icon(Icons.inventory_2_outlined, size: 80, color: Colors.grey[300]),
+                    ),
+                    const SizedBox(height: 16),
+                    const Text('No products available', style: TextStyle(color: Colors.grey)),
+                  ],
+                ),
+              )
+            : ListView.builder(
+                key: const ValueKey('list'),
+                padding: const EdgeInsets.all(16),
+                itemCount: products.length,
+                itemBuilder: (context, index) {
+                  final product = products[index];
+                  return TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0.0, end: 1.0),
+                    duration: Duration(milliseconds: 400 + (index * 100).clamp(0, 500)),
+                    curve: Curves.easeOutQuart,
+                    builder: (context, value, child) {
+                      return Opacity(
+                        opacity: value,
+                        child: Transform.translate(
+                          offset: Offset(0, 30 * (1 - value)),
+                          child: child,
+                        ),
+                      );
+                    },
+                    child: _ProductListItem(product: product, productProv: productProv),
                   );
                 },
               ),
-            ],
-          ),
-          body: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 500),
-            child: products.isEmpty
-                ? Center(
-                    key: const ValueKey('empty'),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        TweenAnimationBuilder<double>(
-                          tween: Tween(begin: 0.0, end: 1.0),
-                          duration: const Duration(seconds: 1),
-                          curve: Curves.elasticOut,
-                          builder: (context, value, child) => Transform.scale(scale: value, child: child),
-                          child: Icon(Icons.inventory_2_outlined, size: 80, color: Colors.grey[300]),
-                        ),
-                        const SizedBox(height: 16),
-                        const Text('No products available', style: TextStyle(color: Colors.grey)),
-                      ],
-                    ),
-                  )
-                : ListView.builder(
-                    key: const ValueKey('list'),
-                    padding: const EdgeInsets.all(16),
-                    itemCount: products.length,
-                    itemBuilder: (context, index) {
-                      final product = products[index];
-                      return TweenAnimationBuilder<double>(
-                        tween: Tween(begin: 0.0, end: 1.0),
-                        duration: Duration(milliseconds: 400 + (index * 100).clamp(0, 500)),
-                        curve: Curves.easeOutQuart,
-                        builder: (context, value, child) {
-                          return Opacity(
-                            opacity: value,
-                            child: Transform.translate(
-                              offset: Offset(0, 30 * (1 - value)),
-                              child: child,
-                            ),
-                          );
-                        },
-                        child: _ProductListItem(product: product, productProv: productProv),
-                      );
-                    },
-                  ),
-          ),
-        );
-      },
+      ),
     );
   }
 }

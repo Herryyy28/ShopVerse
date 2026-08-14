@@ -267,6 +267,7 @@ class _VideoPlayerItemState extends State<VideoPlayerItem> {
   void _initVideo() {
     _controller = VideoPlayerController.networkUrl(Uri.parse(widget.videoUrl))
       ..initialize().then((_) {
+        if (!mounted) return;
         setState(() {
           _isInitialized = true;
           _controller.setLooping(true);

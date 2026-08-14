@@ -94,7 +94,7 @@ class ReviewSectionWidget extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkSurface2 : AppColors.surface2,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -103,25 +103,39 @@ class ReviewSectionWidget extends StatelessWidget {
             children: [
               const Icon(Icons.auto_awesome, color: AppColors.primary, size: 18),
               const SizedBox(width: 8),
-              Text('AI Review Summary', style: TextStyle(fontWeight: FontWeight.w800, color: isDark ? Colors.white : AppColors.textPrimary)),
+              Text(
+                'AI Review Intelligence',
+                style: TextStyle(fontWeight: FontWeight.w800, color: isDark ? Colors.white : AppColors.textPrimary),
+              ),
             ],
           ),
+          const SizedBox(height: 14),
+          const Text(
+            'What customers like:',
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.success),
+          ),
+          const SizedBox(height: 6),
+          _buildInsightBullet('✓ Battery easily lasts all day', AppColors.success),
+          _buildInsightBullet('✓ Smooth performance for daily use & gaming', AppColors.success),
+          _buildInsightBullet('✓ Vivid and bright display', AppColors.success),
           const SizedBox(height: 12),
           const Text(
-            'Customers highly rate the build quality and value for money. Some users mentioned that the sizing runs slightly small. Overall, 92% of buyers recommend this product.',
-            style: TextStyle(color: AppColors.textMuted, fontSize: 13, height: 1.4),
+            'Common complaints:',
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.warning),
           ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              _buildTag('Good Quality', true),
-              const SizedBox(width: 8),
-              _buildTag('Value for Money', true),
-              const SizedBox(width: 8),
-              _buildTag('Runs Small', false),
-            ],
-          ),
+          const SizedBox(height: 6),
+          _buildInsightBullet('⚠ Camera quality drops slightly in low light', AppColors.warning),
         ],
+      ),
+    );
+  }
+
+  Widget _buildInsightBullet(String text, Color color) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Text(
+        text,
+        style: const TextStyle(fontSize: 12, color: AppColors.textSecondary, height: 1.3),
       ),
     );
   }

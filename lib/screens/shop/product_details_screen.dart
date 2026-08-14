@@ -24,6 +24,9 @@ import 'package:shopverse/widgets/review_section_widget.dart';
 import 'package:shopverse/widgets/qna_section_widget.dart';
 import 'package:shopverse/screens/shop/widgets/product_gallery.dart';
 import 'package:shopverse/screens/shop/widgets/product_action_bar.dart';
+import 'package:shopverse/widgets/shopverse_check_widget.dart';
+import 'package:shopverse/widgets/smart_alternatives_widget.dart';
+import 'package:shopverse/widgets/delivery_promise_widget.dart';
 
 class ProductDetailsScreen extends StatefulWidget {
   final Product product;
@@ -190,32 +193,38 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
                     ],
 
                     _PricingSection(product: product),
+                    const SizedBox(height: 16),
+                    
+                    ShopverseCheckWidget(product: product),
+                    const SizedBox(height: 16),
+
+                    DeliveryPromiseWidget(product: product),
                     const SizedBox(height: 24),
 
                     _DeliveryAndCouponsSection(product: product),
-                    const SizedBox(height: 40),
-
-                    _AIAssistantSection(product: product),
                     const SizedBox(height: 32),
 
                     PriceTrackerWidget(currentPrice: product.price, oldPrice: product.oldPrice),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 32),
+
+                    SmartAlternativesWidget(currentProduct: product),
+                    const SizedBox(height: 32),
 
                     _SubscriptionSection(product: product),
-                    const SizedBox(height: 40),
+                    const SizedBox(height: 32),
 
                     _SpecificationsSection(specs: product.specifications),
-                    const SizedBox(height: 40),
+                    const SizedBox(height: 32),
 
                     ReviewSectionWidget(productId: product.id),
-                    const SizedBox(height: 40),
+                    const SizedBox(height: 32),
 
                     QnASectionWidget(productId: product.id),
-                    const SizedBox(height: 40),
+                    const SizedBox(height: 32),
                     
                     if (recommended.isNotEmpty) ...[
                       _RecommendedPairingsSection(recommended: recommended),
-                      const SizedBox(height: 40),
+                      const SizedBox(height: 32),
                     ],
 
                     _VendorInfoSection(product: product),
@@ -249,76 +258,80 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
   PreferredSizeWidget _buildGlassAppBar(BuildContext context, Product product) {
     return PreferredSize(
       preferredSize: const Size.fromHeight(kToolbarHeight),
-      child: ClipRRect(
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: _isScrolled ? 15 : 0, sigmaY: _isScrolled ? 15 : 0),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 300),
-            color: _isScrolled ? Colors.white.withOpacity(0.85) : Colors.transparent,
-            child: AppBar(
-              backgroundColor: Colors.transparent,
-              elevation: 0,
-              systemOverlayStyle: SystemUiOverlayStyle.dark,
-              leading: IconButton(
-                icon: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle, boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10)]),
-                  child: const Icon(Icons.arrow_back, color: AppColors.textPrimary, size: 20),
-                ),
-                onPressed: () => Navigator.pop(context),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 250),
+        color: _isScrolled ? Colors.white.withValues(alpha: 0.95) : Colors.transparent,
+        child: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          systemOverlayStyle: SystemUiOverlayStyle.dark,
+          leading: IconButton(
+            icon: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.06),
+                    blurRadius: 10,
+                  ),
+                ],
               ),
-              actions: [
-                Consumer<CompareProvider>(
-                  builder: (context, compareProv, _) {
-                    final isComparing = compareProv.isComparing(product.id);
-                    return _GlassIconAction(
-                      icon: isComparing ? Icons.compare : Icons.compare_arrows,
-                      color: isComparing ? AppColors.brandRed : AppColors.textPrimary,
-                      onTap: () {
-                        HapticFeedback.lightImpact();
-                        final error = compareProv.addProduct(product);
-                        if (error != null) {
-                          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error), backgroundColor: Colors.redAccent));
-                        } else {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(isComparing ? 'Removed from comparison' : 'Added to comparison'),
-                              backgroundColor: Colors.green,
-                              action: SnackBarAction(label: 'VIEW', textColor: Colors.white, onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ComparisonScreen()))),
-                            ),
-                          );
-                        }
-                      },
-                    );
-                  },
-                ),
-                const SizedBox(width: 8),
-                Consumer<WishlistProvider>(
-                  builder: (context, wishlist, _) {
-                    final isFav = wishlist.isFavorite(product.id);
-                    return _GlassIconAction(
-                      icon: isFav ? Icons.favorite : Icons.favorite_border,
-                      color: isFav ? Colors.red : AppColors.textPrimary,
-                      onTap: () {
-                        HapticFeedback.lightImpact();
-                        wishlist.toggleWishlist(product);
-                      },
-                    );
-                  },
-                ),
-                const SizedBox(width: 8),
-                _GlassIconAction(
-                  icon: Icons.ios_share_rounded,
-                  color: AppColors.textPrimary,
+              child: const Icon(Icons.arrow_back, color: AppColors.textPrimary, size: 20),
+            ),
+            onPressed: () => Navigator.pop(context),
+          ),
+          actions: [
+            Consumer<CompareProvider>(
+              builder: (context, compareProv, _) {
+                final isComparing = compareProv.isComparing(product.id);
+                return _GlassIconAction(
+                  icon: isComparing ? Icons.compare : Icons.compare_arrows,
+                  color: isComparing ? AppColors.brandRed : AppColors.textPrimary,
                   onTap: () {
                     HapticFeedback.lightImpact();
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Share link copied: shopverse.app/product/${product.id}'), backgroundColor: Colors.green, behavior: SnackBarBehavior.floating));
+                    final error = compareProv.addProduct(product);
+                    if (error != null) {
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error), backgroundColor: Colors.redAccent));
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(isComparing ? 'Removed from comparison' : 'Added to comparison'),
+                          backgroundColor: Colors.green,
+                          action: SnackBarAction(label: 'VIEW', textColor: Colors.white, onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ComparisonScreen()))),
+                        ),
+                      );
+                    }
                   },
-                ),
-                const SizedBox(width: 16),
-              ],
+                );
+              },
             ),
-          ),
+            const SizedBox(width: 8),
+            Consumer<WishlistProvider>(
+              builder: (context, wishlist, _) {
+                final isFav = wishlist.isFavorite(product.id);
+                return _GlassIconAction(
+                  icon: isFav ? Icons.favorite : Icons.favorite_border,
+                  color: isFav ? Colors.red : AppColors.textPrimary,
+                  onTap: () {
+                    HapticFeedback.lightImpact();
+                    wishlist.toggleWishlist(product);
+                  },
+                );
+              },
+            ),
+            const SizedBox(width: 8),
+            _GlassIconAction(
+              icon: Icons.ios_share_rounded,
+              color: AppColors.textPrimary,
+              onTap: () {
+                HapticFeedback.lightImpact();
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Share link copied: shopverse.app/product/${product.id}'), backgroundColor: Colors.green, behavior: SnackBarBehavior.floating));
+              },
+            ),
+            const SizedBox(width: 16),
+          ],
         ),
       ),
     );
@@ -742,7 +755,7 @@ class _SubscriptionSection extends StatelessWidget {
 }
 
 class _SpecificationsSection extends StatelessWidget {
-  final Map<String, String> specs;
+  final Map<String, dynamic> specs;
   const _SpecificationsSection({required this.specs});
 
   @override
@@ -764,7 +777,7 @@ class _SpecificationsSection extends StatelessWidget {
                 child: Row(
                   children: [
                     Expanded(flex: 2, child: Text(e.key, style: const TextStyle(color: AppColors.textSecondary, fontSize: 14, fontWeight: FontWeight.w600))),
-                    Expanded(flex: 3, child: Text(e.value, style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w900, fontSize: 14))),
+                    Expanded(flex: 3, child: Text('${e.value}', style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w900, fontSize: 14))),
                   ],
                 ),
               );

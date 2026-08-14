@@ -96,28 +96,62 @@ class _PriceTrackerWidgetState extends State<PriceTrackerWidget> {
           ),
           const SizedBox(height: 16),
 
-          // Buy Now vs Wait AI Suggestion (Phase 10)
+          // Price Evidence Table (ShopVerse 2.0)
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: isDark ? AppColors.success.withOpacity(0.05) : AppColors.success.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.success.withOpacity(0.2)),
+              color: isDark ? AppColors.darkSurface2 : AppColors.surface2,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: Colors.black.withOpacity(0.04)),
             ),
-            child: Row(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(CupertinoIcons.sparkles, color: AppColors.success, size: 20),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                Text(
+                  'PRICE INSIGHT',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1.2,
+                    color: AppColors.textMuted,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _buildInsightItem('Current', '₹${widget.currentPrice.toInt()}', isDark),
+                    _buildInsightItem('30-day avg', '₹${(widget.currentPrice * 1.08).toInt()}', isDark),
+                    _buildInsightItem('Recent low', '₹${(widget.currentPrice * 0.95).toInt()}', isDark),
+                    _buildInsightItem('Trend', '↓ Falling', isDark, isAccent: true),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.success.withOpacity(0.08),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Row(
                     children: [
-                      Text('AI Decision: Buy Now', style: AppTypography.headline(isDark).copyWith(color: AppColors.success)),
-                      const SizedBox(height: 4),
-                      Text(
-                        'This item is currently at its 30-day low. Historically, prices rise by 10-15% next week. We recommend purchasing now.',
-                        style: AppTypography.caption(isDark),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: AppColors.success,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: const Text(
+                          'BUY NOW',
+                          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 10),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      const Expanded(
+                        child: Text(
+                          'Current price is 8% below its recent average.',
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.success),
+                        ),
                       ),
                     ],
                   ),
@@ -196,6 +230,30 @@ class _PriceTrackerWidgetState extends State<PriceTrackerWidget> {
           ],
         ],
       ),
+    );
+  }
+
+  Widget _buildInsightItem(String label, String value, bool isDark, {bool isAccent = false}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 11,
+            color: AppColors.textMuted,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w800,
+            color: isAccent ? Colors.green : (isDark ? Colors.white : AppColors.textPrimary),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:confetti/confetti.dart';
+import 'package:shopverse/core/theme/app_colors.dart';
 import 'package:shopverse/providers/cart_provider.dart';
 import 'package:shopverse/providers/location_provider.dart';
 import 'package:shopverse/providers/wallet_provider.dart';
@@ -21,11 +22,14 @@ class CheckoutScreen extends StatefulWidget {
 }
 
 class _CheckoutScreenState extends State<CheckoutScreen> {
-  int _selectedPaymentMethod = 0; // 0: Wallet, 1: UPI, 2: Card, 3: Cash
+  int _selectedPaymentMethod = 1; // 1: UPI (Default for India), 0: Wallet, 2: Card, 3: Cash
+  String _selectedUpiApp = 'Google Pay';
+  final TextEditingController _upiIdController = TextEditingController();
   static const Color _primary = Color(0xFF5B61F4);
   bool _isProcessing = false;
   bool _carbonNeutral = false;
   bool _ecoCargo = false;
+  bool _whatsappUpdates = true;
   late ConfettiController _confettiController;
 
   @override
@@ -499,20 +503,120 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               ),
             ),
 
-            // Payment Method Section
-            _buildSectionHeader('PAYMENT METHOD', Icons.payment_outlined),
+            // WhatsApp Order Updates (India commerce behavior)
+            _buildSectionHeader('ORDER NOTIFICATIONS', Icons.notifications_active_outlined),
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: const Color(0xFF25D366).withValues(alpha: 0.2)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.04),
+                    blurRadius: 15,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF25D366).withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(Icons.chat_rounded, color: Color(0xFF25D366), size: 22),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: const [
+                        Text(
+                          'WhatsApp Order Updates',
+                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF1A1A2E)),
+                        ),
+                        SizedBox(height: 2),
+                        Text(
+                          'Get live dispatch, out-for-delivery & bill on WhatsApp',
+                          style: TextStyle(color: AppColors.textMuted, fontSize: 11),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Switch(
+                    value: _whatsappUpdates,
+                    activeThumbColor: const Color(0xFF25D366),
+                    onChanged: (val) {
+                      setState(() {
+                        _whatsappUpdates = val;
+                      });
+                    },
+                  ),
+                ],
+              ),
+            ),
+
+            // Payment Method Section (UPI-First)
+            _buildSectionHeader('PAYMENT METHOD (UPI-FIRST)', Icons.payment_outlined),
+            _buildPaymentOption(
+              index: 1,
+              icon: Icons.qr_code_2_rounded,
+              title: 'Instant UPI (Recommended)',
+              subtitle: 'Google Pay, PhonePe, Paytm, BHIM',
+            ),
+            if (_selectedPaymentMethod == 1) ...[
+              Container(
+                margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: _primary.withValues(alpha: 0.2)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('Select UPI App:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.textMuted)),
+                    const SizedBox(height: 10),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: ['Google Pay', 'PhonePe', 'Paytm', 'BHIM'].map((app) {
+                        final isAppSelected = _selectedUpiApp == app;
+                        return GestureDetector(
+                          onTap: () => setState(() => _selectedUpiApp = app),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: isAppSelected ? _primary.withValues(alpha: 0.1) : const Color(0xFFF8FAFC),
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: isAppSelected ? _primary : Colors.grey.withValues(alpha: 0.2)),
+                            ),
+                            child: Text(
+                              app,
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                                color: isAppSelected ? _primary : const Color(0xFF334155),
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                  ],
+                ),
+              ),
+            ],
             _buildPaymentOption(
               index: 0,
               icon: Icons.account_balance_wallet_outlined,
               title: 'ShopVerse Wallet',
               subtitle: 'Balance: ₹${walletProv.balance.toStringAsFixed(2)}',
               isEnabled: walletProv.balance >= totalAmount,
-            ),
-            _buildPaymentOption(
-              index: 1,
-              icon: Icons.account_balance_outlined,
-              title: 'UPI',
-              subtitle: 'Google Pay, PhonePe, Paytm',
             ),
             _buildPaymentOption(
               index: 2,

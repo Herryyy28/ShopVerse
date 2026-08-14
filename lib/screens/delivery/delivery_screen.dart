@@ -7,6 +7,7 @@ import 'package:shopverse/models/order_model.dart';
 import 'package:shopverse/providers/order_provider.dart';
 import 'package:shopverse/providers/auth_provider.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:shopverse/screens/checkout/live_tracking_screen.dart';
 
 class DeliveryScreen extends StatefulWidget {
   const DeliveryScreen({super.key});
@@ -387,12 +388,12 @@ class _DeliveryScreenState extends State<DeliveryScreen>
               ),
             ),
             const SizedBox(height: 8),
-            // Address
+            // Address & Real-time Location
             Row(
               children: [
                 Icon(CupertinoIcons.location_solid,
-                    size: 13,
-                    color: isDark ? Colors.white38 : Colors.black38),
+                    size: 14,
+                    color: AppColors.primary),
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(
@@ -401,7 +402,8 @@ class _DeliveryScreenState extends State<DeliveryScreen>
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 12,
-                      color: isDark ? Colors.white38 : Colors.black38,
+                      fontWeight: FontWeight.w600,
+                      color: isDark ? Colors.white70 : Colors.black87,
                     ),
                   ),
                 ),
@@ -409,7 +411,7 @@ class _DeliveryScreenState extends State<DeliveryScreen>
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
-                      color: AppColors.primary.withOpacity(0.1),
+                      color: AppColors.primary.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
@@ -422,6 +424,63 @@ class _DeliveryScreenState extends State<DeliveryScreen>
                     ),
                   ),
               ],
+            ),
+            const SizedBox(height: 10),
+            // Live Map Navigation Quick Bar
+            InkWell(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => LiveTrackingScreen(orderId: order.id),
+                  ),
+                );
+              },
+              borderRadius: BorderRadius.circular(10),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: AppColors.primary.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.navigation_rounded, size: 16, color: AppColors.primary),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Live Route Navigation',
+                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.primary),
+                          ),
+                          Text(
+                            'Dest: ${order.deliveryLat ?? 21.7700}, ${order.deliveryLng ?? 72.1600}',
+                            style: TextStyle(fontSize: 10, color: isDark ? Colors.white54 : Colors.black54),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: AppColors.primary,
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.map_rounded, size: 12, color: Colors.white),
+                          SizedBox(width: 4),
+                          Text('LIVE MAP', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
             // Action buttons for active orders
             if (isActive) ...[

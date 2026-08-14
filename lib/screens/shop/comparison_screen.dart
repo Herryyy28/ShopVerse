@@ -82,7 +82,7 @@ class ComparisonScreen extends StatelessWidget {
                             ..._gatherAllSpecKeys(products).map((key) {
                               return _buildSpecRow(
                                 key,
-                                products.map((p) => p.specifications[key] ?? '-').toList(),
+                                products.map((p) => p.specifications[key]?.toString() ?? '-').toList(),
                                 isDark,
                               );
                             }),

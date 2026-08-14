@@ -526,12 +526,6 @@ class _LoginScreenState extends State<LoginScreen>
         ),
         const SizedBox(height: 16),
         _primaryButton(label: 'Sign In', onTap: _isLoading ? null : _emailSignIn),
-
-        // Demo buttons for fast testing
-        const SizedBox(height: 24),
-        _divider('DEMO LOGIN (For Testing)'),
-        const SizedBox(height: 16),
-        _buildDemoButton(),
       ],
     );
   }
@@ -591,23 +585,6 @@ class _LoginScreenState extends State<LoginScreen>
         const SizedBox(height: 14),
         _secondaryButton(label: 'Send OTP via SMS', onTap: _isLoading ? null : _sendOtp),
       ],
-    );
-  }
-
-  Widget _buildDemoButton() {
-    return _secondaryButton(
-      label: 'Login as Demo ${_selectedRole == "admin" ? "Admin" : (_selectedRole == "delivery" ? "Delivery" : "Customer")}',
-      onTap: () {
-        if (_selectedRole == 'admin') {
-          _emailController.text = 'admin@demo.com';
-        } else if (_selectedRole == 'delivery') {
-          _emailController.text = 'delivery@demo.com';
-        } else {
-          _emailController.text = 'demo@demo.com';
-        }
-        _passwordController.text = '123456';
-        _emailSignIn();
-      }
     );
   }
 

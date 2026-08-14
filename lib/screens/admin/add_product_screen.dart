@@ -82,8 +82,8 @@ class _AddProductScreenState extends State<AddProductScreen> {
     _stockController = TextEditingController(text: p?.stock.toString() ?? '50');
     _lowStockThresholdController = TextEditingController(text: p?.lowStockThreshold.toString() ?? '5');
     _deliveryInfoController = TextEditingController(text: p?.deliveryInfo ?? 'Standard Delivery (2-4 days)');
-    _returnPolicyController = TextEditingController(text: p?.returnPolicy ?? '7 Days Return Policy');
-    _warrantyController = TextEditingController(text: p?.warranty ?? 'No Warranty');
+    _returnPolicyController = TextEditingController(text: p?.returnPolicy.displayText ?? '7 Days Return Policy');
+    _warrantyController = TextEditingController(text: p?.warranty.displayText ?? 'No Warranty');
     _videoUrlController = TextEditingController(text: p?.videoUrl ?? '');
     _arModelUrlController = TextEditingController(text: p?.arModelUrl ?? '');
     _view360UrlController = TextEditingController(text: p?.view360Url ?? '');
@@ -98,7 +98,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
 
     if (p != null) {
       _additionalImages = List<String>.from(p.images);
-      _specifications = p.specifications.entries.toList();
+      _specifications = p.specifications.entries
+          .map((e) => MapEntry(e.key, e.value.toString()))
+          .toList();
       _variants = List<ProductVariant>.from(p.variants);
     }
   }
