@@ -25,7 +25,7 @@ class PremiumEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    
+
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.xxl),
       child: Column(
@@ -36,7 +36,9 @@ class PremiumEmptyState extends StatelessWidget {
           Icon(
             icon,
             size: 64,
-            color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+            color: isDark
+                ? AppColors.darkTextSecondary
+                : AppColors.textSecondary,
           ),
           const SizedBox(height: AppSpacing.xl),
           Text(
@@ -48,7 +50,9 @@ class PremiumEmptyState extends StatelessWidget {
           Text(
             message,
             style: AppTypography.body(isDark).copyWith(
-              color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+              color: isDark
+                  ? AppColors.darkTextSecondary
+                  : AppColors.textSecondary,
             ),
             textAlign: TextAlign.center,
           ),
@@ -60,7 +64,7 @@ class PremiumEmptyState extends StatelessWidget {
               variant: PremiumButtonVariant.secondary,
               isFullWidth: false,
             ),
-          ]
+          ],
         ],
       ),
     );
@@ -76,14 +80,15 @@ class PremiumErrorState extends StatelessWidget {
   const PremiumErrorState({
     super.key,
     this.title = 'Something went wrong',
-    this.message = 'We encountered an error loading this content. Please try again.',
+    this.message =
+        'We encountered an error loading this content. Please try again.',
     required this.onRetry,
   });
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    
+
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.xxl),
       child: Column(
@@ -94,7 +99,7 @@ class PremiumErrorState extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppColors.error.withOpacity(0.1),
+              color: AppColors.error.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
             child: const Icon(
@@ -113,7 +118,9 @@ class PremiumErrorState extends StatelessWidget {
           Text(
             message,
             style: AppTypography.body(isDark).copyWith(
-              color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary,
+              color: isDark
+                  ? AppColors.darkTextSecondary
+                  : AppColors.textSecondary,
             ),
             textAlign: TextAlign.center,
           ),

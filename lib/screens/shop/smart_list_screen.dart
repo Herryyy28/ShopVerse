@@ -46,7 +46,8 @@ class _SmartListScreenState extends State<SmartListScreen> {
   }
 
   void _loadExample() {
-    _listController.text = "2 milk\n1 headphones\n1 sunflower oil\n1 steel watch";
+    _listController.text =
+        "2 milk\n1 headphones\n1 sunflower oil\n1 steel watch";
     _parseList();
   }
 
@@ -64,7 +65,10 @@ class _SmartListScreenState extends State<SmartListScreen> {
     });
 
     final lines = text.split('\n');
-    final allProducts = Provider.of<ProductProvider>(context, listen: false).products;
+    final allProducts = Provider.of<ProductProvider>(
+      context,
+      listen: false,
+    ).products;
     final List<ParsedItem> tempItems = [];
 
     for (var line in lines) {
@@ -74,12 +78,18 @@ class _SmartListScreenState extends State<SmartListScreen> {
       int qty = 1;
       String searchStr = cleanLine;
 
-      final leadingMatch = RegExp(r'^(\d+)\s*(?:x|packs?|pcs?|kg|l|ltr|litres?|ml)?\s+(.+)$', caseSensitive: false).firstMatch(cleanLine);
+      final leadingMatch = RegExp(
+        r'^(\d+)\s*(?:x|packs?|pcs?|kg|l|ltr|litres?|ml)?\s+(.+)$',
+        caseSensitive: false,
+      ).firstMatch(cleanLine);
       if (leadingMatch != null) {
         qty = int.tryParse(leadingMatch.group(1) ?? '1') ?? 1;
         searchStr = leadingMatch.group(2) ?? cleanLine;
       } else {
-        final trailingMatch = RegExp(r'^(.+?)\s+(\d+)\s*(?:x|packs?|pcs?|kg|l|ltr|litres?|ml)?$', caseSensitive: false).firstMatch(cleanLine);
+        final trailingMatch = RegExp(
+          r'^(.+?)\s+(\d+)\s*(?:x|packs?|pcs?|kg|l|ltr|litres?|ml)?$',
+          caseSensitive: false,
+        ).firstMatch(cleanLine);
         if (trailingMatch != null) {
           qty = int.tryParse(trailingMatch.group(2) ?? '1') ?? 1;
           searchStr = trailingMatch.group(1) ?? cleanLine;
@@ -88,7 +98,11 @@ class _SmartListScreenState extends State<SmartListScreen> {
 
       Product? bestMatch;
       double bestScore = 0;
-      final queryWords = searchStr.toLowerCase().split(RegExp(r'\s+')).where((w) => w.length > 1).toList();
+      final queryWords = searchStr
+          .toLowerCase()
+          .split(RegExp(r'\s+'))
+          .where((w) => w.length > 1)
+          .toList();
 
       for (var product in allProducts) {
         final nameLower = product.name.toLowerCase();
@@ -107,7 +121,9 @@ class _SmartListScreenState extends State<SmartListScreen> {
 
         int overlapCount = 0;
         for (var word in queryWords) {
-          if (nameLower.contains(word) || brandLower.contains(word) || catLower.contains(word)) {
+          if (nameLower.contains(word) ||
+              brandLower.contains(word) ||
+              catLower.contains(word)) {
             overlapCount++;
           }
         }
@@ -121,13 +137,15 @@ class _SmartListScreenState extends State<SmartListScreen> {
         }
       }
 
-      tempItems.add(ParsedItem(
-        originalText: cleanLine,
-        searchText: searchStr,
-        matchedProduct: bestMatch,
-        quantity: qty,
-        isSelected: bestMatch != null,
-      ));
+      tempItems.add(
+        ParsedItem(
+          originalText: cleanLine,
+          searchText: searchStr,
+          matchedProduct: bestMatch,
+          quantity: qty,
+          isSelected: bestMatch != null,
+        ),
+      );
     }
 
     setState(() {
@@ -154,7 +172,10 @@ class _SmartListScreenState extends State<SmartListScreen> {
   }
 
   void _showLinkProductDialog(ParsedItem item) {
-    final allProducts = Provider.of<ProductProvider>(context, listen: false).products;
+    final allProducts = Provider.of<ProductProvider>(
+      context,
+      listen: false,
+    ).products;
     String filterQuery = item.searchText;
     List<Product> searchResults = allProducts
         .where((p) => p.name.toLowerCase().contains(filterQuery.toLowerCase()))
@@ -166,7 +187,13 @@ class _SmartListScreenState extends State<SmartListScreen> {
         return StatefulBuilder(
           builder: (context, setModalState) {
             return AlertDialog(
-              title: Text('Link Product for "${item.originalText}"', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              title: Text(
+                'Link Product for "${item.originalText}"',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
+              ),
               content: SizedBox(
                 width: double.maxFinite,
                 height: 350,
@@ -182,7 +209,11 @@ class _SmartListScreenState extends State<SmartListScreen> {
                         setModalState(() {
                           filterQuery = val;
                           searchResults = allProducts
-                              .where((p) => p.name.toLowerCase().contains(filterQuery.toLowerCase()))
+                              .where(
+                                (p) => p.name.toLowerCase().contains(
+                                  filterQuery.toLowerCase(),
+                                ),
+                              )
                               .toList();
                         });
                       },
@@ -190,7 +221,9 @@ class _SmartListScreenState extends State<SmartListScreen> {
                     const SizedBox(height: 12),
                     Expanded(
                       child: searchResults.isEmpty
-                          ? const Center(child: Text('No matching products found'))
+                          ? const Center(
+                              child: Text('No matching products found'),
+                            )
                           : ListView.builder(
                               shrinkWrap: true,
                               itemCount: searchResults.length,
@@ -202,10 +235,19 @@ class _SmartListScreenState extends State<SmartListScreen> {
                                     width: 40,
                                     height: 40,
                                     fit: BoxFit.contain,
-                                    errorWidget: (context, url, error) => const Icon(Icons.shopping_bag_outlined),
+                                    errorWidget: (context, url, error) =>
+                                        const Icon(Icons.shopping_bag_outlined),
                                   ),
-                                  title: Text(product.name, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
-                                  subtitle: Text('₹${product.price.toInt()} • ${product.category}'),
+                                  title: Text(
+                                    product.name,
+                                    style: const TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  subtitle: Text(
+                                    '₹${product.price.toInt()} • ${product.category}',
+                                  ),
                                   onTap: () {
                                     setState(() {
                                       item.matchedProduct = product;
@@ -223,7 +265,10 @@ class _SmartListScreenState extends State<SmartListScreen> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
+                  child: const Text(
+                    'Cancel',
+                    style: TextStyle(color: Colors.grey),
+                  ),
                 ),
               ],
             );
@@ -235,7 +280,9 @@ class _SmartListScreenState extends State<SmartListScreen> {
 
   void _addSelectedToCart() {
     final cart = Provider.of<CartProvider>(context, listen: false);
-    final selectedItems = _parsedItems.where((i) => i.isSelected && i.matchedProduct != null).toList();
+    final selectedItems = _parsedItems
+        .where((i) => i.isSelected && i.matchedProduct != null)
+        .toList();
 
     if (selectedItems.isEmpty) return;
 
@@ -245,7 +292,9 @@ class _SmartListScreenState extends State<SmartListScreen> {
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Added ${selectedItems.length} items to your shopping bag! 🛒'),
+        content: Text(
+          'Added ${selectedItems.length} items to your shopping bag! 🛒',
+        ),
         backgroundColor: Colors.green,
         behavior: SnackBarBehavior.floating,
       ),
@@ -265,7 +314,9 @@ class _SmartListScreenState extends State<SmartListScreen> {
   }
 
   int get _selectedCount {
-    return _parsedItems.where((i) => i.isSelected && i.matchedProduct != null).length;
+    return _parsedItems
+        .where((i) => i.isSelected && i.matchedProduct != null)
+        .length;
   }
 
   @override
@@ -273,14 +324,16 @@ class _SmartListScreenState extends State<SmartListScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark ? AppColors.darkBackground : AppColors.backgroundColor,
+      backgroundColor: isDark
+          ? AppColors.darkBackground
+          : AppColors.backgroundColor,
       body: CustomScrollView(
         slivers: [
           CupertinoSliverNavigationBar(
             largeTitle: const Text('Goal Planner'),
             backgroundColor: isDark
-                ? AppColors.darkBackground.withOpacity(0.85)
-                : AppColors.backgroundColor.withOpacity(0.85),
+                ? AppColors.darkBackground.withValues(alpha: 0.85)
+                : AppColors.backgroundColor.withValues(alpha: 0.85),
             border: null,
           ),
           SliverToBoxAdapter(
@@ -309,10 +362,13 @@ class _SmartListScreenState extends State<SmartListScreen> {
                         CupertinoTextField(
                           controller: _listController,
                           maxLines: 4,
-                          placeholder: "e.g.,\n2 milk\n1 headphones\n1 sunflower oil\n1 watch",
+                          placeholder:
+                              "e.g.,\n2 milk\n1 headphones\n1 sunflower oil\n1 watch",
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: isDark ? AppColors.darkSurface2 : AppColors.surface2,
+                            color: isDark
+                                ? AppColors.darkSurface2
+                                : AppColors.surface2,
                             borderRadius: BorderRadius.circular(12),
                           ),
                           onChanged: (val) => _parseList(),
@@ -322,17 +378,33 @@ class _SmartListScreenState extends State<SmartListScreen> {
                           children: [
                             Expanded(
                               child: CupertinoButton(
-                                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                                color: CupertinoColors.activeBlue.withOpacity(0.1),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 12,
+                                  horizontal: 8,
+                                ),
+                                color: CupertinoColors.activeBlue.withValues(
+                                  alpha: 0.1,
+                                ),
                                 onPressed: _startVoiceInput,
                                 child: FittedBox(
                                   fit: BoxFit.scaleDown,
                                   child: Row(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: const [
-                                      Icon(CupertinoIcons.mic, color: CupertinoColors.activeBlue, size: 16),
+                                      Icon(
+                                        CupertinoIcons.mic,
+                                        color: CupertinoColors.activeBlue,
+                                        size: 16,
+                                      ),
                                       SizedBox(width: 6),
-                                      Text('RECORD', style: TextStyle(color: CupertinoColors.activeBlue, fontWeight: FontWeight.bold, fontSize: 12)),
+                                      Text(
+                                        'RECORD',
+                                        style: TextStyle(
+                                          color: CupertinoColors.activeBlue,
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 12,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -341,17 +413,33 @@ class _SmartListScreenState extends State<SmartListScreen> {
                             const SizedBox(width: 10),
                             Expanded(
                               child: CupertinoButton(
-                                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-                                color: CupertinoColors.systemPurple.withOpacity(0.1),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 12,
+                                  horizontal: 8,
+                                ),
+                                color: CupertinoColors.systemPurple.withValues(
+                                  alpha: 0.1,
+                                ),
                                 onPressed: _parseList,
                                 child: FittedBox(
                                   fit: BoxFit.scaleDown,
                                   child: Row(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: const [
-                                      Icon(CupertinoIcons.sparkles, color: CupertinoColors.systemPurple, size: 16),
+                                      Icon(
+                                        CupertinoIcons.sparkles,
+                                        color: CupertinoColors.systemPurple,
+                                        size: 16,
+                                      ),
                                       SizedBox(width: 6),
-                                      Text('PARSE LIST', style: TextStyle(color: CupertinoColors.systemPurple, fontWeight: FontWeight.bold, fontSize: 12)),
+                                      Text(
+                                        'PARSE LIST',
+                                        style: TextStyle(
+                                          color: CupertinoColors.systemPurple,
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 12,
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -370,8 +458,14 @@ class _SmartListScreenState extends State<SmartListScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Goal Checklist', style: AppTypography.title3(isDark)),
-                        Text('$_selectedCount matched', style: AppTypography.caption(isDark)),
+                        Text(
+                          'Goal Checklist',
+                          style: AppTypography.title3(isDark),
+                        ),
+                        Text(
+                          '$_selectedCount matched',
+                          style: AppTypography.caption(isDark),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 12),
@@ -379,7 +473,12 @@ class _SmartListScreenState extends State<SmartListScreen> {
 
                   // Parsed Checklist
                   if (_isParsing)
-                    const Center(child: Padding(padding: EdgeInsets.all(32), child: CircularProgressIndicator()))
+                    const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(32),
+                        child: CircularProgressIndicator(),
+                      ),
+                    )
                   else if (_parsedItems.isEmpty)
                     _buildEmptyState()
                   else
@@ -420,14 +519,22 @@ class _SmartListScreenState extends State<SmartListScreen> {
                                     if (isMatched)
                                       Row(
                                         children: [
-                                          const Icon(Icons.check_circle_rounded, color: Colors.green, size: 14),
+                                          const Icon(
+                                            Icons.check_circle_rounded,
+                                            color: Colors.green,
+                                            size: 14,
+                                          ),
                                           const SizedBox(width: 4),
                                           Expanded(
                                             child: Text(
                                               'Matched: ${item.matchedProduct!.name} (${item.matchedProduct!.unit})',
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(color: Colors.green, fontSize: 11, fontWeight: FontWeight.w600),
+                                              style: const TextStyle(
+                                                color: Colors.green,
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.w600,
+                                              ),
                                             ),
                                           ),
                                         ],
@@ -435,11 +542,19 @@ class _SmartListScreenState extends State<SmartListScreen> {
                                     else
                                       Row(
                                         children: [
-                                          const Icon(Icons.warning_amber_rounded, color: Colors.orange, size: 14),
+                                          const Icon(
+                                            Icons.warning_amber_rounded,
+                                            color: Colors.orange,
+                                            size: 14,
+                                          ),
                                           const SizedBox(width: 4),
                                           const Text(
                                             'No product match found',
-                                            style: TextStyle(color: Colors.orange, fontSize: 11, fontWeight: FontWeight.w600),
+                                            style: TextStyle(
+                                              color: Colors.orange,
+                                              fontSize: 11,
+                                              fontWeight: FontWeight.w600,
+                                            ),
                                           ),
                                         ],
                                       ),
@@ -459,15 +574,27 @@ class _SmartListScreenState extends State<SmartListScreen> {
                                       },
                                       child: Container(
                                         padding: const EdgeInsets.all(4),
-                                        decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.grey[200]),
-                                        child: const Icon(Icons.remove, size: 14, color: Colors.black54),
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: Colors.grey[200],
+                                        ),
+                                        child: const Icon(
+                                          Icons.remove,
+                                          size: 14,
+                                          color: Colors.black54,
+                                        ),
                                       ),
                                     ),
                                     Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                      ),
                                       child: Text(
                                         '${item.quantity}',
-                                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 13,
+                                        ),
                                       ),
                                     ),
                                     GestureDetector(
@@ -476,8 +603,15 @@ class _SmartListScreenState extends State<SmartListScreen> {
                                       },
                                       child: Container(
                                         padding: const EdgeInsets.all(4),
-                                        decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.grey[200]),
-                                        child: const Icon(Icons.add, size: 14, color: Colors.black54),
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: Colors.grey[200],
+                                        ),
+                                        child: const Icon(
+                                          Icons.add,
+                                          size: 14,
+                                          color: Colors.black54,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -485,21 +619,41 @@ class _SmartListScreenState extends State<SmartListScreen> {
                                 const SizedBox(width: 12),
                                 Text(
                                   '₹${(item.matchedProduct!.price * item.quantity).toInt()}',
-                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13,
+                                  ),
                                 ),
                               ] else
                                 TextButton(
                                   onPressed: () => _showLinkProductDialog(item),
                                   style: TextButton.styleFrom(
-                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                                    backgroundColor: Colors.orange.withValues(alpha: 0.1),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 6,
+                                    ),
+                                    backgroundColor: Colors.orange.withValues(
+                                      alpha: 0.1,
+                                    ),
                                     foregroundColor: Colors.orange,
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
                                   ),
-                                  child: const Text('Link', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                                  child: const Text(
+                                    'Link',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
                                 ),
                               IconButton(
-                                icon: const Icon(CupertinoIcons.delete, color: AppColors.brandRed, size: 18),
+                                icon: const Icon(
+                                  CupertinoIcons.delete,
+                                  color: AppColors.brandRed,
+                                  size: 18,
+                                ),
                                 onPressed: () {
                                   setState(() {
                                     _parsedItems.removeAt(index);
@@ -519,12 +673,28 @@ class _SmartListScreenState extends State<SmartListScreen> {
       ),
       bottomNavigationBar: _selectedCount > 0
           ? Container(
-              padding: EdgeInsets.fromLTRB(20, 20, 20, MediaQuery.of(context).padding.bottom + 20),
+              padding: EdgeInsets.fromLTRB(
+                20,
+                20,
+                20,
+                MediaQuery.of(context).padding.bottom + 20,
+              ),
               decoration: BoxDecoration(
                 color: isDark ? AppColors.darkSurface : AppColors.surface,
-                border: Border(top: BorderSide(color: isDark ? AppColors.darkSeparator : AppColors.separator, width: 0.5)),
+                border: Border(
+                  top: BorderSide(
+                    color: isDark
+                        ? AppColors.darkSeparator
+                        : AppColors.separator,
+                    width: 0.5,
+                  ),
+                ),
                 boxShadow: [
-                  BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, -5)),
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.05),
+                    blurRadius: 10,
+                    offset: const Offset(0, -5),
+                  ),
                 ],
               ),
               child: Row(
@@ -534,10 +704,15 @@ class _SmartListScreenState extends State<SmartListScreen> {
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Total Est. Cost', style: AppTypography.caption(isDark)),
+                        Text(
+                          'Total Est. Cost',
+                          style: AppTypography.caption(isDark),
+                        ),
                         Text(
                           '₹${_totalPrice.toInt()}',
-                          style: AppTypography.title2(isDark).copyWith(color: AppColors.primary),
+                          style: AppTypography.title2(
+                            isDark,
+                          ).copyWith(color: AppColors.primary),
                         ),
                       ],
                     ),
@@ -566,12 +741,13 @@ class _SmartListScreenState extends State<SmartListScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(CupertinoIcons.list_bullet_below_rectangle, size: 64, color: CupertinoColors.systemPurple.withOpacity(0.4)),
-            const SizedBox(height: 16),
-            Text(
-              'No items parsed yet',
-              style: AppTypography.title3(isDark),
+            Icon(
+              CupertinoIcons.list_bullet_below_rectangle,
+              size: 64,
+              color: CupertinoColors.systemPurple.withValues(alpha: 0.4),
             ),
+            const SizedBox(height: 16),
+            Text('No items parsed yet', style: AppTypography.title3(isDark)),
             const SizedBox(height: 6),
             Text(
               'Type or record a grocery list above to match products automatically.',
@@ -581,9 +757,16 @@ class _SmartListScreenState extends State<SmartListScreen> {
             const SizedBox(height: 20),
             CupertinoButton(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-              color: CupertinoColors.systemPurple.withOpacity(0.1),
+              color: CupertinoColors.systemPurple.withValues(alpha: 0.1),
               onPressed: _loadExample,
-              child: const Text('TRY AN EXAMPLE LIST', style: TextStyle(color: CupertinoColors.systemPurple, fontWeight: FontWeight.bold, fontSize: 11)),
+              child: const Text(
+                'TRY AN EXAMPLE LIST',
+                style: TextStyle(
+                  color: CupertinoColors.systemPurple,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 11,
+                ),
+              ),
             ),
           ],
         ),

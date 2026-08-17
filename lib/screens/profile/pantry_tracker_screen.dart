@@ -5,7 +5,6 @@ import 'package:shopverse/providers/cart_provider.dart';
 import 'package:shopverse/providers/compare_provider.dart';
 import 'package:shopverse/core/theme/app_colors.dart';
 import 'package:shopverse/screens/shop/comparison_screen.dart';
-import 'package:shopverse/screens/shop/product_details_screen.dart';
 
 class PantryTrackerScreen extends StatefulWidget {
   const PantryTrackerScreen({super.key});
@@ -26,7 +25,8 @@ class _PantryTrackerScreenState extends State<PantryTrackerScreen> {
         brand: 'SONIC',
         description: 'Active noise cancelling wireless headphones',
         price: 1599.0,
-        imageUrl: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800',
+        imageUrl:
+            'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800',
         category: 'Electronics',
       ),
       'betterOption': Product(
@@ -35,7 +35,8 @@ class _PantryTrackerScreenState extends State<PantryTrackerScreen> {
         brand: 'SONIC',
         description: '45h battery with low latency & 4.7★ rating',
         price: 1399.0,
-        imageUrl: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800',
+        imageUrl:
+            'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800',
         category: 'Electronics',
       ),
       'betterReason': 'Save ₹200 • 4.7★ (higher rated) • 45h Battery',
@@ -50,7 +51,8 @@ class _PantryTrackerScreenState extends State<PantryTrackerScreen> {
         brand: 'POWERGRID',
         description: 'Durable nylon braided type-c cable',
         price: 549.0,
-        imageUrl: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800',
+        imageUrl:
+            'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800',
         category: 'Accessories',
       ),
       'betterOption': Product(
@@ -59,7 +61,8 @@ class _PantryTrackerScreenState extends State<PantryTrackerScreen> {
         brand: 'POWERGRID',
         description: '100W PD charging with 2-year replacement warranty',
         price: 479.0,
-        imageUrl: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800',
+        imageUrl:
+            'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800',
         category: 'Accessories',
       ),
       'betterReason': 'Save ₹70 • 100W PD (Faster) • 2-Year Warranty',
@@ -84,9 +87,14 @@ class _PantryTrackerScreenState extends State<PantryTrackerScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0F0F1A) : AppColors.backgroundColor,
+      backgroundColor: isDark
+          ? const Color(0xFF0F0F1A)
+          : AppColors.backgroundColor,
       appBar: AppBar(
-        title: const Text('Buy Again, But Better', style: TextStyle(fontWeight: FontWeight.w900)),
+        title: const Text(
+          'Buy Again, But Better',
+          style: TextStyle(fontWeight: FontWeight.w900),
+        ),
         backgroundColor: isDark ? const Color(0xFF0F0F1A) : Colors.white,
       ),
       body: SingleChildScrollView(
@@ -101,7 +109,9 @@ class _PantryTrackerScreenState extends State<PantryTrackerScreen> {
                 decoration: BoxDecoration(
                   color: isDark ? const Color(0xFF1E1E2F) : Colors.white,
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
+                  border: Border.all(
+                    color: AppColors.primary.withValues(alpha: 0.2),
+                  ),
                 ),
                 child: Row(
                   children: [
@@ -111,7 +121,11 @@ class _PantryTrackerScreenState extends State<PantryTrackerScreen> {
                         color: AppColors.primary.withValues(alpha: 0.1),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.history_toggle_off_rounded, color: AppColors.primary, size: 22),
+                      child: const Icon(
+                        Icons.history_toggle_off_rounded,
+                        color: AppColors.primary,
+                        size: 22,
+                      ),
                     ),
                     const SizedBox(width: 14),
                     const Expanded(
@@ -120,12 +134,18 @@ class _PantryTrackerScreenState extends State<PantryTrackerScreen> {
                         children: [
                           Text(
                             'Smart Repurchase Intelligence',
-                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                            ),
                           ),
                           SizedBox(height: 2),
                           Text(
                             'Compares past price vs today, and suggests higher-rated or cheaper alternatives.',
-                            style: TextStyle(fontSize: 11, color: AppColors.textMuted),
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: AppColors.textMuted,
+                            ),
                           ),
                         ],
                       ),
@@ -137,7 +157,12 @@ class _PantryTrackerScreenState extends State<PantryTrackerScreen> {
 
               const Text(
                 'YOUR PAST PURCHASES',
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.1, color: AppColors.textMuted),
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 1.1,
+                  color: AppColors.textMuted,
+                ),
               ),
               const SizedBox(height: 14),
 
@@ -155,7 +180,9 @@ class _PantryTrackerScreenState extends State<PantryTrackerScreen> {
                   decoration: BoxDecoration(
                     color: isDark ? const Color(0xFF1E1E2F) : Colors.white,
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Colors.black.withValues(alpha: 0.05)),
+                    border: Border.all(
+                      color: Colors.black.withValues(alpha: 0.05),
+                    ),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withValues(alpha: 0.03),
@@ -173,11 +200,19 @@ class _PantryTrackerScreenState extends State<PantryTrackerScreen> {
                         children: [
                           Text(
                             'YOU BOUGHT THIS $months MONTHS AGO',
-                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: AppColors.textMuted),
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w900,
+                              color: AppColors.textMuted,
+                            ),
                           ),
                           Text(
                             'Was ₹${prevPrice.toInt()}',
-                            style: const TextStyle(fontSize: 11, color: AppColors.textMuted, decoration: TextDecoration.lineThrough),
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: AppColors.textMuted,
+                              decoration: TextDecoration.lineThrough,
+                            ),
                           ),
                         ],
                       ),
@@ -202,14 +237,21 @@ class _PantryTrackerScreenState extends State<PantryTrackerScreen> {
                               children: [
                                 Text(
                                   prevProd.name,
-                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13,
+                                  ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   'Today: ₹${todayPrice.toInt()}',
-                                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: AppColors.textPrimary),
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w800,
+                                    color: AppColors.textPrimary,
+                                  ),
                                 ),
                               ],
                             ),
@@ -217,11 +259,23 @@ class _PantryTrackerScreenState extends State<PantryTrackerScreen> {
                           OutlinedButton(
                             onPressed: () => _reorderItem(prevProd),
                             style: OutlinedButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 6,
+                              ),
                               side: const BorderSide(color: AppColors.primary),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(10),
+                              ),
                             ),
-                            child: const Text('Reorder', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.primary)),
+                            child: const Text(
+                              'Reorder',
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.primary,
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -233,7 +287,9 @@ class _PantryTrackerScreenState extends State<PantryTrackerScreen> {
                         decoration: BoxDecoration(
                           color: AppColors.success.withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: AppColors.success.withValues(alpha: 0.25)),
+                          border: Border.all(
+                            color: AppColors.success.withValues(alpha: 0.25),
+                          ),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -242,33 +298,51 @@ class _PantryTrackerScreenState extends State<PantryTrackerScreen> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 3,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: AppColors.success,
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: const Text(
                                     'BETTER OPTION',
-                                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 9),
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w900,
+                                      fontSize: 9,
+                                    ),
                                   ),
                                 ),
                                 Text(
                                   '₹${betterProd.price.toInt()}',
-                                  style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: AppColors.success),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 14,
+                                    color: AppColors.success,
+                                  ),
                                 ),
                               ],
                             ),
                             const SizedBox(height: 8),
                             Text(
                               betterProd.name,
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                              ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
                             const SizedBox(height: 2),
                             Text(
                               reason,
-                              style: const TextStyle(fontSize: 11, color: Color(0xFF15803D), fontWeight: FontWeight.w600),
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: Color(0xFF15803D),
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                             const SizedBox(height: 10),
                             Row(
@@ -278,37 +352,63 @@ class _PantryTrackerScreenState extends State<PantryTrackerScreen> {
                                     onPressed: () => _reorderItem(betterProd),
                                     style: ElevatedButton.styleFrom(
                                       backgroundColor: AppColors.success,
-                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                                      padding: const EdgeInsets.symmetric(vertical: 8),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 8,
+                                      ),
                                       elevation: 0,
                                     ),
                                     child: const Text(
                                       'Choose Better Option',
-                                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 11),
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 11,
+                                      ),
                                     ),
                                   ),
                                 ),
                                 const SizedBox(width: 8),
                                 GestureDetector(
                                   onTap: () {
-                                    final compareProv = Provider.of<CompareProvider>(context, listen: false);
+                                    final compareProv =
+                                        Provider.of<CompareProvider>(
+                                          context,
+                                          listen: false,
+                                        );
                                     compareProv.addProduct(prevProd);
                                     compareProv.addProduct(betterProd);
                                     Navigator.push(
                                       context,
-                                      MaterialPageRoute(builder: (_) => const ComparisonScreen()),
+                                      MaterialPageRoute(
+                                        builder: (_) =>
+                                            const ComparisonScreen(),
+                                      ),
                                     );
                                   },
                                   child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 8,
+                                    ),
                                     decoration: BoxDecoration(
                                       color: Colors.white,
                                       borderRadius: BorderRadius.circular(10),
-                                      border: Border.all(color: AppColors.success.withValues(alpha: 0.3)),
+                                      border: Border.all(
+                                        color: AppColors.success.withValues(
+                                          alpha: 0.3,
+                                        ),
+                                      ),
                                     ),
                                     child: const Text(
                                       'Compare',
-                                      style: TextStyle(color: AppColors.success, fontWeight: FontWeight.bold, fontSize: 11),
+                                      style: TextStyle(
+                                        color: AppColors.success,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 11,
+                                      ),
                                     ),
                                   ),
                                 ),

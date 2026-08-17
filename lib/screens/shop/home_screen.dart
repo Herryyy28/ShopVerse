@@ -67,7 +67,9 @@ class _HomeScreenState extends State<HomeScreen> {
             }
           },
           child: CustomScrollView(
-            physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+            physics: const BouncingScrollPhysics(
+              parent: AlwaysScrollableScrollPhysics(),
+            ),
             slivers: [
               CupertinoSliverNavigationBar(
                 largeTitle: const Text(
@@ -78,29 +80,49 @@ class _HomeScreenState extends State<HomeScreen> {
                     letterSpacing: -0.5,
                   ),
                 ),
-                backgroundColor: Theme.of(context).scaffoldBackgroundColor.withValues(alpha: 0.85),
+                backgroundColor: Theme.of(
+                  context,
+                ).scaffoldBackgroundColor.withValues(alpha: 0.85),
                 border: null,
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Consumer<LocationProvider>(
-                      builder: (context, locationProvider, _) => GestureDetector(
-                        onTap: () => _showLocationPicker(context, locationProvider),
-                        child: Row(
-                          children: [
-                            const Icon(CupertinoIcons.location_solid, size: 16, color: AppColors.primary),
-                            const SizedBox(width: 4),
-                            Text(
-                              locationProvider.selectedAddress.label,
-                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.primary),
+                      builder: (context, locationProvider, _) =>
+                          GestureDetector(
+                            onTap: () =>
+                                _showLocationPicker(context, locationProvider),
+                            child: Row(
+                              children: [
+                                const Icon(
+                                  CupertinoIcons.location_solid,
+                                  size: 16,
+                                  color: AppColors.primary,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  locationProvider.selectedAddress.label,
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.primary,
+                                  ),
+                                ),
+                                const Icon(
+                                  CupertinoIcons.chevron_down,
+                                  size: 12,
+                                  color: AppColors.primary,
+                                ),
+                              ],
                             ),
-                            const Icon(CupertinoIcons.chevron_down, size: 12, color: AppColors.primary),
-                          ],
-                        ),
-                      ),
+                          ),
                     ),
                     const SizedBox(width: 12),
-                    const Icon(CupertinoIcons.bell, size: 22, color: AppColors.primary),
+                    const Icon(
+                      CupertinoIcons.bell,
+                      size: 22,
+                      color: AppColors.primary,
+                    ),
                   ],
                 ),
               ),
@@ -114,61 +136,58 @@ class _HomeScreenState extends State<HomeScreen> {
                     _buildCategoryGrid(),
                     const FlashSaleTimerWidget(),
 
-                        if (newlyAdded.isNotEmpty) ...[
-                          _buildSectionHeader('Newly Added', 'Fresh in stock!'),
-                          _buildHorizontalList(context, newlyAdded),
-                        ],
+                    if (newlyAdded.isNotEmpty) ...[
+                      _buildSectionHeader('Newly Added', 'Fresh in stock!'),
+                      _buildHorizontalList(context, newlyAdded),
+                    ],
 
-                        // Recently Viewed Section
-                        Consumer<RecentProvider>(
-                          builder: (context, recentProv, _) {
-                            if (recentProv.recentlyViewed.isEmpty) {
-                              return const SizedBox.shrink();
-                            }
-                            return Column(
-                              children: [
-                                _buildSectionHeader(
-                                  'Recently Viewed',
-                                  'Pick up where you left off',
-                                ),
-                                _buildHorizontalList(
-                                  context,
-                                  recentProv.recentlyViewed,
-                                ),
-                              ],
-                            );
-                          },
-                        ),
-
-                        _buildSectionHeader(
-                          'Recommended for You',
-                          'Picked by ShopVerse AI',
-                          isAI: true,
-                        ),
-                        _buildHorizontalRecommendations(context, recommended),
-
-                        _buildSectionHeader(
-                          'Daily Deals',
-                          'Exclusive offers just for you',
-                        ),
-                        _buildDailyDealsGrid(
-                          context,
-                          allProducts.take(4).toList(),
-                        ),
-
-                        _buildSectionHeader('Bestsellers', 'Trending items'),
-                        _buildHorizontalList(context, allProducts),
-                        _buildSectionHeader('Daily Staples', 'Fresh & Essential'),
-                        _buildVerticalGrid(context, allProducts),
-                        const SizedBox(height: 100),
-                      ],
+                    // Recently Viewed Section
+                    Consumer<RecentProvider>(
+                      builder: (context, recentProv, _) {
+                        if (recentProv.recentlyViewed.isEmpty) {
+                          return const SizedBox.shrink();
+                        }
+                        return Column(
+                          children: [
+                            _buildSectionHeader(
+                              'Recently Viewed',
+                              'Pick up where you left off',
+                            ),
+                            _buildHorizontalList(
+                              context,
+                              recentProv.recentlyViewed,
+                            ),
+                          ],
+                        );
+                      },
                     ),
-                  ),
-                ],
+
+                    _buildSectionHeader(
+                      'Recommended for You',
+                      'Picked by ShopVerse AI',
+                      isAI: true,
+                    ),
+                    _buildHorizontalRecommendations(context, recommended),
+
+                    _buildSectionHeader(
+                      'Daily Deals',
+                      'Exclusive offers just for you',
+                    ),
+                    _buildDailyDealsGrid(context, allProducts.take(4).toList()),
+
+                    _buildSectionHeader('Bestsellers', 'Trending items'),
+                    _buildHorizontalList(context, allProducts),
+                    _buildSectionHeader('Daily Staples', 'Fresh & Essential'),
+                    _buildVerticalGrid(context, allProducts),
+                    const SizedBox(height: 100),
+                  ],
+                ),
               ),
-            ),
+            ],
           ),
-        );
+        ),
+      ),
+    );
   }
 
   Widget _buildShimmerLoading() {
@@ -249,10 +268,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-
-
-
-
   Widget _buildSectionHeader(
     String title,
     String subtitle, {
@@ -319,7 +334,10 @@ class _HomeScreenState extends State<HomeScreen> {
         itemCount: recommendations.length,
         itemBuilder: (context, i) => SizedBox(
           width: 160,
-          child: PremiumProductCard(product: recommendations[i], isCompact: true),
+          child: PremiumProductCard(
+            product: recommendations[i],
+            isCompact: true,
+          ),
         ),
       ),
     );
@@ -704,7 +722,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-
   Widget _buildShoppableFeedLauncher(BuildContext context) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -767,7 +784,6 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
-
 
   Widget _buildPromotionBanner() {
     return Container(
@@ -1072,12 +1088,6 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
-
-
-
-
-
-
 }
 
 class _TimerBox extends StatelessWidget {
@@ -1115,7 +1125,9 @@ class _StickySearchDelegate extends SliverPersistentHeaderDelegate {
   ) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      color: Theme.of(context).scaffoldBackgroundColor.withOpacity(0.95), // Slight blur could be used here
+      color: Theme.of(context).scaffoldBackgroundColor.withValues(
+        alpha: 0.95,
+      ), // Slight blur could be used here
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       child: GestureDetector(
         onTap: () => Navigator.push(
@@ -1124,23 +1136,41 @@ class _StickySearchDelegate extends SliverPersistentHeaderDelegate {
         ),
         child: Container(
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF1C1C1E) : const Color(0xFFE5E5EA), // iOS search bar background
-            borderRadius: BorderRadius.circular(10), // Standard iOS search bar radius
+            color: isDark
+                ? const Color(0xFF1C1C1E)
+                : const Color(0xFFE5E5EA), // iOS search bar background
+            borderRadius: BorderRadius.circular(
+              10,
+            ), // Standard iOS search bar radius
           ),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: Row(
             children: [
-              Icon(CupertinoIcons.search, color: isDark ? const Color(0xFF8E8E93) : const Color(0xFF8E8E93), size: 20),
+              Icon(
+                CupertinoIcons.search,
+                color: isDark
+                    ? const Color(0xFF8E8E93)
+                    : const Color(0xFF8E8E93),
+                size: 20,
+              ),
               const SizedBox(width: 8),
               Text(
                 'Search products, brands...',
                 style: TextStyle(
-                  color: isDark ? const Color(0xFF8E8E93) : const Color(0xFF8E8E93),
+                  color: isDark
+                      ? const Color(0xFF8E8E93)
+                      : const Color(0xFF8E8E93),
                   fontSize: 17,
                 ),
               ),
               const Spacer(),
-              Icon(CupertinoIcons.mic_solid, color: isDark ? const Color(0xFF8E8E93) : const Color(0xFF8E8E93), size: 20),
+              Icon(
+                CupertinoIcons.mic_solid,
+                color: isDark
+                    ? const Color(0xFF8E8E93)
+                    : const Color(0xFF8E8E93),
+                size: 20,
+              ),
             ],
           ),
         ),
@@ -1153,7 +1183,8 @@ class _StickySearchDelegate extends SliverPersistentHeaderDelegate {
   @override
   double get minExtent => 56;
   @override
-  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) => false;
+  bool shouldRebuild(covariant SliverPersistentHeaderDelegate oldDelegate) =>
+      false;
 }
 
 class FlashSaleTimerWidget extends StatefulWidget {
@@ -1288,5 +1319,3 @@ class _FlashSaleTimerWidgetState extends State<FlashSaleTimerWidget> {
     );
   }
 }
-
-

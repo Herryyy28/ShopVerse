@@ -18,29 +18,28 @@ class SharedCartScreen extends StatefulWidget {
 class _SharedCartScreenState extends State<SharedCartScreen> {
   final String _roomId = "SV-7829";
 
-  
   final List<Map<String, dynamic>> _groupMembers = [
     {
       'name': 'You (Host)',
       'avatar': 'https://ui-avatars.com/api/?name=You&background=random',
       'items': [
         {'name': 'Amul Taaza Milk', 'price': 27.0, 'qty': 2},
-      ]
+      ],
     },
     {
       'name': 'Rahul Kumar',
       'avatar': 'https://i.pravatar.cc/150?u=rider_herry',
       'items': [
         {'name': 'Swift-Run Nitro Shoes', 'price': 120.0, 'qty': 1},
-      ]
+      ],
     },
     {
       'name': 'Herry Praja',
       'avatar': 'https://ui-avatars.com/api/?name=Herry&background=random',
       'items': [
         {'name': 'Aura Wireless Headphones', 'price': 299.0, 'qty': 1},
-      ]
-    }
+      ],
+    },
   ];
 
   int _yesVotes = 2;
@@ -69,7 +68,9 @@ class _SharedCartScreenState extends State<SharedCartScreen> {
       wallet.pay(splitVal, 'GROUP-$_roomId');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Successfully paid split share: ₹${splitVal.toStringAsFixed(2)}!'),
+          content: Text(
+            'Successfully paid split share: ₹${splitVal.toStringAsFixed(2)}!',
+          ),
           backgroundColor: Colors.green,
           behavior: SnackBarBehavior.floating,
         ),
@@ -97,14 +98,16 @@ class _SharedCartScreenState extends State<SharedCartScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark ? AppColors.darkBackground : AppColors.backgroundColor,
+      backgroundColor: isDark
+          ? AppColors.darkBackground
+          : AppColors.backgroundColor,
       body: CustomScrollView(
         slivers: [
           CupertinoSliverNavigationBar(
             largeTitle: const Text('Group Buy & Split'),
-            backgroundColor: isDark 
-                ? AppColors.darkBackground.withOpacity(0.85) 
-                : AppColors.backgroundColor.withOpacity(0.85),
+            backgroundColor: isDark
+                ? AppColors.darkBackground.withValues(alpha: 0.85)
+                : AppColors.backgroundColor.withValues(alpha: 0.85),
             border: null,
           ),
           SliverToBoxAdapter(
@@ -114,43 +117,65 @@ class _SharedCartScreenState extends State<SharedCartScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Room Details Card
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF8B5CF6), Color(0xFFEC4899)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('ACTIVE ROOM CODE', style: TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold)),
-                          const SizedBox(height: 6),
-                          Text(
-                            _roomId,
-                            style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w900, letterSpacing: 1.0),
-                          ),
-                        ],
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFF8B5CF6), Color(0xFFEC4899)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
                       ),
+                      borderRadius: BorderRadius.circular(20),
                     ),
-                    ElevatedButton.icon(
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Room link copied! Invite sent.'), backgroundColor: Colors.blue, behavior: SnackBarBehavior.floating),
-                        );
-                      },
-                      icon: const Icon(Icons.share, size: 14),
-                      label: const Text('INVITE', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'ACTIVE ROOM CODE',
+                                style: TextStyle(
+                                  color: Colors.white70,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                _roomId,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: 1.0,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        ElevatedButton.icon(
+                          onPressed: () {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Room link copied! Invite sent.'),
+                                backgroundColor: Colors.blue,
+                                behavior: SnackBarBehavior.floating,
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.share, size: 14),
+                          label: const Text(
+                            'INVITE',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              ),
+                  ),
                   const SizedBox(height: 32),
 
                   Text(
@@ -162,8 +187,10 @@ class _SharedCartScreenState extends State<SharedCartScreen> {
                   // Members List
                   ..._groupMembers.map((member) {
                     double memberTotal = 0;
-                    for (var it in member['items'] as List<Map<String, dynamic>>) {
-                      memberTotal += (it['price'] as double) * (it['qty'] as int);
+                    for (var it
+                        in member['items'] as List<Map<String, dynamic>>) {
+                      memberTotal +=
+                          (it['price'] as double) * (it['qty'] as int);
                     }
                     return PremiumCard(
                       margin: const EdgeInsets.only(bottom: 16),
@@ -172,7 +199,9 @@ class _SharedCartScreenState extends State<SharedCartScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           CircleAvatar(
-                            backgroundImage: NetworkImage(member['avatar'] as String),
+                            backgroundImage: NetworkImage(
+                              member['avatar'] as String,
+                            ),
                             radius: 20,
                           ),
                           const SizedBox(width: 12),
@@ -180,7 +209,10 @@ class _SharedCartScreenState extends State<SharedCartScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(member['name'] as String, style: AppTypography.headline(isDark)),
+                                Text(
+                                  member['name'] as String,
+                                  style: AppTypography.headline(isDark),
+                                ),
                                 const SizedBox(height: 6),
                                 ...(member['items'] as List).map((item) {
                                   return Text(
@@ -193,12 +225,14 @@ class _SharedCartScreenState extends State<SharedCartScreen> {
                           ),
                           Text(
                             '₹${memberTotal.toInt()}',
-                            style: AppTypography.headline(isDark).copyWith(color: AppColors.primary),
+                            style: AppTypography.headline(
+                              isDark,
+                            ).copyWith(color: AppColors.primary),
                           ),
                         ],
                       ),
                     );
-                  }).toList(),
+                  }),
 
                   const SizedBox(height: 24),
                   Text(
@@ -213,48 +247,86 @@ class _SharedCartScreenState extends State<SharedCartScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                    Row(
-                      children: [
-                        const Icon(Icons.poll_outlined, color: Colors.blueAccent),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: const [
-                              Text('DECISION POLL', style: TextStyle(fontWeight: FontWeight.w900, color: Colors.blueAccent, fontSize: 11)),
-                              Text('Buy Aura Wireless Headphones?', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                            ],
+                        Row(
+                          children: [
+                            const Icon(
+                              Icons.poll_outlined,
+                              color: Colors.blueAccent,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: const [
+                                  Text(
+                                    'DECISION POLL',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w900,
+                                      color: Colors.blueAccent,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                  Text(
+                                    'Buy Aura Wireless Headphones?',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+
+                        // Vote ratio progress indicator
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(4),
+                          child: LinearProgressIndicator(
+                            value: _yesVotes + _noVotes > 0
+                                ? _yesVotes / (_yesVotes + _noVotes)
+                                : 0.5,
+                            backgroundColor: isDark
+                                ? Colors.white10
+                                : Colors.black12,
+                            valueColor: const AlwaysStoppedAnimation(
+                              Colors.green,
+                            ),
+                            minHeight: 6,
                           ),
                         ),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-
-                    // Vote ratio progress indicator
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(4),
-                      child: LinearProgressIndicator(
-                        value: _yesVotes + _noVotes > 0 ? _yesVotes / (_yesVotes + _noVotes) : 0.5,
-                        backgroundColor: isDark ? Colors.white10 : Colors.black12,
-                        valueColor: const AlwaysStoppedAnimation(Colors.green),
-                        minHeight: 6,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text('Yes: $_yesVotes votes', style: const TextStyle(color: Colors.green, fontSize: 11, fontWeight: FontWeight.bold)),
-                        Text('No: $_noVotes votes', style: const TextStyle(color: Colors.red, fontSize: 11, fontWeight: FontWeight.bold)),
-                      ],
-                    ),
-                    const SizedBox(height: 16),
+                        const SizedBox(height: 8),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'Yes: $_yesVotes votes',
+                              style: const TextStyle(
+                                color: Colors.green,
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            Text(
+                              'No: $_noVotes votes',
+                              style: const TextStyle(
+                                color: Colors.red,
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
 
                         Row(
                           children: [
                             Expanded(
                               child: CupertinoButton(
-                                padding: const EdgeInsets.symmetric(vertical: 8),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 8,
+                                ),
                                 color: CupertinoColors.activeGreen,
                                 onPressed: _hasVoted
                                     ? null
@@ -264,13 +336,21 @@ class _SharedCartScreenState extends State<SharedCartScreen> {
                                           _hasVoted = true;
                                         });
                                       },
-                                child: const Text('APPROVE', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
+                                child: const Text(
+                                  'APPROVE',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
                               ),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
                               child: CupertinoButton(
-                                padding: const EdgeInsets.symmetric(vertical: 8),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 8,
+                                ),
                                 color: CupertinoColors.destructiveRed,
                                 onPressed: _hasVoted
                                     ? null
@@ -280,23 +360,40 @@ class _SharedCartScreenState extends State<SharedCartScreen> {
                                           _hasVoted = true;
                                         });
                                       },
-                                child: const Text('REJECT', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
+                                child: const Text(
+                                  'REJECT',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
                               ),
                             ),
                           ],
                         ),
-                    const Divider(height: 32),
+                        const Divider(height: 32),
 
-                    const Text('Discussion Thread', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                    const SizedBox(height: 8),
-                    ..._comments.map((comment) => Padding(
-                          padding: const EdgeInsets.only(bottom: 6),
-                          child: Text(
-                            comment,
-                            style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                        const Text(
+                          'Discussion Thread',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12,
                           ),
-                        )),
-                    const SizedBox(height: 12),
+                        ),
+                        const SizedBox(height: 8),
+                        ..._comments.map(
+                          (comment) => Padding(
+                            padding: const EdgeInsets.only(bottom: 6),
+                            child: Text(
+                              comment,
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
 
                         // Add comment form
                         Row(
@@ -307,7 +404,9 @@ class _SharedCartScreenState extends State<SharedCartScreen> {
                                 placeholder: 'Ask group or suggest items...',
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
-                                  color: isDark ? AppColors.darkSurface2 : AppColors.surface2,
+                                  color: isDark
+                                      ? AppColors.darkSurface2
+                                      : AppColors.surface2,
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                               ),
@@ -315,15 +414,23 @@ class _SharedCartScreenState extends State<SharedCartScreen> {
                             const SizedBox(width: 8),
                             Container(
                               decoration: BoxDecoration(
-                                color: CupertinoColors.activeBlue.withOpacity(0.1),
+                                color: CupertinoColors.activeBlue.withValues(
+                                  alpha: 0.1,
+                                ),
                                 shape: BoxShape.circle,
                               ),
                               child: IconButton(
-                                icon: const Icon(CupertinoIcons.paperplane_fill, color: CupertinoColors.activeBlue, size: 20),
+                                icon: const Icon(
+                                  CupertinoIcons.paperplane_fill,
+                                  color: CupertinoColors.activeBlue,
+                                  size: 20,
+                                ),
                                 onPressed: () {
                                   if (_commentController.text.isNotEmpty) {
                                     setState(() {
-                                      _comments.add('You: ${_commentController.text}');
+                                      _comments.add(
+                                        'You: ${_commentController.text}',
+                                      );
                                       _commentController.clear();
                                     });
                                   }
@@ -345,10 +452,16 @@ class _SharedCartScreenState extends State<SharedCartScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Expanded(
-                        child: Text('Total Group Bill:', style: AppTypography.headline(isDark)),
+                        child: Text(
+                          'Total Group Bill:',
+                          style: AppTypography.headline(isDark),
+                        ),
                       ),
                       const SizedBox(width: 8),
-                      Text('₹${_totalCartVal.toStringAsFixed(2)}', style: AppTypography.title2(isDark)),
+                      Text(
+                        '₹${_totalCartVal.toStringAsFixed(2)}',
+                        style: AppTypography.title2(isDark),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 8),
@@ -356,12 +469,17 @@ class _SharedCartScreenState extends State<SharedCartScreen> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Expanded(
-                        child: Text('Your Equal Share (1/3):', style: AppTypography.headline(isDark)),
+                        child: Text(
+                          'Your Equal Share (1/3):',
+                          style: AppTypography.headline(isDark),
+                        ),
                       ),
                       const SizedBox(width: 8),
                       Text(
                         '₹${(_totalCartVal / 3).toStringAsFixed(2)}',
-                        style: AppTypography.title2(isDark).copyWith(color: AppColors.success),
+                        style: AppTypography.title2(
+                          isDark,
+                        ).copyWith(color: AppColors.success),
                       ),
                     ],
                   ),

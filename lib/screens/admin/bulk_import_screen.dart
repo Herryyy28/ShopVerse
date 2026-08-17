@@ -28,33 +28,57 @@ class _AddProductPreview extends StatelessWidget {
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),
-        side: BorderSide(color: isDark ? AppColors.borderDark : Colors.grey[200]!),
+        side: BorderSide(
+          color: isDark ? AppColors.borderDark : Colors.grey[200]!,
+        ),
       ),
       child: ListTile(
         leading: CircleAvatar(
           backgroundColor: Colors.grey[100],
-          backgroundImage: product.imageUrl.isNotEmpty ? NetworkImage(product.imageUrl) : null,
-          child: product.imageUrl.isEmpty ? const Icon(Icons.shopping_bag_outlined) : null,
+          backgroundImage: product.imageUrl.isNotEmpty
+              ? NetworkImage(product.imageUrl)
+              : null,
+          child: product.imageUrl.isEmpty
+              ? const Icon(Icons.shopping_bag_outlined)
+              : null,
         ),
-        title: Text(product.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-        subtitle: Text('₹${product.price.toInt()} • ${product.category} • Brand: ${product.brand}'),
+        title: Text(
+          product.name,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+        ),
+        subtitle: Text(
+          '₹${product.price.toInt()} • ${product.category} • Brand: ${product.brand}',
+        ),
         trailing: Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          decoration: BoxDecoration(color: AppColors.primaryLight, borderRadius: BorderRadius.circular(6)),
-          child: Text('Qty: ${product.stock}', style: const TextStyle(color: AppColors.primary, fontSize: 11, fontWeight: FontWeight.bold)),
+          decoration: BoxDecoration(
+            color: AppColors.primaryLight,
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: Text(
+            'Qty: ${product.stock}',
+            style: const TextStyle(
+              color: AppColors.primary,
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
         ),
       ),
     );
   }
 }
 
-class _BulkImportScreenState extends State<BulkImportScreen> with SingleTickerProviderStateMixin {
+class _BulkImportScreenState extends State<BulkImportScreen>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
-  
+
   // State variables for DummyJSON
-  final TextEditingController _limitController = TextEditingController(text: '30');
+  final TextEditingController _limitController = TextEditingController(
+    text: '30',
+  );
   bool _isFetchingDummy = false;
-  
+
   // Loaded list
   List<Product> _parsedProducts = [];
   bool _isSaving = false;
@@ -92,7 +116,8 @@ class _BulkImportScreenState extends State<BulkImportScreen> with SingleTickerPr
 
         final List<Product> mappedProducts = list.map((item) {
           final double priceVal = (item['price'] ?? 0.0).toDouble();
-          final double discountPct = (item['discountPercentage'] ?? 0.0).toDouble();
+          final double discountPct = (item['discountPercentage'] ?? 0.0)
+              .toDouble();
           final double mrpVal = priceVal / (1.0 - (discountPct / 100.0));
 
           // Capitalize first letter of category
@@ -113,7 +138,9 @@ class _BulkImportScreenState extends State<BulkImportScreen> with SingleTickerPr
             price: priceVal,
             oldPrice: mrpVal,
             imageUrl: item['thumbnail'] ?? '',
-            images: item['images'] != null ? List<String>.from(item['images']) : [],
+            images: item['images'] != null
+                ? List<String>.from(item['images'])
+                : [],
             category: cat,
             rating: (item['rating'] ?? 4.5).toDouble(),
             reviews: item['stock'] != null ? item['stock'] * 2 : 150,
@@ -127,7 +154,8 @@ class _BulkImportScreenState extends State<BulkImportScreen> with SingleTickerPr
             isBestSeller: (item['rating'] ?? 0) > 4.7,
             isNew: true,
             tags: tagsList,
-            deliveryInfo: item['shippingInformation'] ?? 'Standard Delivery (2-4 days)',
+            deliveryInfo:
+                item['shippingInformation'] ?? 'Standard Delivery (2-4 days)',
             returnPolicy: item['returnPolicy'] ?? '7 Days Return Policy',
             warranty: item['warrantyInformation'] ?? 'No Warranty',
           );
@@ -187,15 +215,27 @@ class _BulkImportScreenState extends State<BulkImportScreen> with SingleTickerPr
             brand: item['brand'] ?? 'ShopVerse',
             description: item['description'] ?? 'No description provided',
             price: double.tryParse(item['price']?.toString() ?? '0.0') ?? 0.0,
-            oldPrice: double.tryParse(item['originalPrice']?.toString() ?? item['oldPrice']?.toString() ?? '0.0') ?? 0.0,
-            imageUrl: item['imageUrl'] ?? item['thumbnail'] ?? 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800',
-            images: item['images'] != null ? List<String>.from(item['images']) : [],
+            oldPrice:
+                double.tryParse(
+                  item['originalPrice']?.toString() ??
+                      item['oldPrice']?.toString() ??
+                      '0.0',
+                ) ??
+                0.0,
+            imageUrl:
+                item['imageUrl'] ??
+                item['thumbnail'] ??
+                'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800',
+            images: item['images'] != null
+                ? List<String>.from(item['images'])
+                : [],
             category: item['category'] ?? 'Grocery',
             subcategory: item['subcategory'] ?? '',
             stock: int.tryParse(item['stock']?.toString() ?? '50') ?? 50,
             sku: item['sku'] ?? '',
             tags: item['tags'] != null ? List<String>.from(item['tags']) : [],
-            deliveryInfo: item['deliveryInfo'] ?? 'Standard Delivery (2-4 days)',
+            deliveryInfo:
+                item['deliveryInfo'] ?? 'Standard Delivery (2-4 days)',
             returnPolicy: item['returnPolicy'] ?? '7 Days Return Policy',
             warranty: item['warranty'] ?? 'No Warranty',
           );
@@ -238,10 +278,15 @@ class _BulkImportScreenState extends State<BulkImportScreen> with SingleTickerPr
 
         final lines = content.split('\n');
         if (lines.length < 2) {
-          throw Exception("CSV must contain a header row and at least one product row");
+          throw Exception(
+            "CSV must contain a header row and at least one product row",
+          );
         }
 
-        final header = lines[0].split(',').map((h) => h.trim().toLowerCase()).toList();
+        final header = lines[0]
+            .split(',')
+            .map((h) => h.trim().toLowerCase())
+            .toList();
         final List<Product> list = [];
 
         for (int i = 1; i < lines.length; i++) {
@@ -258,19 +303,28 @@ class _BulkImportScreenState extends State<BulkImportScreen> with SingleTickerPr
 
           final name = rowMap['name'] ?? 'Unnamed CSV Product';
           final price = double.tryParse(rowMap['price'] ?? '0.0') ?? 0.0;
-          final oldPrice = double.tryParse(rowMap['originalprice'] ?? rowMap['oldprice'] ?? '0.0') ?? 0.0;
+          final oldPrice =
+              double.tryParse(
+                rowMap['originalprice'] ?? rowMap['oldprice'] ?? '0.0',
+              ) ??
+              0.0;
 
-          list.add(Product(
-            id: 'csv_${DateTime.now().millisecondsSinceEpoch}_${name.hashCode}',
-            name: name,
-            brand: rowMap['brand'] ?? 'ShopVerse',
-            description: rowMap['description'] ?? 'No description provided',
-            price: price,
-            oldPrice: oldPrice,
-            imageUrl: rowMap['imageurl'] ?? rowMap['thumbnail'] ?? 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800',
-            category: rowMap['category'] ?? 'Grocery',
-            stock: int.tryParse(rowMap['stock'] ?? '50') ?? 50,
-          ));
+          list.add(
+            Product(
+              id: 'csv_${DateTime.now().millisecondsSinceEpoch}_${name.hashCode}',
+              name: name,
+              brand: rowMap['brand'] ?? 'ShopVerse',
+              description: rowMap['description'] ?? 'No description provided',
+              price: price,
+              oldPrice: oldPrice,
+              imageUrl:
+                  rowMap['imageurl'] ??
+                  rowMap['thumbnail'] ??
+                  'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800',
+              category: rowMap['category'] ?? 'Grocery',
+              stock: int.tryParse(rowMap['stock'] ?? '50') ?? 50,
+            ),
+          );
         }
 
         setState(() {
@@ -303,7 +357,9 @@ class _BulkImportScreenState extends State<BulkImportScreen> with SingleTickerPr
         showDialog(
           context: context,
           builder: (context) => AlertDialog(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
             title: const Row(
               children: [
                 Icon(Icons.check_circle, color: Colors.green),
@@ -311,14 +367,22 @@ class _BulkImportScreenState extends State<BulkImportScreen> with SingleTickerPr
                 Text('Success!', style: TextStyle(fontWeight: FontWeight.bold)),
               ],
             ),
-            content: Text('Successfully imported ${_parsedProducts.length} products to ShopVerse in real time!'),
+            content: Text(
+              'Successfully imported ${_parsedProducts.length} products to ShopVerse in real time!',
+            ),
             actions: [
               TextButton(
                 onPressed: () {
                   Navigator.pop(context); // Pop Dialog
                   Navigator.pop(context); // Pop Screen
                 },
-                child: const Text('OK', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold)),
+                child: const Text(
+                  'OK',
+                  style: TextStyle(
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
             ],
           ),
@@ -340,9 +404,14 @@ class _BulkImportScreenState extends State<BulkImportScreen> with SingleTickerPr
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark ? AppColors.darkBackground : AppColors.backgroundColor,
+      backgroundColor: isDark
+          ? AppColors.darkBackground
+          : AppColors.backgroundColor,
       appBar: AppBar(
-        title: const Text('Bulk Import Products', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: const Text(
+          'Bulk Import Products',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
         backgroundColor: isDark ? AppColors.darkCard : Colors.white,
         foregroundColor: isDark ? Colors.white : Colors.black,
         elevation: 0.5,
@@ -365,12 +434,13 @@ class _BulkImportScreenState extends State<BulkImportScreen> with SingleTickerPr
               children: [
                 // 1. DummyJSON Tab
                 _buildDummyJSONTab(isDark),
-                
+
                 // 2. JSON File Tab
                 _buildFileTab(
                   isDark,
                   title: 'Import JSON Catalog',
-                  instructions: 'Upload a local product catalog matching standard array layout:\n[\n  {"name": "Apples", "price": 100, "category": "Grocery"}\n]',
+                  instructions:
+                      'Upload a local product catalog matching standard array layout:\n[\n  {"name": "Apples", "price": 100, "category": "Grocery"}\n]',
                   icon: Icons.code_rounded,
                   onTap: _importLocalJSON,
                 ),
@@ -379,7 +449,8 @@ class _BulkImportScreenState extends State<BulkImportScreen> with SingleTickerPr
                 _buildFileTab(
                   isDark,
                   title: 'Import CSV Sheet',
-                  instructions: 'Upload a spreadsheet matching column formats:\nname, price, originalPrice, description, category, brand, stock, imageUrl',
+                  instructions:
+                      'Upload a spreadsheet matching column formats:\nname, price, originalPrice, description, category, brand, stock, imageUrl',
                   icon: Icons.table_chart_outlined,
                   onTap: _importLocalCSV,
                 ),
@@ -395,19 +466,33 @@ class _BulkImportScreenState extends State<BulkImportScreen> with SingleTickerPr
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 decoration: BoxDecoration(
                   color: isDark ? AppColors.darkCard : Colors.white,
-                  border: Border(top: BorderSide(color: isDark ? AppColors.darkSeparator : AppColors.separator, width: 0.5)),
+                  border: Border(
+                    top: BorderSide(
+                      color: isDark
+                          ? AppColors.darkSeparator
+                          : AppColors.separator,
+                      width: 0.5,
+                    ),
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const SizedBox(height: 12),
-                    const Text('Import Preview', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                    const Text(
+                      'Import Preview',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
+                    ),
                     const SizedBox(height: 8),
                     Expanded(
                       child: ListView.builder(
                         itemCount: _parsedProducts.length,
                         physics: const BouncingScrollPhysics(),
-                        itemBuilder: (context, i) => _AddProductPreview(product: _parsedProducts[i]),
+                        itemBuilder: (context, i) =>
+                            _AddProductPreview(product: _parsedProducts[i]),
                       ),
                     ),
                   ],
@@ -421,7 +506,9 @@ class _BulkImportScreenState extends State<BulkImportScreen> with SingleTickerPr
               padding: const EdgeInsets.all(16.0),
               child: Card(
                 color: Colors.red[50],
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
                 child: Padding(
                   padding: const EdgeInsets.all(12.0),
                   child: Row(
@@ -429,7 +516,14 @@ class _BulkImportScreenState extends State<BulkImportScreen> with SingleTickerPr
                       const Icon(Icons.error_outline, color: Colors.redAccent),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: Text(_errorMessage!, style: const TextStyle(color: Colors.redAccent, fontSize: 13, fontWeight: FontWeight.bold)),
+                        child: Text(
+                          _errorMessage!,
+                          style: const TextStyle(
+                            color: Colors.redAccent,
+                            fontSize: 13,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -438,8 +532,7 @@ class _BulkImportScreenState extends State<BulkImportScreen> with SingleTickerPr
             ),
 
           // Preview & Publish Controls
-          if (_parsedProducts.isNotEmpty)
-            _buildPublishFooter(isDark),
+          if (_parsedProducts.isNotEmpty) _buildPublishFooter(isDark),
         ],
       ),
     );
@@ -461,13 +554,20 @@ class _BulkImportScreenState extends State<BulkImportScreen> with SingleTickerPr
                 children: [
                   Icon(Icons.api, color: AppColors.primary),
                   SizedBox(width: 8),
-                  Text('DummyJSON Public Seed', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                  Text(
+                    'DummyJSON Public Seed',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  ),
                 ],
               ),
               const SizedBox(height: 12),
               const Text(
                 'Fetch free and realistic e-commerce mock products (smartphones, groceries, laptops, etc.) to seed your ShopVerse store catalog instantly.',
-                style: TextStyle(color: AppColors.textSecondary, fontSize: 13, height: 1.4),
+                style: TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 13,
+                  height: 1.4,
+                ),
               ),
               const SizedBox(height: 20),
               TextFormField(
@@ -486,13 +586,22 @@ class _BulkImportScreenState extends State<BulkImportScreen> with SingleTickerPr
                 child: ElevatedButton.icon(
                   onPressed: _isFetchingDummy ? null : _fetchFromDummyJSON,
                   icon: _isFetchingDummy
-                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
                       : const Icon(Icons.download_rounded),
                   label: const Text('FETCH AND PREVIEW'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                 ),
               ),
@@ -520,14 +629,28 @@ class _BulkImportScreenState extends State<BulkImportScreen> with SingleTickerPr
           padding: const EdgeInsets.all(20.0),
           child: Column(
             children: [
-              Icon(icon, size: 64, color: AppColors.primary.withOpacity(0.8)),
+              Icon(
+                icon,
+                size: 64,
+                color: AppColors.primary.withValues(alpha: 0.8),
+              ),
               const SizedBox(height: 16),
-              Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
+              ),
               const SizedBox(height: 12),
               Text(
                 instructions,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.textSecondary, fontSize: 12.5, height: 1.5),
+                style: const TextStyle(
+                  color: AppColors.textSecondary,
+                  fontSize: 12.5,
+                  height: 1.5,
+                ),
               ),
               const SizedBox(height: 24),
               SizedBox(
@@ -540,7 +663,9 @@ class _BulkImportScreenState extends State<BulkImportScreen> with SingleTickerPr
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                 ),
               ),
@@ -553,12 +678,26 @@ class _BulkImportScreenState extends State<BulkImportScreen> with SingleTickerPr
 
   Widget _buildPublishFooter(bool isDark) {
     return Container(
-      padding: EdgeInsets.fromLTRB(20, 16, 20, MediaQuery.of(context).padding.bottom + 16),
+      padding: EdgeInsets.fromLTRB(
+        20,
+        16,
+        20,
+        MediaQuery.of(context).padding.bottom + 16,
+      ),
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkCard : Colors.white,
-        border: Border(top: BorderSide(color: isDark ? AppColors.darkSeparator : AppColors.separator, width: 0.5)),
+        border: Border(
+          top: BorderSide(
+            color: isDark ? AppColors.darkSeparator : AppColors.separator,
+            width: 0.5,
+          ),
+        ),
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 10, offset: const Offset(0, -5)),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, -5),
+          ),
         ],
       ),
       child: Column(
@@ -567,11 +706,19 @@ class _BulkImportScreenState extends State<BulkImportScreen> with SingleTickerPr
         children: [
           Row(
             children: [
-              const Icon(Icons.playlist_add_check, color: Colors.green, size: 20),
+              const Icon(
+                Icons.playlist_add_check,
+                color: Colors.green,
+                size: 20,
+              ),
               const SizedBox(width: 8),
               Text(
                 'Parsed ${_parsedProducts.length} items correctly',
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.green),
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13,
+                  color: Colors.green,
+                ),
               ),
             ],
           ),
@@ -582,10 +729,19 @@ class _BulkImportScreenState extends State<BulkImportScreen> with SingleTickerPr
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Catalog Sync', style: TextStyle(color: AppColors.textSecondary, fontSize: 11)),
+                    const Text(
+                      'Catalog Sync',
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 11,
+                      ),
+                    ),
                     Text(
                       'Ready to publish',
-                      style: TextStyle(fontWeight: FontWeight.bold, color: isDark ? Colors.white : AppColors.textPrimary),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: isDark ? Colors.white : AppColors.textPrimary,
+                      ),
                     ),
                   ],
                 ),
@@ -599,11 +755,16 @@ class _BulkImportScreenState extends State<BulkImportScreen> with SingleTickerPr
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
                     child: _isSaving
                         ? const CircularProgressIndicator(color: Colors.white)
-                        : const Text('IMPORT TO FIRESTORE', style: TextStyle(fontWeight: FontWeight.bold)),
+                        : const Text(
+                            'IMPORT TO FIRESTORE',
+                            style: TextStyle(fontWeight: FontWeight.bold),
+                          ),
                   ),
                 ),
               ),

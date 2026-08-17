@@ -19,21 +19,21 @@ class AddProductScreen extends StatefulWidget {
 
 class _AddProductScreenState extends State<AddProductScreen> {
   final _formKey = GlobalKey<FormState>();
-  
+
   // Controllers for general information
   late TextEditingController _nameController;
   late TextEditingController _brandController;
   late TextEditingController _descController;
   late TextEditingController _unitController;
   late TextEditingController _subcategoryController;
-  
+
   // Controllers for pricing & inventory
   late TextEditingController _priceController;
   late TextEditingController _oldPriceController;
   late TextEditingController _skuController;
   late TextEditingController _stockController;
   late TextEditingController _lowStockThresholdController;
-  
+
   // Controllers for policies & digital media
   late TextEditingController _deliveryInfoController;
   late TextEditingController _returnPolicyController;
@@ -55,7 +55,8 @@ class _AddProductScreenState extends State<AddProductScreen> {
 
   // Additional Media state
   List<String> _additionalImages = [];
-  final TextEditingController _additionalImageController = TextEditingController();
+  final TextEditingController _additionalImageController =
+      TextEditingController();
 
   // Dynamic Specs state
   List<MapEntry<String, String>> _specifications = [];
@@ -65,7 +66,8 @@ class _AddProductScreenState extends State<AddProductScreen> {
   // Dynamic Variants state
   List<ProductVariant> _variants = [];
   final TextEditingController _variantNameController = TextEditingController();
-  final TextEditingController _variantOptionsController = TextEditingController();
+  final TextEditingController _variantOptionsController =
+      TextEditingController();
 
   @override
   void initState() {
@@ -75,20 +77,30 @@ class _AddProductScreenState extends State<AddProductScreen> {
     _brandController = TextEditingController(text: p?.brand ?? '');
     _descController = TextEditingController(text: p?.description ?? '');
     _priceController = TextEditingController(text: p?.price.toString() ?? '');
-    _oldPriceController = TextEditingController(text: p?.oldPrice.toString() ?? '');
+    _oldPriceController = TextEditingController(
+      text: p?.oldPrice.toString() ?? '',
+    );
     _unitController = TextEditingController(text: p?.unit ?? 'unit');
     _subcategoryController = TextEditingController(text: p?.subcategory ?? '');
     _skuController = TextEditingController(text: p?.sku ?? '');
     _stockController = TextEditingController(text: p?.stock.toString() ?? '50');
-    _lowStockThresholdController = TextEditingController(text: p?.lowStockThreshold.toString() ?? '5');
-    _deliveryInfoController = TextEditingController(text: p?.deliveryInfo ?? 'Standard Delivery (2-4 days)');
-    _returnPolicyController = TextEditingController(text: p?.returnPolicy.displayText ?? '7 Days Return Policy');
-    _warrantyController = TextEditingController(text: p?.warranty.displayText ?? 'No Warranty');
+    _lowStockThresholdController = TextEditingController(
+      text: p?.lowStockThreshold.toString() ?? '5',
+    );
+    _deliveryInfoController = TextEditingController(
+      text: p?.deliveryInfo ?? 'Standard Delivery (2-4 days)',
+    );
+    _returnPolicyController = TextEditingController(
+      text: p?.returnPolicy.displayText ?? '7 Days Return Policy',
+    );
+    _warrantyController = TextEditingController(
+      text: p?.warranty.displayText ?? 'No Warranty',
+    );
     _videoUrlController = TextEditingController(text: p?.videoUrl ?? '');
     _arModelUrlController = TextEditingController(text: p?.arModelUrl ?? '');
     _view360UrlController = TextEditingController(text: p?.view360Url ?? '');
     _tagsController = TextEditingController(text: (p?.tags ?? []).join(', '));
-    
+
     _selectedCategory = p?.category ?? 'Grocery';
     _isVeg = p?.isVeg ?? true;
     _isFeatured = p?.isFeatured ?? false;
@@ -143,7 +155,10 @@ class _AddProductScreenState extends State<AddProductScreen> {
     if (!_formKey.currentState!.validate()) return;
     if (_imageFile == null && _existingImageUrl == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please upload a main product image'), behavior: SnackBarBehavior.floating),
+        const SnackBar(
+          content: Text('Please upload a main product image'),
+          behavior: SnackBarBehavior.floating,
+        ),
       );
       return;
     }
@@ -168,9 +183,13 @@ class _AddProductScreenState extends State<AddProductScreen> {
           .toList();
 
       final newProduct = Product(
-        id: widget.product?.id ?? DateTime.now().millisecondsSinceEpoch.toString(),
+        id:
+            widget.product?.id ??
+            DateTime.now().millisecondsSinceEpoch.toString(),
         name: _nameController.text.trim(),
-        brand: _brandController.text.trim().isEmpty ? 'ShopVerse' : _brandController.text.trim(),
+        brand: _brandController.text.trim().isEmpty
+            ? 'ShopVerse'
+            : _brandController.text.trim(),
         description: _descController.text.trim(),
         price: double.parse(_priceController.text.trim()),
         oldPrice: double.tryParse(_oldPriceController.text.trim()) ?? 0.0,
@@ -183,14 +202,21 @@ class _AddProductScreenState extends State<AddProductScreen> {
         unit: _unitController.text.trim(),
         variants: _variants,
         specifications: specMap,
-        videoUrl: _videoUrlController.text.trim().isEmpty ? null : _videoUrlController.text.trim(),
-        arModelUrl: _arModelUrlController.text.trim().isEmpty ? null : _arModelUrlController.text.trim(),
-        view360Url: _view360UrlController.text.trim().isEmpty ? null : _view360UrlController.text.trim(),
+        videoUrl: _videoUrlController.text.trim().isEmpty
+            ? null
+            : _videoUrlController.text.trim(),
+        arModelUrl: _arModelUrlController.text.trim().isEmpty
+            ? null
+            : _arModelUrlController.text.trim(),
+        view360Url: _view360UrlController.text.trim().isEmpty
+            ? null
+            : _view360UrlController.text.trim(),
         vendorId: widget.product?.vendorId ?? 'shopverse_official',
         vendorName: widget.product?.vendorName ?? 'ShopVerse Official',
         stock: int.tryParse(_stockController.text.trim()) ?? 50,
         sku: _skuController.text.trim(),
-        lowStockThreshold: int.tryParse(_lowStockThresholdController.text.trim()) ?? 5,
+        lowStockThreshold:
+            int.tryParse(_lowStockThresholdController.text.trim()) ?? 5,
         subcategory: _subcategoryController.text.trim(),
         isFeatured: _isFeatured,
         isBestSeller: _isBestSeller,
@@ -210,19 +236,27 @@ class _AddProductScreenState extends State<AddProductScreen> {
 
       if (mounted) {
         Navigator.pop(context);
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text(widget.product == null ? 'Product added successfully!' : 'Product updated successfully!'),
-          backgroundColor: Colors.green,
-          behavior: SnackBarBehavior.floating,
-        ));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              widget.product == null
+                  ? 'Product added successfully!'
+                  : 'Product updated successfully!',
+            ),
+            backgroundColor: Colors.green,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: Text('Error saving product: $e'),
-          backgroundColor: Colors.redAccent,
-          behavior: SnackBarBehavior.floating,
-        ));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error saving product: $e'),
+            backgroundColor: Colors.redAccent,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _isUploading = false);
@@ -255,14 +289,20 @@ class _AddProductScreenState extends State<AddProductScreen> {
     final name = _variantNameController.text.trim();
     final rawOptions = _variantOptionsController.text.trim();
     if (name.isNotEmpty && rawOptions.isNotEmpty) {
-      final opts = rawOptions.split(',').map((o) => o.trim()).where((o) => o.isNotEmpty).toList();
+      final opts = rawOptions
+          .split(',')
+          .map((o) => o.trim())
+          .where((o) => o.isNotEmpty)
+          .toList();
       if (opts.isNotEmpty) {
         setState(() {
-          _variants.add(ProductVariant(
-            id: DateTime.now().millisecondsSinceEpoch.toString(),
-            name: name,
-            options: opts,
-          ));
+          _variants.add(
+            ProductVariant(
+              id: DateTime.now().millisecondsSinceEpoch.toString(),
+              name: name,
+              options: opts,
+            ),
+          );
           _variantNameController.clear();
           _variantOptionsController.clear();
         });
@@ -274,19 +314,23 @@ class _AddProductScreenState extends State<AddProductScreen> {
   Widget build(BuildContext context) {
     final categoryProv = Provider.of<CategoryProvider>(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    
+
     return StreamBuilder<List<CategoryItem>>(
       stream: categoryProv.categoriesStream,
       builder: (context, snapshot) {
         final categories = snapshot.data ?? categoryProv.categories;
-        
+
         return DefaultTabController(
           length: 4,
           child: Scaffold(
-            backgroundColor: isDark ? AppColors.darkBackground : AppColors.backgroundColor,
+            backgroundColor: isDark
+                ? AppColors.darkBackground
+                : AppColors.backgroundColor,
             appBar: AppBar(
-              title: Text(widget.product == null ? 'Add Product' : 'Edit Product', 
-                style: const TextStyle(fontWeight: FontWeight.bold)),
+              title: Text(
+                widget.product == null ? 'Add Product' : 'Edit Product',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
               backgroundColor: isDark ? AppColors.darkCard : Colors.white,
               foregroundColor: isDark ? Colors.white : Colors.black,
               elevation: 0.5,
@@ -294,9 +338,18 @@ class _AddProductScreenState extends State<AddProductScreen> {
                 isScrollable: true,
                 tabs: [
                   Tab(icon: Icon(Icons.info_outline), text: 'Info & Media'),
-                  Tab(icon: Icon(Icons.monetization_on_outlined), text: 'Price & Stock'),
-                  Tab(icon: Icon(Icons.list_alt_outlined), text: 'Specs & Variants'),
-                  Tab(icon: Icon(Icons.policy_outlined), text: 'Flags & Policies'),
+                  Tab(
+                    icon: Icon(Icons.monetization_on_outlined),
+                    text: 'Price & Stock',
+                  ),
+                  Tab(
+                    icon: Icon(Icons.list_alt_outlined),
+                    text: 'Specs & Variants',
+                  ),
+                  Tab(
+                    icon: Icon(Icons.policy_outlined),
+                    text: 'Flags & Policies',
+                  ),
                 ],
               ),
             ),
@@ -308,35 +361,77 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   _buildTabContent([
                     _buildSectionHeader('Basic Information'),
                     _buildCard([
-                      _buildTextField(_nameController, 'Product Name*', 'Enter product name', validator: (v) => v!.isEmpty ? 'Enter name' : null),
+                      _buildTextField(
+                        _nameController,
+                        'Product Name*',
+                        'Enter product name',
+                        validator: (v) => v!.isEmpty ? 'Enter name' : null,
+                      ),
                       const SizedBox(height: 12),
-                      _buildTextField(_brandController, 'Brand Name', 'e.g. ShopVerse, Nike'),
+                      _buildTextField(
+                        _brandController,
+                        'Brand Name',
+                        'e.g. ShopVerse, Nike',
+                      ),
                       const SizedBox(height: 12),
-                      _buildTextField(_descController, 'Description*', 'Enter product details', maxLines: 3, validator: (v) => v!.isEmpty ? 'Enter description' : null),
+                      _buildTextField(
+                        _descController,
+                        'Description*',
+                        'Enter product details',
+                        maxLines: 3,
+                        validator: (v) =>
+                            v!.isEmpty ? 'Enter description' : null,
+                      ),
                       const SizedBox(height: 12),
                       Row(
                         children: [
                           Expanded(
                             child: DropdownButtonFormField<String>(
-                              value: categories.any((c) => c.name == _selectedCategory) 
-                                  ? _selectedCategory 
-                                  : (categories.isNotEmpty ? categories.first.name : null),
-                              items: categories.map((c) => DropdownMenuItem(value: c.name, child: Text(c.name))).toList(),
-                              onChanged: (v) => setState(() => _selectedCategory = v!),
-                              decoration: const InputDecoration(labelText: 'Category*', border: OutlineInputBorder()),
+                              initialValue:
+                                  categories.any(
+                                    (c) => c.name == _selectedCategory,
+                                  )
+                                  ? _selectedCategory
+                                  : (categories.isNotEmpty
+                                        ? categories.first.name
+                                        : null),
+                              items: categories
+                                  .map(
+                                    (c) => DropdownMenuItem(
+                                      value: c.name,
+                                      child: Text(c.name),
+                                    ),
+                                  )
+                                  .toList(),
+                              onChanged: (v) =>
+                                  setState(() => _selectedCategory = v!),
+                              decoration: const InputDecoration(
+                                labelText: 'Category*',
+                                border: OutlineInputBorder(),
+                              ),
                             ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
-                            child: _buildTextField(_subcategoryController, 'Subcategory', 'e.g. Sneakers, Soft Drinks'),
+                            child: _buildTextField(
+                              _subcategoryController,
+                              'Subcategory',
+                              'e.g. Sneakers, Soft Drinks',
+                            ),
                           ),
                         ],
                       ),
                     ]),
-                    
+
                     _buildSectionHeader('Product Images & Media'),
                     _buildCard([
-                      const Text('Main Image*', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                      const Text(
+                        'Main Image*',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
+                      ),
                       const SizedBox(height: 8),
                       GestureDetector(
                         onTap: _pickImage,
@@ -344,39 +439,77 @@ class _AddProductScreenState extends State<AddProductScreen> {
                           height: 140,
                           width: double.infinity,
                           decoration: BoxDecoration(
-                            color: isDark ? AppColors.darkSurface2 : Colors.grey[100],
+                            color: isDark
+                                ? AppColors.darkSurface2
+                                : Colors.grey[100],
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: isDark ? AppColors.borderDark : Colors.grey[300]!),
+                            border: Border.all(
+                              color: isDark
+                                  ? AppColors.borderDark
+                                  : Colors.grey[300]!,
+                            ),
                           ),
                           child: _imageFile != null
-                              ? const Center(child: Icon(Icons.check_circle, color: Colors.green, size: 48))
+                              ? const Center(
+                                  child: Icon(
+                                    Icons.check_circle,
+                                    color: Colors.green,
+                                    size: 48,
+                                  ),
+                                )
                               : _existingImageUrl != null
-                                  ? ClipRRect(
-                                      borderRadius: BorderRadius.circular(12),
-                                      child: Image.network(_existingImageUrl!, fit: BoxFit.contain),
-                                    )
-                                  : const Column(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        Icon(Icons.add_a_photo_outlined, size: 36, color: Colors.grey),
-                                        SizedBox(height: 6),
-                                        Text('Select Main Image File', style: TextStyle(color: Colors.grey, fontSize: 12)),
-                                      ],
+                              ? ClipRRect(
+                                  borderRadius: BorderRadius.circular(12),
+                                  child: Image.network(
+                                    _existingImageUrl!,
+                                    fit: BoxFit.contain,
+                                  ),
+                                )
+                              : const Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.add_a_photo_outlined,
+                                      size: 36,
+                                      color: Colors.grey,
                                     ),
+                                    SizedBox(height: 6),
+                                    Text(
+                                      'Select Main Image File',
+                                      style: TextStyle(
+                                        color: Colors.grey,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                         ),
                       ),
                       const SizedBox(height: 16),
-                      const Text('Additional Images (URLs)', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                      const Text(
+                        'Additional Images (URLs)',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
+                      ),
                       const SizedBox(height: 8),
                       Row(
                         children: [
                           Expanded(
-                            child: _buildTextField(_additionalImageController, 'Image URL', 'Enter image link...'),
+                            child: _buildTextField(
+                              _additionalImageController,
+                              'Image URL',
+                              'Enter image link...',
+                            ),
                           ),
                           const SizedBox(width: 8),
                           ElevatedButton(
                             onPressed: _addAdditionalImageUrl,
-                            style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary, foregroundColor: Colors.white),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppColors.primary,
+                              foregroundColor: Colors.white,
+                            ),
                             child: const Text('ADD'),
                           ),
                         ],
@@ -388,7 +521,12 @@ class _AddProductScreenState extends State<AddProductScreen> {
                           runSpacing: 8,
                           children: _additionalImages.map((url) {
                             return Chip(
-                              label: Text(url.length > 20 ? '${url.substring(0, 17)}...' : url, style: const TextStyle(fontSize: 11)),
+                              label: Text(
+                                url.length > 20
+                                    ? '${url.substring(0, 17)}...'
+                                    : url,
+                                style: const TextStyle(fontSize: 11),
+                              ),
                               deleteIcon: const Icon(Icons.close, size: 14),
                               onDeleted: () {
                                 setState(() {
@@ -400,7 +538,11 @@ class _AddProductScreenState extends State<AddProductScreen> {
                         ),
                       ],
                       const SizedBox(height: 16),
-                      _buildTextField(_videoUrlController, 'Product Video URL', 'Enter video link (optional)'),
+                      _buildTextField(
+                        _videoUrlController,
+                        'Product Video URL',
+                        'Enter video link (optional)',
+                      ),
                     ]),
                   ]),
 
@@ -411,38 +553,65 @@ class _AddProductScreenState extends State<AddProductScreen> {
                       Row(
                         children: [
                           Expanded(
-                            child: _buildTextField(_priceController, 'Selling Price*', '₹ price', 
-                                keyboardType: TextInputType.number, validator: (v) => v!.isEmpty ? 'Required' : null),
+                            child: _buildTextField(
+                              _priceController,
+                              'Selling Price*',
+                              '₹ price',
+                              keyboardType: TextInputType.number,
+                              validator: (v) => v!.isEmpty ? 'Required' : null,
+                            ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
-                            child: _buildTextField(_oldPriceController, 'Original Price (MRP)', '₹ original', 
-                                keyboardType: TextInputType.number),
+                            child: _buildTextField(
+                              _oldPriceController,
+                              'Original Price (MRP)',
+                              '₹ original',
+                              keyboardType: TextInputType.number,
+                            ),
                           ),
                         ],
                       ),
                     ]),
-                    
+
                     _buildSectionHeader('Inventory & Logistics'),
                     _buildCard([
-                      _buildTextField(_skuController, 'SKU Code', 'e.g. APX-NV-G7'),
+                      _buildTextField(
+                        _skuController,
+                        'SKU Code',
+                        'e.g. APX-NV-G7',
+                      ),
                       const SizedBox(height: 12),
                       Row(
                         children: [
                           Expanded(
-                            child: _buildTextField(_stockController, 'Stock Available*', 'e.g. 50', 
-                                keyboardType: TextInputType.number, validator: (v) => v!.isEmpty ? 'Required' : null),
+                            child: _buildTextField(
+                              _stockController,
+                              'Stock Available*',
+                              'e.g. 50',
+                              keyboardType: TextInputType.number,
+                              validator: (v) => v!.isEmpty ? 'Required' : null,
+                            ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
-                            child: _buildTextField(_lowStockThresholdController, 'Low Stock Alert*', 'e.g. 5', 
-                                keyboardType: TextInputType.number, validator: (v) => v!.isEmpty ? 'Required' : null),
+                            child: _buildTextField(
+                              _lowStockThresholdController,
+                              'Low Stock Alert*',
+                              'e.g. 5',
+                              keyboardType: TextInputType.number,
+                              validator: (v) => v!.isEmpty ? 'Required' : null,
+                            ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 12),
-                      _buildTextField(_unitController, 'Measurement Unit*', 'e.g. 1 unit, 500 ml, 1 kg', 
-                          validator: (v) => v!.isEmpty ? 'Required' : null),
+                      _buildTextField(
+                        _unitController,
+                        'Measurement Unit*',
+                        'e.g. 1 unit, 500 ml, 1 kg',
+                        validator: (v) => v!.isEmpty ? 'Required' : null,
+                      ),
                     ]),
                   ]),
 
@@ -453,15 +622,26 @@ class _AddProductScreenState extends State<AddProductScreen> {
                       Row(
                         children: [
                           Expanded(
-                            child: _buildTextField(_specKeyController, 'Spec Title', 'e.g. Material'),
+                            child: _buildTextField(
+                              _specKeyController,
+                              'Spec Title',
+                              'e.g. Material',
+                            ),
                           ),
                           const SizedBox(width: 8),
                           Expanded(
-                            child: _buildTextField(_specValueController, 'Spec Value', 'e.g. Synthetic Knit'),
+                            child: _buildTextField(
+                              _specValueController,
+                              'Spec Value',
+                              'e.g. Synthetic Knit',
+                            ),
                           ),
                           const SizedBox(width: 8),
                           IconButton(
-                            icon: const Icon(Icons.add_circle, color: AppColors.primary),
+                            icon: const Icon(
+                              Icons.add_circle,
+                              color: AppColors.primary,
+                            ),
                             onPressed: _addSpecification,
                           ),
                         ],
@@ -480,16 +660,28 @@ class _AddProductScreenState extends State<AddProductScreen> {
                                 children: [
                                   Expanded(
                                     child: Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                        vertical: 8,
+                                      ),
                                       decoration: BoxDecoration(
-                                        color: isDark ? AppColors.darkSurface2 : Colors.grey[100],
+                                        color: isDark
+                                            ? AppColors.darkSurface2
+                                            : Colors.grey[100],
                                         borderRadius: BorderRadius.circular(8),
                                       ),
-                                      child: Text('${spec.key}: ${spec.value}', style: const TextStyle(fontSize: 13)),
+                                      child: Text(
+                                        '${spec.key}: ${spec.value}',
+                                        style: const TextStyle(fontSize: 13),
+                                      ),
                                     ),
                                   ),
                                   IconButton(
-                                    icon: const Icon(Icons.delete_outline, color: AppColors.brandRed, size: 20),
+                                    icon: const Icon(
+                                      Icons.delete_outline,
+                                      color: AppColors.brandRed,
+                                      size: 20,
+                                    ),
                                     onPressed: () {
                                       setState(() {
                                         _specifications.removeAt(i);
@@ -509,15 +701,26 @@ class _AddProductScreenState extends State<AddProductScreen> {
                       Row(
                         children: [
                           Expanded(
-                            child: _buildTextField(_variantNameController, 'Variant (e.g. Size)', 'e.g. Size, Color'),
+                            child: _buildTextField(
+                              _variantNameController,
+                              'Variant (e.g. Size)',
+                              'e.g. Size, Color',
+                            ),
                           ),
                           const SizedBox(width: 8),
                           Expanded(
-                            child: _buildTextField(_variantOptionsController, 'Options', 'comma-separated, e.g. S,M,L'),
+                            child: _buildTextField(
+                              _variantOptionsController,
+                              'Options',
+                              'comma-separated, e.g. S,M,L',
+                            ),
                           ),
                           const SizedBox(width: 8),
                           IconButton(
-                            icon: const Icon(Icons.add_circle, color: AppColors.primary),
+                            icon: const Icon(
+                              Icons.add_circle,
+                              color: AppColors.primary,
+                            ),
                             onPressed: _addVariant,
                           ),
                         ],
@@ -536,16 +739,28 @@ class _AddProductScreenState extends State<AddProductScreen> {
                                 children: [
                                   Expanded(
                                     child: Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                        vertical: 8,
+                                      ),
                                       decoration: BoxDecoration(
-                                        color: isDark ? AppColors.darkSurface2 : Colors.grey[100],
+                                        color: isDark
+                                            ? AppColors.darkSurface2
+                                            : Colors.grey[100],
                                         borderRadius: BorderRadius.circular(8),
                                       ),
-                                      child: Text('${variant.name}: ${variant.options.join(", ")}', style: const TextStyle(fontSize: 13)),
+                                      child: Text(
+                                        '${variant.name}: ${variant.options.join(", ")}',
+                                        style: const TextStyle(fontSize: 13),
+                                      ),
                                     ),
                                   ),
                                   IconButton(
-                                    icon: const Icon(Icons.delete_outline, color: AppColors.brandRed, size: 20),
+                                    icon: const Icon(
+                                      Icons.delete_outline,
+                                      color: AppColors.brandRed,
+                                      size: 20,
+                                    ),
                                     onPressed: () {
                                       setState(() {
                                         _variants.removeAt(i);
@@ -562,9 +777,17 @@ class _AddProductScreenState extends State<AddProductScreen> {
 
                     _buildSectionHeader('Digital Overlays'),
                     _buildCard([
-                      _buildTextField(_arModelUrlController, 'AR Model Link (.glb)', 'Enter 3D model glb link'),
+                      _buildTextField(
+                        _arModelUrlController,
+                        'AR Model Link (.glb)',
+                        'Enter 3D model glb link',
+                      ),
                       const SizedBox(height: 12),
-                      _buildTextField(_view360UrlController, '360° View Indicator', 'e.g. true'),
+                      _buildTextField(
+                        _view360UrlController,
+                        '360° View Indicator',
+                        'e.g. true',
+                      ),
                     ]),
                   ]),
 
@@ -574,7 +797,9 @@ class _AddProductScreenState extends State<AddProductScreen> {
                     _buildCard([
                       SwitchListTile(
                         title: const Text('Vegetarian / Organic?'),
-                        subtitle: const Text('Enable for green label classification'),
+                        subtitle: const Text(
+                          'Enable for green label classification',
+                        ),
                         value: _isVeg,
                         activeThumbColor: Colors.green,
                         onChanged: (v) => setState(() => _isVeg = v),
@@ -604,18 +829,34 @@ class _AddProductScreenState extends State<AddProductScreen> {
                         onChanged: (v) => setState(() => _isNew = v),
                       ),
                       const SizedBox(height: 8),
-                      _buildTextField(_tagsController, 'Search Tags', 'comma separated e.g. green, shoes, organic'),
+                      _buildTextField(
+                        _tagsController,
+                        'Search Tags',
+                        'comma separated e.g. green, shoes, organic',
+                      ),
                     ]),
 
                     _buildSectionHeader('Logistical Policies'),
                     _buildCard([
-                      _buildTextField(_deliveryInfoController, 'Delivery Information', 'e.g. Free delivery in 2 days'),
+                      _buildTextField(
+                        _deliveryInfoController,
+                        'Delivery Information',
+                        'e.g. Free delivery in 2 days',
+                      ),
                       const SizedBox(height: 12),
-                      _buildTextField(_returnPolicyController, 'Return Policy', 'e.g. 7 days return policy'),
+                      _buildTextField(
+                        _returnPolicyController,
+                        'Return Policy',
+                        'e.g. 7 days return policy',
+                      ),
                       const SizedBox(height: 12),
-                      _buildTextField(_warrantyController, 'Warranty details', 'e.g. 1 year manufacturer warranty'),
+                      _buildTextField(
+                        _warrantyController,
+                        'Warranty details',
+                        'e.g. 1 year manufacturer warranty',
+                      ),
                     ]),
-                    
+
                     const SizedBox(height: 16),
                     SizedBox(
                       width: double.infinity,
@@ -625,13 +866,24 @@ class _AddProductScreenState extends State<AddProductScreen> {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
                           elevation: 2,
                         ),
                         child: _isUploading
-                            ? const CircularProgressIndicator(color: Colors.white)
-                            : Text(widget.product == null ? 'PUBLISH PRODUCT' : 'UPDATE PRODUCT', 
-                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                            ? const CircularProgressIndicator(
+                                color: Colors.white,
+                              )
+                            : Text(
+                                widget.product == null
+                                    ? 'PUBLISH PRODUCT'
+                                    : 'UPDATE PRODUCT',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 16,
+                                ),
+                              ),
                       ),
                     ),
                     const SizedBox(height: 40),
@@ -661,7 +913,12 @@ class _AddProductScreenState extends State<AddProductScreen> {
       padding: const EdgeInsets.only(left: 4, top: 16, bottom: 8),
       child: Text(
         title,
-        style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14, color: AppColors.textSecondary, letterSpacing: 0.5),
+        style: const TextStyle(
+          fontWeight: FontWeight.w900,
+          fontSize: 14,
+          color: AppColors.textSecondary,
+          letterSpacing: 0.5,
+        ),
       ),
     );
   }
@@ -698,8 +955,13 @@ class _AddProductScreenState extends State<AddProductScreen> {
       decoration: InputDecoration(
         labelText: label,
         hintText: hint,
-        border: const OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(10))),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+        border: const OutlineInputBorder(
+          borderRadius: BorderRadius.all(Radius.circular(10)),
+        ),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 12,
+          vertical: 14,
+        ),
       ),
       validator: validator,
     );

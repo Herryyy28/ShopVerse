@@ -53,10 +53,12 @@ class _PremiumCardState extends State<PremiumCard> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    
+
     Color defaultColor = isDark ? AppColors.darkSurface : AppColors.surface;
     if (widget.isGlass) {
-      defaultColor = (isDark ? Colors.black : Colors.white).withOpacity(0.65);
+      defaultColor = (isDark ? Colors.black : Colors.white).withValues(
+        alpha: 0.65,
+      );
     }
 
     final card = AnimatedContainer(
@@ -71,8 +73,8 @@ class _PremiumCardState extends State<PremiumCard> {
           color: isDark ? AppColors.darkSeparator : AppColors.separator,
           width: 0.5,
         ),
-        boxShadow: widget.hasShadow 
-            ? (isDark ? AppShadows.darkShadow : AppShadows.lightShadow) 
+        boxShadow: widget.hasShadow
+            ? (isDark ? AppShadows.darkShadow : AppShadows.lightShadow)
             : null,
       ),
       child: widget.child,

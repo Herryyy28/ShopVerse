@@ -4,12 +4,7 @@ import 'package:shopverse/core/theme/app_colors.dart';
 import 'package:shopverse/core/theme/app_motion.dart';
 import 'package:shopverse/core/theme/app_radius.dart';
 
-enum PremiumIconButtonVariant {
-  primary,
-  secondary,
-  ghost,
-  glass,
-}
+enum PremiumIconButtonVariant { primary, secondary, ghost, glass }
 
 class PremiumIconButton extends StatefulWidget {
   final IconData icon;
@@ -56,29 +51,39 @@ class _PremiumIconButtonState extends State<PremiumIconButton> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    
+
     Color backgroundColor;
-    Color iconColor = widget.color ?? (isDark ? AppColors.darkTextPrimary : AppColors.textPrimary);
-    
+    Color iconColor =
+        widget.color ??
+        (isDark ? AppColors.darkTextPrimary : AppColors.textPrimary);
+
     switch (widget.variant) {
       case PremiumIconButtonVariant.primary:
         backgroundColor = widget.color ?? AppColors.primary;
         iconColor = Colors.white;
         break;
       case PremiumIconButtonVariant.secondary:
-        backgroundColor = isDark ? AppColors.darkSurfaceElevated : AppColors.surfaceElevated;
+        backgroundColor = isDark
+            ? AppColors.darkSurfaceElevated
+            : AppColors.surfaceElevated;
         break;
       case PremiumIconButtonVariant.ghost:
         backgroundColor = Colors.transparent;
         break;
       case PremiumIconButtonVariant.glass:
-        backgroundColor = (isDark ? Colors.black : Colors.white).withOpacity(0.5);
+        backgroundColor = (isDark ? Colors.black : Colors.white).withValues(
+          alpha: 0.5,
+        );
         break;
     }
 
     if (widget.onPressed == null) {
-      backgroundColor = isDark ? AppColors.darkSurfaceElevated : AppColors.surfaceElevated;
-      iconColor = isDark ? AppColors.darkTextSecondary : AppColors.textSecondary;
+      backgroundColor = isDark
+          ? AppColors.darkSurfaceElevated
+          : AppColors.surfaceElevated;
+      iconColor = isDark
+          ? AppColors.darkTextSecondary
+          : AppColors.textSecondary;
     }
 
     return GestureDetector(
@@ -98,11 +103,7 @@ class _PremiumIconButtonState extends State<PremiumIconButton> {
             color: backgroundColor,
             shape: BoxShape.circle,
           ),
-          child: Icon(
-            widget.icon,
-            size: widget.size,
-            color: iconColor,
-          ),
+          child: Icon(widget.icon, size: widget.size, color: iconColor),
         ),
       ),
     );

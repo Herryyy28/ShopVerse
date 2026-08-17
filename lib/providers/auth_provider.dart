@@ -244,6 +244,34 @@ class AuthProvider with ChangeNotifier {
             await _auth.signOut();
             return "Access Denied: This account is registered as a $existingRole. You cannot log in through the $role portal.";
           }
+          _user = UserModel.fromJson(userDoc.data()!);
+          _isAuthenticated = true;
+          _isAdmin = _user!.role == 'admin';
+          await SecureStorageService.write('user_uid', _user!.uid);
+          await SecureStorageService.write('user_role', _user!.role);
+          await SecureStorageService.write('user_name', _user!.name);
+          await SecureStorageService.write('user_email', _user!.email);
+          notifyListeners();
+        } else {
+          // New user logic if somehow doc doesn't exist but auth exists
+          _user = UserModel(
+            uid: userCredential.user!.uid,
+            name: userCredential.user!.displayName ?? 'User',
+            email: userCredential.user!.email ?? '',
+            role: role,
+            createdAt: DateTime.now(),
+          );
+          await _firestore
+              .collection('users')
+              .doc(userCredential.user!.uid)
+              .set(_user!.toJson());
+          _isAuthenticated = true;
+          _isAdmin = role == 'admin';
+          await SecureStorageService.write('user_uid', _user!.uid);
+          await SecureStorageService.write('user_role', _user!.role);
+          await SecureStorageService.write('user_name', _user!.name);
+          await SecureStorageService.write('user_email', _user!.email);
+          notifyListeners();
         }
       }
       return null;
@@ -339,7 +367,16 @@ class AuthProvider with ChangeNotifier {
                 .collection('users')
                 .doc(firebaseUser.uid)
                 .set(_user!.toJson());
+          } else {
+            _user = UserModel.fromJson(userDoc.data()!);
           }
+          _isAuthenticated = true;
+          _isAdmin = _user!.role == 'admin';
+          await SecureStorageService.write('user_uid', _user!.uid);
+          await SecureStorageService.write('user_role', _user!.role);
+          await SecureStorageService.write('user_name', _user!.name);
+          await SecureStorageService.write('user_email', _user!.email);
+          notifyListeners();
         }
         return null;
       }

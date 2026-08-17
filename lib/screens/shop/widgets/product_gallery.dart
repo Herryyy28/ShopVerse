@@ -26,7 +26,12 @@ class ProductGallery extends StatelessWidget {
     this.currentARModelUrl,
   });
 
-  Widget _buildMediaPill(IconData icon, String label, BuildContext context, VoidCallback onTap) {
+  Widget _buildMediaPill(
+    IconData icon,
+    String label,
+    BuildContext context,
+    VoidCallback onTap,
+  ) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return GestureDetector(
       onTap: onTap,
@@ -37,16 +42,24 @@ class ProductGallery extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF1C1C1E).withOpacity(0.7) : Colors.white.withOpacity(0.7),
+              color: isDark
+                  ? const Color(0xFF1C1C1E).withValues(alpha: 0.7)
+                  : Colors.white.withValues(alpha: 0.7),
               border: Border.all(
-                color: isDark ? const Color(0xFF3A3A3C) : const Color(0xFFE5E5EA),
+                color: isDark
+                    ? const Color(0xFF3A3A3C)
+                    : const Color(0xFFE5E5EA),
               ),
               borderRadius: BorderRadius.circular(16),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: 16, color: isDark ? Colors.white : Colors.black),
+                Icon(
+                  icon,
+                  size: 16,
+                  color: isDark ? Colors.white : Colors.black,
+                ),
                 const SizedBox(width: 6),
                 Text(
                   label,
@@ -82,7 +95,7 @@ class ProductGallery extends StatelessWidget {
             Container(
               color: isDark ? const Color(0xFF1C1C1E) : const Color(0xFFF2F2F7),
             ),
-            
+
             // Carousel
             PageView.builder(
               controller: pageController,
@@ -90,13 +103,14 @@ class ProductGallery extends StatelessWidget {
               onPageChanged: onPageChanged,
               itemBuilder: (context, index) {
                 return Hero(
-                  tag: index == 0 ? 'product-${product.id}' : 'product-img-$index',
+                  tag: index == 0
+                      ? 'product-${product.id}'
+                      : 'product-img-$index',
                   child: CachedNetworkImage(
                     imageUrl: allImages[index],
                     fit: BoxFit.contain,
-                    placeholder: (c, u) => const Center(
-                      child: CupertinoActivityIndicator(),
-                    ),
+                    placeholder: (c, u) =>
+                        const Center(child: CupertinoActivityIndicator()),
                     errorWidget: (c, u, e) => const Icon(
                       CupertinoIcons.photo,
                       size: 60,
@@ -106,7 +120,7 @@ class ProductGallery extends StatelessWidget {
                 );
               },
             ),
-            
+
             // Dot Indicators
             Positioned(
               bottom: 60,
@@ -122,8 +136,8 @@ class ProductGallery extends StatelessWidget {
                     width: currentImageIndex == index ? 20 : 6,
                     height: 6,
                     decoration: BoxDecoration(
-                      color: currentImageIndex == index 
-                          ? (isDark ? Colors.white : Colors.black) 
+                      color: currentImageIndex == index
+                          ? (isDark ? Colors.white : Colors.black)
                           : CupertinoColors.systemGrey4,
                       borderRadius: BorderRadius.circular(3),
                     ),
@@ -152,11 +166,13 @@ class ProductGallery extends StatelessWidget {
                           () {
                             final mock360Images = List.generate(
                               8,
-                              (index) => 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&q=80',
+                              (index) =>
+                                  'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&q=80',
                             );
                             showDialog(
                               context: context,
-                              builder: (_) => View360Dialog(imageList: mock360Images),
+                              builder: (_) =>
+                                  View360Dialog(imageList: mock360Images),
                             );
                           },
                         ),
@@ -189,7 +205,9 @@ class ProductGallery extends StatelessWidget {
                           () {
                             showDialog(
                               context: context,
-                              builder: (_) => VideoPreviewDialog(videoUrl: product.videoUrl!),
+                              builder: (_) => VideoPreviewDialog(
+                                videoUrl: product.videoUrl!,
+                              ),
                             );
                           },
                         ),

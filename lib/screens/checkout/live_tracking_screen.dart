@@ -18,7 +18,8 @@ class LiveTrackingScreen extends StatefulWidget {
   State<LiveTrackingScreen> createState() => _LiveTrackingScreenState();
 }
 
-class _LiveTrackingScreenState extends State<LiveTrackingScreen> with SingleTickerProviderStateMixin {
+class _LiveTrackingScreenState extends State<LiveTrackingScreen>
+    with SingleTickerProviderStateMixin {
   final DeliveryTrackingService _trackingService = DeliveryTrackingService();
   StreamSubscription<LiveTrackingData>? _trackingSub;
   late AnimationController _pulseController;
@@ -118,7 +119,9 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> with SingleTick
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark ? AppColors.darkBackground : AppColors.backgroundColor,
+      backgroundColor: isDark
+          ? AppColors.darkBackground
+          : AppColors.backgroundColor,
       body: Stack(
         children: [
           // ── Real Interactive Street Map Layer ──────────────────────────────
@@ -154,12 +157,17 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> with SingleTick
             right: 0,
             child: SafeArea(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
                 child: Row(
                   children: [
                     Container(
                       decoration: BoxDecoration(
-                        color: isDark ? AppColors.darkSurface.withValues(alpha: 0.95) : Colors.white.withValues(alpha: 0.95),
+                        color: isDark
+                            ? AppColors.darkSurface.withValues(alpha: 0.95)
+                            : Colors.white.withValues(alpha: 0.95),
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
@@ -180,9 +188,14 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> with SingleTick
                     const SizedBox(width: 12),
                     Expanded(
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 10,
+                        ),
                         decoration: BoxDecoration(
-                          color: isDark ? AppColors.darkSurface.withValues(alpha: 0.95) : Colors.white.withValues(alpha: 0.95),
+                          color: isDark
+                              ? AppColors.darkSurface.withValues(alpha: 0.95)
+                              : Colors.white.withValues(alpha: 0.95),
                           borderRadius: BorderRadius.circular(24),
                           boxShadow: [
                             BoxShadow(
@@ -196,20 +209,31 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> with SingleTick
                             Expanded(
                               child: Text(
                                 'Live Order #${widget.orderId.toUpperCase()}',
-                                style: AppTypography.headline(isDark).copyWith(fontSize: 14),
+                                style: AppTypography.headline(
+                                  isDark,
+                                ).copyWith(fontSize: 14),
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
                               decoration: BoxDecoration(
-                                color: AppColors.success.withValues(alpha: 0.15),
+                                color: AppColors.success.withValues(
+                                  alpha: 0.15,
+                                ),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: const Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.circle, color: AppColors.success, size: 7),
+                                  Icon(
+                                    Icons.circle,
+                                    color: AppColors.success,
+                                    size: 7,
+                                  ),
                                   SizedBox(width: 5),
                                   Text(
                                     'REAL-TIME GPS',
@@ -230,7 +254,9 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> with SingleTick
                     const SizedBox(width: 12),
                     Container(
                       decoration: BoxDecoration(
-                        color: isDark ? AppColors.darkSurface.withValues(alpha: 0.95) : Colors.white.withValues(alpha: 0.95),
+                        color: isDark
+                            ? AppColors.darkSurface.withValues(alpha: 0.95)
+                            : Colors.white.withValues(alpha: 0.95),
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
@@ -240,8 +266,13 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> with SingleTick
                         ],
                       ),
                       child: IconButton(
-                        icon: const Icon(CupertinoIcons.question_circle, color: AppColors.primary, size: 20),
-                        onPressed: () => _showProblemResolutionSheet(context, isDark),
+                        icon: const Icon(
+                          CupertinoIcons.question_circle,
+                          color: AppColors.primary,
+                          size: 20,
+                        ),
+                        onPressed: () =>
+                            _showProblemResolutionSheet(context, isDark),
                       ),
                     ),
                   ],
@@ -257,7 +288,9 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> with SingleTick
             child: Column(
               children: [
                 _buildMapControlBtn(
-                  icon: _isSatellite ? Icons.map_outlined : Icons.satellite_alt_rounded,
+                  icon: _isSatellite
+                      ? Icons.map_outlined
+                      : Icons.satellite_alt_rounded,
                   tooltip: 'Toggle Satellite/Street',
                   onTap: _toggleMapType,
                   isDark: isDark,
@@ -306,12 +339,20 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> with SingleTick
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(color: const Color(0xFFFFEEBA)),
                       boxShadow: [
-                        BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 10, offset: const Offset(0, 3)),
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.05),
+                          blurRadius: 10,
+                          offset: const Offset(0, 3),
+                        ),
                       ],
                     ),
                     child: Row(
                       children: [
-                        const Icon(Icons.warning_amber_rounded, color: Color(0xFF856404), size: 22),
+                        const Icon(
+                          Icons.warning_amber_rounded,
+                          color: Color(0xFF856404),
+                          size: 22,
+                        ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Column(
@@ -319,12 +360,19 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> with SingleTick
                             children: [
                               const Text(
                                 'DELIVERY DELAYED',
-                                style: TextStyle(color: Color(0xFF856404), fontWeight: FontWeight.w900, fontSize: 11),
+                                style: TextStyle(
+                                  color: Color(0xFF856404),
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 11,
+                                ),
                               ),
                               const SizedBox(height: 2),
                               Text(
                                 'Reason: $_delayReason',
-                                style: const TextStyle(color: Color(0xFF856404), fontSize: 12),
+                                style: const TextStyle(
+                                  color: Color(0xFF856404),
+                                  fontSize: 12,
+                                ),
                               ),
                             ],
                           ),
@@ -347,25 +395,47 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> with SingleTick
                               color: AppColors.success.withValues(alpha: 0.12),
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(CupertinoIcons.car_detailed, color: AppColors.success, size: 22),
+                            child: const Icon(
+                              CupertinoIcons.car_detailed,
+                              color: AppColors.success,
+                              size: 22,
+                            ),
                           ),
                           const SizedBox(width: 14),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(_statusTitle, style: AppTypography.headline(isDark)),
+                                Text(
+                                  _statusTitle,
+                                  style: AppTypography.headline(isDark),
+                                ),
                                 const SizedBox(height: 3),
                                 Row(
                                   children: [
                                     Text(
                                       '${_distanceKm.toStringAsFixed(1)} km remaining',
-                                      style: const TextStyle(color: AppColors.success, fontWeight: FontWeight.w800, fontSize: 12),
+                                      style: const TextStyle(
+                                        color: AppColors.success,
+                                        fontWeight: FontWeight.w800,
+                                        fontSize: 12,
+                                      ),
                                     ),
-                                    const Text(' • ', style: TextStyle(color: AppColors.textMuted)),
+                                    const Text(
+                                      ' • ',
+                                      style: TextStyle(
+                                        color: AppColors.textMuted,
+                                      ),
+                                    ),
                                     Text(
                                       'ETA $_etaMin–$_etaMax min',
-                                      style: TextStyle(color: isDark ? Colors.white70 : AppColors.textSecondary, fontWeight: FontWeight.w600, fontSize: 12),
+                                      style: TextStyle(
+                                        color: isDark
+                                            ? Colors.white70
+                                            : AppColors.textSecondary,
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 12,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -374,16 +444,24 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> with SingleTick
                           ),
                           Container(
                             decoration: BoxDecoration(
-                              color: isDark ? AppColors.darkSurface2 : AppColors.surface2,
+                              color: isDark
+                                  ? AppColors.darkSurface2
+                                  : AppColors.surface2,
                               shape: BoxShape.circle,
                             ),
                             child: IconButton(
-                              icon: const Icon(CupertinoIcons.phone_fill, color: AppColors.primary, size: 18),
+                              icon: const Icon(
+                                CupertinoIcons.phone_fill,
+                                color: AppColors.primary,
+                                size: 18,
+                              ),
                               tooltip: 'Call Driver',
                               onPressed: () {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   const SnackBar(
-                                    content: Text('Calling Rahul (Delivery Partner)... 📞'),
+                                    content: Text(
+                                      'Calling Rahul (Delivery Partner)... 📞',
+                                    ),
                                     behavior: SnackBarBehavior.floating,
                                   ),
                                 );
@@ -397,14 +475,29 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> with SingleTick
                         children: [
                           Expanded(
                             child: OutlinedButton.icon(
-                              onPressed: () => _showProblemResolutionSheet(context, isDark),
+                              onPressed: () =>
+                                  _showProblemResolutionSheet(context, isDark),
                               icon: const Icon(Icons.help_outline, size: 16),
-                              label: const Text('Help & Issues', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                              label: const Text(
+                                'Help & Issues',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
                               style: OutlinedButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(vertical: 12),
-                                foregroundColor: isDark ? Colors.white : AppColors.textPrimary,
-                                side: BorderSide(color: Colors.grey.withValues(alpha: 0.25)),
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 12,
+                                ),
+                                foregroundColor: isDark
+                                    ? Colors.white
+                                    : AppColors.textPrimary,
+                                side: BorderSide(
+                                  color: Colors.grey.withValues(alpha: 0.25),
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
                               ),
                             ),
                           ),
@@ -430,7 +523,9 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> with SingleTick
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface.withValues(alpha: 0.95) : Colors.white.withValues(alpha: 0.95),
+        color: isDark
+            ? AppColors.darkSurface.withValues(alpha: 0.95)
+            : Colors.white.withValues(alpha: 0.95),
         shape: BoxShape.circle,
         boxShadow: [
           BoxShadow(
@@ -441,7 +536,11 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> with SingleTick
         ],
       ),
       child: IconButton(
-        icon: Icon(icon, color: color ?? (isDark ? Colors.white : AppColors.textPrimary), size: 20),
+        icon: Icon(
+          icon,
+          color: color ?? (isDark ? Colors.white : AppColors.textPrimary),
+          size: 20,
+        ),
         tooltip: tooltip,
         onPressed: onTap,
       ),
@@ -463,12 +562,25 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> with SingleTick
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Center(
-              child: Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.grey[300], borderRadius: BorderRadius.circular(2))),
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.grey[300],
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
             ),
             const SizedBox(height: 20),
-            Text('Order Problem Resolution', style: AppTypography.title3(isDark)),
+            Text(
+              'Order Problem Resolution',
+              style: AppTypography.title3(isDark),
+            ),
             const SizedBox(height: 8),
-            Text('Select an option to resolve any delivery or order issue quickly:', style: AppTypography.caption(isDark)),
+            Text(
+              'Select an option to resolve any delivery or order issue quickly:',
+              style: AppTypography.caption(isDark),
+            ),
             const SizedBox(height: 20),
             _buildResolutionOption(
               icon: Icons.chat_bubble_outline,
@@ -476,7 +588,11 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> with SingleTick
               subtitle: 'Chat with customer care agent immediately',
               onTap: () {
                 Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Connecting to live support agent...')));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Connecting to live support agent...'),
+                  ),
+                );
               },
               isDark: isDark,
             ),
@@ -487,7 +603,11 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> with SingleTick
               subtitle: 'Driver delayed, wrong address, or damaged package',
               onTap: () {
                 Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Issue reported. Priority ticket created.')));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Issue reported. Priority ticket created.'),
+                  ),
+                );
               },
               isDark: isDark,
             ),
@@ -498,7 +618,11 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> with SingleTick
               subtitle: 'Pick a convenient time slot or delivery date',
               onTap: () {
                 Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Reschedule request submitted.')));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Reschedule request submitted.'),
+                  ),
+                );
               },
               isDark: isDark,
             ),
@@ -534,7 +658,12 @@ class _LiveTrackingScreenState extends State<LiveTrackingScreen> with SingleTick
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: AppTypography.headline(isDark).copyWith(fontSize: 14)),
+                  Text(
+                    title,
+                    style: AppTypography.headline(
+                      isDark,
+                    ).copyWith(fontSize: 14),
+                  ),
                   const SizedBox(height: 2),
                   Text(subtitle, style: AppTypography.caption(isDark)),
                 ],
@@ -591,7 +720,10 @@ class _RealStreetTileMapView extends StatelessWidget {
   static double _latToTileY(double lat, double z) {
     final latRad = lat * math.pi / 180.0;
     final n = math.pow(2.0, z);
-    return (1.0 - math.log(math.tan(latRad) + 1.0 / math.cos(latRad)) / math.pi) / 2.0 * n;
+    return (1.0 -
+            math.log(math.tan(latRad) + 1.0 / math.cos(latRad)) / math.pi) /
+        2.0 *
+        n;
   }
 
   static double _lngToTileX(double lng, double z) {
@@ -599,7 +731,14 @@ class _RealStreetTileMapView extends StatelessWidget {
     return (lng + 180.0) / 360.0 * n;
   }
 
-  static Offset _latLngToScreen(double lat, double lng, double cLat, double cLng, double z, Size size) {
+  static Offset _latLngToScreen(
+    double lat,
+    double lng,
+    double cLat,
+    double cLng,
+    double z,
+    Size size,
+  ) {
     final cx = _lngToTileX(cLng, z) * 256.0;
     final cy = _latToTileY(cLat, z) * 256.0;
     final px = _lngToTileX(lng, z) * 256.0;
@@ -640,15 +779,37 @@ class _RealStreetTileMapView extends StatelessWidget {
         final maxCoord = math.pow(2, zInt).toInt();
 
         // Screen positions of pins
-        final storePos = _latLngToScreen(storeLat, storeLng, centerLat, centerLng, zoom, size);
-        final deliveryPos = _latLngToScreen(deliveryLat, deliveryLng, centerLat, centerLng, zoom, size);
-        final driverPos = _latLngToScreen(driverLat, driverLng, centerLat, centerLng, zoom, size);
+        final storePos = _latLngToScreen(
+          storeLat,
+          storeLng,
+          centerLat,
+          centerLng,
+          zoom,
+          size,
+        );
+        final deliveryPos = _latLngToScreen(
+          deliveryLat,
+          deliveryLng,
+          centerLat,
+          centerLng,
+          zoom,
+          size,
+        );
+        final driverPos = _latLngToScreen(
+          driverLat,
+          driverLng,
+          centerLat,
+          centerLng,
+          zoom,
+          size,
+        );
 
         return GestureDetector(
           onPanUpdate: (details) {
             // Convert pixel delta to lat/lng delta
             final degPerPixelLng = 360.0 / (256.0 * math.pow(2.0, zoom));
-            final degPerPixelLat = degPerPixelLng * math.cos(centerLat * math.pi / 180.0);
+            final degPerPixelLat =
+                degPerPixelLng * math.cos(centerLat * math.pi / 180.0);
             onPanUpdate(
               details.delta.dy * degPerPixelLat * 0.8,
               -details.delta.dx * degPerPixelLng * 0.8,
@@ -657,15 +818,38 @@ class _RealStreetTileMapView extends StatelessWidget {
           child: Stack(
             children: [
               // 1. Real Street Map Tile Images Layer
-              Container(color: isDark ? const Color(0xFF1E222D) : const Color(0xFFE5E7EB)),
-              ..._buildTileWidgets(zInt, minTileX, maxTileX, minTileY, maxTileY, maxCoord, centerTileX, centerTileY, size),
+              Container(
+                color: isDark
+                    ? const Color(0xFF1E222D)
+                    : const Color(0xFFE5E7EB),
+              ),
+              ..._buildTileWidgets(
+                zInt,
+                minTileX,
+                maxTileX,
+                minTileY,
+                maxTileY,
+                maxCoord,
+                centerTileX,
+                centerTileY,
+                size,
+              ),
 
               // 2. Real Route Polyline CustomPainter
               CustomPaint(
                 size: size,
                 painter: _RealRoutePainter(
                   routeScreenPoints: routePoints
-                      .map((p) => _latLngToScreen(p.latitude, p.longitude, centerLat, centerLng, zoom, size))
+                      .map(
+                        (p) => _latLngToScreen(
+                          p.latitude,
+                          p.longitude,
+                          centerLat,
+                          centerLng,
+                          zoom,
+                          size,
+                        ),
+                      )
                       .toList(),
                 ),
               ),
@@ -677,20 +861,37 @@ class _RealStreetTileMapView extends StatelessWidget {
                 child: Column(
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(12),
                         boxShadow: [
-                          BoxShadow(color: Colors.black.withValues(alpha: 0.2), blurRadius: 10),
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.2),
+                            blurRadius: 10,
+                          ),
                         ],
                       ),
                       child: const Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.inventory_2_rounded, size: 12, color: AppColors.primary),
+                          Icon(
+                            Icons.inventory_2_rounded,
+                            size: 12,
+                            color: AppColors.primary,
+                          ),
                           SizedBox(width: 4),
-                          Text('Warehouse Hub', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: AppColors.textPrimary)),
+                          Text(
+                            'Warehouse Hub',
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w900,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -701,10 +902,17 @@ class _RealStreetTileMapView extends StatelessWidget {
                         color: AppColors.primary,
                         shape: BoxShape.circle,
                         boxShadow: [
-                          BoxShadow(color: AppColors.primary.withValues(alpha: 0.4), blurRadius: 10),
+                          BoxShadow(
+                            color: AppColors.primary.withValues(alpha: 0.4),
+                            blurRadius: 10,
+                          ),
                         ],
                       ),
-                      child: const Icon(Icons.storefront_rounded, color: Colors.white, size: 18),
+                      child: const Icon(
+                        Icons.storefront_rounded,
+                        color: Colors.white,
+                        size: 18,
+                      ),
                     ),
                   ],
                 ),
@@ -717,20 +925,37 @@ class _RealStreetTileMapView extends StatelessWidget {
                 child: Column(
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(12),
                         boxShadow: [
-                          BoxShadow(color: Colors.black.withValues(alpha: 0.2), blurRadius: 10),
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.2),
+                            blurRadius: 10,
+                          ),
                         ],
                       ),
                       child: const Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.home_rounded, size: 12, color: AppColors.success),
+                          Icon(
+                            Icons.home_rounded,
+                            size: 12,
+                            color: AppColors.success,
+                          ),
                           SizedBox(width: 4),
-                          Text('Your Delivery Address', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: AppColors.textPrimary)),
+                          Text(
+                            'Your Delivery Address',
+                            style: TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w900,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -741,10 +966,17 @@ class _RealStreetTileMapView extends StatelessWidget {
                         color: AppColors.success,
                         shape: BoxShape.circle,
                         boxShadow: [
-                          BoxShadow(color: AppColors.success.withValues(alpha: 0.4), blurRadius: 10),
+                          BoxShadow(
+                            color: AppColors.success.withValues(alpha: 0.4),
+                            blurRadius: 10,
+                          ),
                         ],
                       ),
-                      child: const Icon(Icons.location_on_rounded, color: Colors.white, size: 18),
+                      child: const Icon(
+                        Icons.location_on_rounded,
+                        color: Colors.white,
+                        size: 18,
+                      ),
                     ),
                   ],
                 ),
@@ -758,7 +990,10 @@ class _RealStreetTileMapView extends StatelessWidget {
                   animation: pulseController,
                   builder: (context, child) {
                     final scale = 1.0 + (pulseController.value * 0.5);
-                    final opacity = (1.0 - pulseController.value).clamp(0.0, 1.0);
+                    final opacity = (1.0 - pulseController.value).clamp(
+                      0.0,
+                      1.0,
+                    );
 
                     return Stack(
                       alignment: Alignment.center,
@@ -771,7 +1006,9 @@ class _RealStreetTileMapView extends StatelessWidget {
                             height: 64,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: AppColors.primary.withValues(alpha: opacity * 0.35),
+                              color: AppColors.primary.withValues(
+                                alpha: opacity * 0.35,
+                              ),
                             ),
                           ),
                         ),
@@ -785,7 +1022,9 @@ class _RealStreetTileMapView extends StatelessWidget {
                               shape: BoxShape.circle,
                               boxShadow: [
                                 BoxShadow(
-                                  color: AppColors.primary.withValues(alpha: 0.5),
+                                  color: AppColors.primary.withValues(
+                                    alpha: 0.5,
+                                  ),
                                   blurRadius: 14,
                                   spreadRadius: 2,
                                 ),
@@ -843,10 +1082,14 @@ class _RealStreetTileMapView extends StatelessWidget {
               imageUrl: url,
               fit: BoxFit.cover,
               placeholder: (context, _) => Container(
-                color: isDark ? const Color(0xFF1E222D) : const Color(0xFFE5E7EB),
+                color: isDark
+                    ? const Color(0xFF1E222D)
+                    : const Color(0xFFE5E7EB),
               ),
-              errorWidget: (context, _, __) => Container(
-                color: isDark ? const Color(0xFF1E222D) : const Color(0xFFE5E7EB),
+              errorWidget: (context, _, _) => Container(
+                color: isDark
+                    ? const Color(0xFF1E222D)
+                    : const Color(0xFFE5E7EB),
               ),
             ),
           ),
@@ -866,7 +1109,8 @@ class _RealRoutePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (routeScreenPoints.length < 2) return;
 
-    final path = Path()..moveTo(routeScreenPoints.first.dx, routeScreenPoints.first.dy);
+    final path = Path()
+      ..moveTo(routeScreenPoints.first.dx, routeScreenPoints.first.dy);
     for (int i = 1; i < routeScreenPoints.length; i++) {
       path.lineTo(routeScreenPoints[i].dx, routeScreenPoints[i].dy);
     }

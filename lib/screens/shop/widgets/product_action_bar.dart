@@ -22,13 +22,19 @@ class ProductActionBar extends StatelessWidget {
             20,
             16,
             20,
-            MediaQuery.of(context).padding.bottom > 0 ? MediaQuery.of(context).padding.bottom + 8 : 24,
+            MediaQuery.of(context).padding.bottom > 0
+                ? MediaQuery.of(context).padding.bottom + 8
+                : 24,
           ),
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF1C1C1E).withOpacity(0.85) : Colors.white.withOpacity(0.85),
+            color: isDark
+                ? const Color(0xFF1C1C1E).withValues(alpha: 0.85)
+                : Colors.white.withValues(alpha: 0.85),
             border: Border(
               top: BorderSide(
-                color: isDark ? const Color(0xFF3A3A3C) : const Color(0xFFE5E5EA),
+                color: isDark
+                    ? const Color(0xFF3A3A3C)
+                    : const Color(0xFFE5E5EA),
               ),
             ),
           ),
@@ -66,7 +72,9 @@ class ProductActionBar extends StatelessWidget {
                     final isInCart = cart.items.containsKey(product.id);
                     return PremiumButton(
                       text: isInCart ? 'In Cart' : 'Add to Cart',
-                      variant: isInCart ? PremiumButtonVariant.secondary : PremiumButtonVariant.primary,
+                      variant: isInCart
+                          ? PremiumButtonVariant.secondary
+                          : PremiumButtonVariant.primary,
                       icon: isInCart ? CupertinoIcons.check_mark : null,
                       onPressed: () {
                         if (!isInCart) {

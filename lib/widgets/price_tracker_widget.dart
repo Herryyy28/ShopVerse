@@ -4,7 +4,6 @@ import 'package:shopverse/core/theme/app_colors.dart';
 import 'package:shopverse/core/theme/app_typography.dart';
 import 'package:shopverse/widgets/premium_card.dart';
 
-
 class PriceTrackerWidget extends StatefulWidget {
   final double currentPrice;
   final double oldPrice;
@@ -21,13 +20,16 @@ class PriceTrackerWidget extends StatefulWidget {
 
 class _PriceTrackerWidgetState extends State<PriceTrackerWidget> {
   bool _alertEnabled = false;
-  final TextEditingController _priceThresholdController = TextEditingController();
+  final TextEditingController _priceThresholdController =
+      TextEditingController();
 
   @override
   void initState() {
     super.initState();
     // Default alert threshold at 10% below current price
-    _priceThresholdController.text = (widget.currentPrice * 0.9).toInt().toString();
+    _priceThresholdController.text = (widget.currentPrice * 0.9)
+        .toInt()
+        .toString();
   }
 
   @override
@@ -39,9 +41,11 @@ class _PriceTrackerWidgetState extends State<PriceTrackerWidget> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    
+
     // Generate historical mock data drops
-    final double maxPrice = widget.oldPrice > widget.currentPrice ? widget.oldPrice : widget.currentPrice * 1.25;
+    final double maxPrice = widget.oldPrice > widget.currentPrice
+        ? widget.oldPrice
+        : widget.currentPrice * 1.25;
     final double minPrice = widget.currentPrice * 0.85;
     final List<double> history = [
       maxPrice,
@@ -59,7 +63,10 @@ class _PriceTrackerWidgetState extends State<PriceTrackerWidget> {
         children: [
           Row(
             children: [
-              const Icon(CupertinoIcons.chart_bar_alt_fill, color: AppColors.success),
+              const Icon(
+                CupertinoIcons.chart_bar_alt_fill,
+                color: AppColors.success,
+              ),
               const SizedBox(width: 8),
               Text(
                 'Price History (30 Days)',
@@ -69,18 +76,22 @@ class _PriceTrackerWidgetState extends State<PriceTrackerWidget> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: AppColors.success.withOpacity(0.1),
+                  color: AppColors.success.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: const Text(
                   'BEST PRICE NOW',
-                  style: TextStyle(color: AppColors.success, fontWeight: FontWeight.bold, fontSize: 9),
+                  style: TextStyle(
+                    color: AppColors.success,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 9,
+                  ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 16),
-          
+
           // Custom painted line sparkline
           SizedBox(
             height: 80,
@@ -102,7 +113,7 @@ class _PriceTrackerWidgetState extends State<PriceTrackerWidget> {
             decoration: BoxDecoration(
               color: isDark ? AppColors.darkSurface2 : AppColors.surface2,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Colors.black.withOpacity(0.04)),
+              border: Border.all(color: Colors.black.withValues(alpha: 0.04)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -120,37 +131,65 @@ class _PriceTrackerWidgetState extends State<PriceTrackerWidget> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    _buildInsightItem('Current', '₹${widget.currentPrice.toInt()}', isDark),
-                    _buildInsightItem('30-day avg', '₹${(widget.currentPrice * 1.08).toInt()}', isDark),
-                    _buildInsightItem('Recent low', '₹${(widget.currentPrice * 0.95).toInt()}', isDark),
-                    _buildInsightItem('Trend', '↓ Falling', isDark, isAccent: true),
+                    _buildInsightItem(
+                      'Current',
+                      '₹${widget.currentPrice.toInt()}',
+                      isDark,
+                    ),
+                    _buildInsightItem(
+                      '30-day avg',
+                      '₹${(widget.currentPrice * 1.08).toInt()}',
+                      isDark,
+                    ),
+                    _buildInsightItem(
+                      'Recent low',
+                      '₹${(widget.currentPrice * 0.95).toInt()}',
+                      isDark,
+                    ),
+                    _buildInsightItem(
+                      'Trend',
+                      '↓ Falling',
+                      isDark,
+                      isAccent: true,
+                    ),
                   ],
                 ),
                 const SizedBox(height: 16),
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: AppColors.success.withOpacity(0.08),
+                    color: AppColors.success.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.success,
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: const Text(
                           'BUY NOW',
-                          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 10),
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 10,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 10),
                       const Expanded(
                         child: Text(
                           'Current price is 8% below its recent average.',
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.success),
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.success,
+                          ),
                         ),
                       ),
                     ],
@@ -170,7 +209,10 @@ class _PriceTrackerWidgetState extends State<PriceTrackerWidget> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Price Drop Alerts', style: AppTypography.headline(isDark)),
+                    Text(
+                      'Price Drop Alerts',
+                      style: AppTypography.headline(isDark),
+                    ),
                     const SizedBox(height: 2),
                     Text(
                       'Get notified if the price goes below threshold',
@@ -181,7 +223,7 @@ class _PriceTrackerWidgetState extends State<PriceTrackerWidget> {
               ),
               CupertinoSwitch(
                 value: _alertEnabled,
-                activeColor: AppColors.primary,
+                activeTrackColor: AppColors.primary,
                 onChanged: (val) {
                   setState(() {
                     _alertEnabled = val;
@@ -189,7 +231,9 @@ class _PriceTrackerWidgetState extends State<PriceTrackerWidget> {
                   if (val) {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content: Text('Alert configured for price: ₹${_priceThresholdController.text}!'),
+                        content: Text(
+                          'Alert configured for price: ₹${_priceThresholdController.text}!',
+                        ),
                         backgroundColor: AppColors.success,
                         behavior: SnackBarBehavior.floating,
                       ),
@@ -203,7 +247,10 @@ class _PriceTrackerWidgetState extends State<PriceTrackerWidget> {
             const SizedBox(height: 12),
             Row(
               children: [
-                Text('Alert threshold: ₹', style: AppTypography.headline(isDark)),
+                Text(
+                  'Alert threshold: ₹',
+                  style: AppTypography.headline(isDark),
+                ),
                 const SizedBox(width: 8),
                 SizedBox(
                   width: 100,
@@ -211,9 +258,14 @@ class _PriceTrackerWidgetState extends State<PriceTrackerWidget> {
                     controller: _priceThresholdController,
                     keyboardType: TextInputType.number,
                     style: AppTypography.headline(isDark),
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
-                      color: isDark ? AppColors.darkSurface2 : AppColors.surface2,
+                      color: isDark
+                          ? AppColors.darkSurface2
+                          : AppColors.surface2,
                       borderRadius: BorderRadius.circular(8),
                     ),
                   ),
@@ -222,7 +274,11 @@ class _PriceTrackerWidgetState extends State<PriceTrackerWidget> {
                 const Expanded(
                   child: Text(
                     'Target drop config active',
-                    style: TextStyle(color: AppColors.success, fontSize: 10, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      color: AppColors.success,
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ],
@@ -233,24 +289,25 @@ class _PriceTrackerWidgetState extends State<PriceTrackerWidget> {
     );
   }
 
-  Widget _buildInsightItem(String label, String value, bool isDark, {bool isAccent = false}) {
+  Widget _buildInsightItem(
+    String label,
+    String value,
+    bool isDark, {
+    bool isAccent = false,
+  }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 11,
-            color: AppColors.textMuted,
-          ),
-        ),
+        Text(label, style: TextStyle(fontSize: 11, color: AppColors.textMuted)),
         const SizedBox(height: 4),
         Text(
           value,
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w800,
-            color: isAccent ? Colors.green : (isDark ? Colors.white : AppColors.textPrimary),
+            color: isAccent
+                ? Colors.green
+                : (isDark ? Colors.white : AppColors.textPrimary),
           ),
         ),
       ],
@@ -283,7 +340,8 @@ class _SparklinePainter extends CustomPainter {
 
     // Calculate vertical scaling offset
     double getY(double val) {
-      final double scaledY = size.height - (((val - min) / heightRange) * size.height);
+      final double scaledY =
+          size.height - (((val - min) / heightRange) * size.height);
       return scaledY.clamp(4.0, size.height - 4.0);
     }
 
@@ -306,13 +364,24 @@ class _SparklinePainter extends CustomPainter {
       ..color = Colors.grey.withValues(alpha: 0.1)
       ..strokeWidth = 1.0;
 
-    canvas.drawLine(Offset(0, size.height / 2), Offset(size.width, size.height / 2), gridPaint);
-    canvas.drawLine(Offset(0, size.height), Offset(size.width, size.height), gridPaint);
+    canvas.drawLine(
+      Offset(0, size.height / 2),
+      Offset(size.width, size.height / 2),
+      gridPaint,
+    );
+    canvas.drawLine(
+      Offset(0, size.height),
+      Offset(size.width, size.height),
+      gridPaint,
+    );
 
     // Draw line fill gradient
     final fillPaint = Paint()
       ..shader = LinearGradient(
-        colors: [lineColor.withValues(alpha: 0.24), lineColor.withValues(alpha: 0.0)],
+        colors: [
+          lineColor.withValues(alpha: 0.24),
+          lineColor.withValues(alpha: 0.0),
+        ],
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height))

@@ -43,14 +43,16 @@ class _TrackingScreenState extends State<TrackingScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark ? AppColors.darkBackground : AppColors.backgroundColor,
+      backgroundColor: isDark
+          ? AppColors.darkBackground
+          : AppColors.backgroundColor,
       body: CustomScrollView(
         slivers: [
           CupertinoSliverNavigationBar(
             largeTitle: Text('Order #${widget.orderId.toUpperCase()}'),
-            backgroundColor: isDark 
-                ? AppColors.darkBackground.withOpacity(0.85) 
-                : AppColors.backgroundColor.withOpacity(0.85),
+            backgroundColor: isDark
+                ? AppColors.darkBackground.withValues(alpha: 0.85)
+                : AppColors.backgroundColor.withValues(alpha: 0.85),
             border: null,
           ),
           SliverToBoxAdapter(
@@ -61,12 +63,14 @@ class _TrackingScreenState extends State<TrackingScreen> {
                 children: [
                   _buildRealtimeOrderCenterCard(context, order, isDark),
                   const SizedBox(height: 16),
-                  
-                  if (_isReturnRequested || order.status == OrderStatus.return_requested || order.status == OrderStatus.returned)
+
+                  if (_isReturnRequested ||
+                      order.status == OrderStatus.return_requested ||
+                      order.status == OrderStatus.returned)
                     _buildReturnLifecycleTimeline(isDark)
                   else
                     _buildTrackingTimeline(order, isDark),
-                    
+
                   const SizedBox(height: 16),
                   _buildReturnEligibilitySection(context, order, isDark),
                   const SizedBox(height: 16),
@@ -83,7 +87,11 @@ class _TrackingScreenState extends State<TrackingScreen> {
     );
   }
 
-  Widget _buildRealtimeOrderCenterCard(BuildContext context, OrderModel order, bool isDark) {
+  Widget _buildRealtimeOrderCenterCard(
+    BuildContext context,
+    OrderModel order,
+    bool isDark,
+  ) {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -120,7 +128,12 @@ class _TrackingScreenState extends State<TrackingScreen> {
                     SizedBox(width: 6),
                     Text(
                       'LIVE ORDER TRACKING',
-                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 10, letterSpacing: 0.8),
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 10,
+                        letterSpacing: 0.8,
+                      ),
                     ),
                   ],
                 ),
@@ -129,11 +142,17 @@ class _TrackingScreenState extends State<TrackingScreen> {
                 onTap: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => LiveTrackingScreen(orderId: widget.orderId)),
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          LiveTrackingScreen(orderId: widget.orderId),
+                    ),
                   );
                 },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(12),
@@ -141,11 +160,19 @@ class _TrackingScreenState extends State<TrackingScreen> {
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.map_outlined, size: 12, color: Color(0xFF4338CA)),
+                      Icon(
+                        Icons.map_outlined,
+                        size: 12,
+                        color: Color(0xFF4338CA),
+                      ),
                       SizedBox(width: 4),
                       Text(
                         'OPEN MAP',
-                        style: TextStyle(color: Color(0xFF4338CA), fontWeight: FontWeight.w900, fontSize: 10),
+                        style: TextStyle(
+                          color: Color(0xFF4338CA),
+                          fontWeight: FontWeight.w900,
+                          fontSize: 10,
+                        ),
                       ),
                     ],
                   ),
@@ -161,16 +188,28 @@ class _TrackingScreenState extends State<TrackingScreen> {
           const SizedBox(height: 2),
           const Text(
             '6:20 – 6:40 PM Today',
-            style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w900),
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 22,
+              fontWeight: FontWeight.w900,
+            ),
           ),
           const SizedBox(height: 12),
           Row(
             children: const [
-              Icon(Icons.directions_bike_rounded, color: Colors.white, size: 16),
+              Icon(
+                Icons.directions_bike_rounded,
+                color: Colors.white,
+                size: 16,
+              ),
               SizedBox(width: 6),
               Text(
                 'Driver (Rahul) is 1.4 km away',
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13),
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
               ),
             ],
           ),
@@ -179,7 +218,11 @@ class _TrackingScreenState extends State<TrackingScreen> {
     );
   }
 
-  Widget _buildReturnEligibilitySection(BuildContext context, OrderModel order, bool isDark) {
+  Widget _buildReturnEligibilitySection(
+    BuildContext context,
+    OrderModel order,
+    bool isDark,
+  ) {
     return PremiumCard(
       padding: const EdgeInsets.all(16),
       child: Row(
@@ -190,18 +233,28 @@ class _TrackingScreenState extends State<TrackingScreen> {
               color: AppColors.primary.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.assignment_return_outlined, color: AppColors.primary, size: 20),
+            child: const Icon(
+              Icons.assignment_return_outlined,
+              color: AppColors.primary,
+              size: 20,
+            ),
           ),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Easy Returns & Refunds', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                const Text(
+                  'Easy Returns & Refunds',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                ),
                 const SizedBox(height: 2),
                 Text(
                   'Eligible until Aug 24 • Refund: ₹${order.totalAmount.toInt()}',
-                  style: const TextStyle(fontSize: 11, color: AppColors.textMuted),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppColors.textMuted,
+                  ),
                 ),
               ],
             ),
@@ -211,9 +264,18 @@ class _TrackingScreenState extends State<TrackingScreen> {
             style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               side: const BorderSide(color: AppColors.primary),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
             ),
-            child: const Text('Return Item', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.primary)),
+            child: const Text(
+              'Return Item',
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.bold,
+                color: AppColors.primary,
+              ),
+            ),
           ),
         ],
       ),
@@ -229,7 +291,10 @@ class _TrackingScreenState extends State<TrackingScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Return & Refund Status', style: AppTypography.title3(isDark)),
+              Text(
+                'Return & Refund Status',
+                style: AppTypography.title3(isDark),
+              ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
@@ -238,18 +303,65 @@ class _TrackingScreenState extends State<TrackingScreen> {
                 ),
                 child: const Text(
                   'Processing',
-                  style: TextStyle(color: AppColors.success, fontWeight: FontWeight.bold, fontSize: 10),
+                  style: TextStyle(
+                    color: AppColors.success,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 10,
+                  ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 20),
-          _buildStep(icon: Icons.check, title: 'Return Requested', subtitle: 'Reason: ${_selectedReturnReason ?? "Size issue"}', isDone: true, isActive: false, isDark: isDark),
-          _buildStep(icon: Icons.done_all, title: 'Return Approved', subtitle: 'Seller accepted request', isDone: true, isActive: false, isDark: isDark),
-          _buildStep(icon: Icons.schedule, title: 'Pickup Scheduled', subtitle: 'Tomorrow between 10 AM - 1 PM', isDone: true, isActive: true, isDark: isDark),
-          _buildStep(icon: Icons.inventory_2_outlined, title: 'Picked Up', subtitle: 'Courier will verify item tag', isDone: false, isActive: false, isDark: isDark),
-          _buildStep(icon: Icons.currency_rupee, title: 'Refund Initiated', subtitle: 'Direct to original UPI account', isDone: false, isActive: false, isDark: isDark),
-          _buildStep(icon: Icons.task_alt, title: 'Refund Completed', subtitle: '₹1,299 credited to bank', isDone: false, isActive: false, isDark: isDark, isLast: true),
+          _buildStep(
+            icon: Icons.check,
+            title: 'Return Requested',
+            subtitle: 'Reason: ${_selectedReturnReason ?? "Size issue"}',
+            isDone: true,
+            isActive: false,
+            isDark: isDark,
+          ),
+          _buildStep(
+            icon: Icons.done_all,
+            title: 'Return Approved',
+            subtitle: 'Seller accepted request',
+            isDone: true,
+            isActive: false,
+            isDark: isDark,
+          ),
+          _buildStep(
+            icon: Icons.schedule,
+            title: 'Pickup Scheduled',
+            subtitle: 'Tomorrow between 10 AM - 1 PM',
+            isDone: true,
+            isActive: true,
+            isDark: isDark,
+          ),
+          _buildStep(
+            icon: Icons.inventory_2_outlined,
+            title: 'Picked Up',
+            subtitle: 'Courier will verify item tag',
+            isDone: false,
+            isActive: false,
+            isDark: isDark,
+          ),
+          _buildStep(
+            icon: Icons.currency_rupee,
+            title: 'Refund Initiated',
+            subtitle: 'Direct to original UPI account',
+            isDone: false,
+            isActive: false,
+            isDark: isDark,
+          ),
+          _buildStep(
+            icon: Icons.task_alt,
+            title: 'Refund Completed',
+            subtitle: '₹1,299 credited to bank',
+            isDone: false,
+            isActive: false,
+            isDark: isDark,
+            isLast: true,
+          ),
         ],
       ),
     );
@@ -280,14 +392,33 @@ class _TrackingScreenState extends State<TrackingScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Center(
-                  child: Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.grey[300], borderRadius: BorderRadius.circular(2))),
+                  child: Container(
+                    width: 40,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: Colors.grey[300],
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 20),
-                const Text('Request Return & Refund', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+                const Text(
+                  'Request Return & Refund',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
+                ),
                 const SizedBox(height: 6),
-                Text('Eligible for refund of ₹${order.totalAmount.toInt()} back to your UPI account.', style: const TextStyle(fontSize: 12, color: AppColors.textMuted)),
+                Text(
+                  'Eligible for refund of ₹${order.totalAmount.toInt()} back to your UPI account.',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textMuted,
+                  ),
+                ),
                 const SizedBox(height: 16),
-                const Text('Select reason for return:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                const Text(
+                  'Select reason for return:',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                ),
                 const SizedBox(height: 10),
                 ...reasons.map((r) {
                   final isSelected = _selectedReturnReason == r;
@@ -315,7 +446,9 @@ class _TrackingScreenState extends State<TrackingScreen> {
                             Navigator.pop(context);
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
-                                content: Text('Return requested successfully! Pickup scheduled for tomorrow.'),
+                                content: Text(
+                                  'Return requested successfully! Pickup scheduled for tomorrow.',
+                                ),
                                 backgroundColor: Colors.green,
                               ),
                             );
@@ -323,9 +456,17 @@ class _TrackingScreenState extends State<TrackingScreen> {
                         : null,
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
-                    child: const Text('SUBMIT RETURN REQUEST', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                    child: const Text(
+                      'SUBMIT RETURN REQUEST',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -342,11 +483,22 @@ class _TrackingScreenState extends State<TrackingScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Order ID: ${order.id.toUpperCase()}', style: AppTypography.headline(isDark)),
+          Text(
+            'Order ID: ${order.id.toUpperCase()}',
+            style: AppTypography.headline(isDark),
+          ),
           const SizedBox(height: 8),
-          Text('Total: ₹${order.totalAmount.toInt()}', style: AppTypography.title3(isDark).copyWith(color: AppColors.primary)),
+          Text(
+            'Total: ₹${order.totalAmount.toInt()}',
+            style: AppTypography.title3(
+              isDark,
+            ).copyWith(color: AppColors.primary),
+          ),
           const SizedBox(height: 8),
-          Text('${order.items.length} items • Paid via ${order.paymentMethod}', style: AppTypography.caption(isDark)),
+          Text(
+            '${order.items.length} items • Paid via ${order.paymentMethod}',
+            style: AppTypography.caption(isDark),
+          ),
         ],
       ),
     );
@@ -360,17 +512,61 @@ class _TrackingScreenState extends State<TrackingScreen> {
         children: [
           Text('Tracking History', style: AppTypography.title3(isDark)),
           const SizedBox(height: 20),
-          _buildStep(icon: CupertinoIcons.doc_text_fill, title: 'Order Confirmed', subtitle: 'We have received your order', isDone: true, isActive: false, isDark: isDark),
-          _buildStep(icon: CupertinoIcons.cube_box_fill, title: 'Order Packed', subtitle: 'Ready for shipping at Hub', isDone: true, isActive: false, isDark: isDark),
-          _buildStep(icon: CupertinoIcons.airplane, title: 'Shipped', subtitle: 'In transit to local facility', isDone: true, isActive: false, isDark: isDark),
-          _buildStep(icon: CupertinoIcons.car_detailed, title: 'Out for Delivery', subtitle: 'Driver Rahul is nearby (ETA 20 mins)', isDone: true, isActive: true, isDark: isDark),
-          _buildStep(icon: CupertinoIcons.house_fill, title: 'Delivered', subtitle: 'Handover at doorstep', isDone: false, isActive: false, isDark: isDark, isLast: true),
+          _buildStep(
+            icon: CupertinoIcons.doc_text_fill,
+            title: 'Order Confirmed',
+            subtitle: 'We have received your order',
+            isDone: true,
+            isActive: false,
+            isDark: isDark,
+          ),
+          _buildStep(
+            icon: CupertinoIcons.cube_box_fill,
+            title: 'Order Packed',
+            subtitle: 'Ready for shipping at Hub',
+            isDone: true,
+            isActive: false,
+            isDark: isDark,
+          ),
+          _buildStep(
+            icon: CupertinoIcons.airplane,
+            title: 'Shipped',
+            subtitle: 'In transit to local facility',
+            isDone: true,
+            isActive: false,
+            isDark: isDark,
+          ),
+          _buildStep(
+            icon: CupertinoIcons.car_detailed,
+            title: 'Out for Delivery',
+            subtitle: 'Driver Rahul is nearby (ETA 20 mins)',
+            isDone: true,
+            isActive: true,
+            isDark: isDark,
+          ),
+          _buildStep(
+            icon: CupertinoIcons.house_fill,
+            title: 'Delivered',
+            subtitle: 'Handover at doorstep',
+            isDone: false,
+            isActive: false,
+            isDark: isDark,
+            isLast: true,
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildStep({required IconData icon, required String title, required String subtitle, required bool isDone, required bool isActive, required bool isDark, bool isLast = false}) {
+  Widget _buildStep({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required bool isDone,
+    required bool isActive,
+    required bool isDark,
+    bool isLast = false,
+  }) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -380,16 +576,24 @@ class _TrackingScreenState extends State<TrackingScreen> {
               width: 32,
               height: 32,
               decoration: BoxDecoration(
-                color: isDone ? AppColors.primary : (isDark ? AppColors.darkSurface2 : AppColors.surface2),
+                color: isDone
+                    ? AppColors.primary
+                    : (isDark ? AppColors.darkSurface2 : AppColors.surface2),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, size: 16, color: isDone ? Colors.white : AppColors.textMuted),
+              child: Icon(
+                icon,
+                size: 16,
+                color: isDone ? Colors.white : AppColors.textMuted,
+              ),
             ),
             if (!isLast)
               Container(
                 width: 2,
                 height: 40,
-                color: isDone && !isActive ? AppColors.primary : (isDark ? AppColors.darkSurface2 : AppColors.surface2),
+                color: isDone && !isActive
+                    ? AppColors.primary
+                    : (isDark ? AppColors.darkSurface2 : AppColors.surface2),
               ),
           ],
         ),
@@ -402,14 +606,13 @@ class _TrackingScreenState extends State<TrackingScreen> {
                 title,
                 style: AppTypography.headline(isDark).copyWith(
                   fontWeight: isDone ? FontWeight.bold : FontWeight.normal,
-                  color: isDone ? (isDark ? Colors.white : AppColors.textPrimary) : AppColors.textMuted,
+                  color: isDone
+                      ? (isDark ? Colors.white : AppColors.textPrimary)
+                      : AppColors.textMuted,
                 ),
               ),
               const SizedBox(height: 4),
-              Text(
-                subtitle,
-                style: AppTypography.caption(isDark),
-              ),
+              Text(subtitle, style: AppTypography.caption(isDark)),
               const SizedBox(height: 20),
             ],
           ),
@@ -424,14 +627,22 @@ class _TrackingScreenState extends State<TrackingScreen> {
         Expanded(
           child: OutlinedButton.icon(
             onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Support ticket raised. Agent will call you shortly.')));
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text(
+                    'Support ticket raised. Agent will call you shortly.',
+                  ),
+                ),
+              );
             },
             icon: const Icon(Icons.headset_mic_outlined, size: 16),
             label: const Text('Help & Support'),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.textPrimary,
               padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
           ),
         ),
@@ -441,15 +652,25 @@ class _TrackingScreenState extends State<TrackingScreen> {
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => LiveTrackingScreen(orderId: widget.orderId)),
+                MaterialPageRoute(
+                  builder: (_) => LiveTrackingScreen(orderId: widget.orderId),
+                ),
               );
             },
             icon: const Icon(Icons.map_outlined, size: 16, color: Colors.white),
-            label: const Text('Live Map', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            label: const Text(
+              'Live Map',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
           ),
         ),

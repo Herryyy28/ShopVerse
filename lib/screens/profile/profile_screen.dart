@@ -45,10 +45,17 @@ class ProfileScreen extends StatelessWidget {
                     color: AppColors.surface2,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.person_off_outlined, size: 56, color: AppColors.textMuted),
+                  child: const Icon(
+                    Icons.person_off_outlined,
+                    size: 56,
+                    color: AppColors.textMuted,
+                  ),
                 ),
                 const SizedBox(height: 24),
-                const Text('Session Expired', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
+                const Text(
+                  'Session Expired',
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+                ),
                 const SizedBox(height: 8),
                 const Text(
                   'Please login again to access your profile',
@@ -56,7 +63,10 @@ class ProfileScreen extends StatelessWidget {
                   style: TextStyle(color: AppColors.textSecondary, height: 1.5),
                 ),
                 const SizedBox(height: 32),
-                CustomButton(text: 'Go to Login', onPressed: () => authProvider.logout()),
+                CustomButton(
+                  text: 'Go to Login',
+                  onPressed: () => authProvider.logout(),
+                ),
               ],
             ),
           ),
@@ -73,10 +83,13 @@ class ProfileScreen extends StatelessWidget {
 
     final int liveOrdersCount = orderProv.orders.length;
     final int liveWishlistCount = wishlistProv.itemCount;
-    final String liveWalletBalance = '₹${walletProv.balance.toStringAsFixed(0)}';
+    final String liveWalletBalance =
+        '₹${walletProv.balance.toStringAsFixed(0)}';
 
     return Scaffold(
-      backgroundColor: isDark ? AppColors.darkBackground : AppColors.backgroundColor,
+      backgroundColor: isDark
+          ? AppColors.darkBackground
+          : AppColors.backgroundColor,
       body: CustomScrollView(
         physics: const BouncingScrollPhysics(),
         slivers: [
@@ -111,7 +124,9 @@ class ProfileScreen extends StatelessWidget {
                         icon: Icons.settings_outlined,
                         onTap: () => Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (_) => const SettingsScreen()),
+                          MaterialPageRoute(
+                            builder: (_) => const SettingsScreen(),
+                          ),
                         ),
                       ),
                     ],
@@ -197,7 +212,9 @@ class ProfileScreen extends StatelessWidget {
                   iconColor: AppColors.primary,
                   onTap: () => Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => const EditProfileScreen()),
+                    MaterialPageRoute(
+                      builder: (_) => const EditProfileScreen(),
+                    ),
                   ),
                 ),
                 _ThemeToggleItem(),
@@ -208,7 +225,9 @@ class ProfileScreen extends StatelessWidget {
                   iconColor: AppColors.warning,
                   onTap: () => Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => const NotificationsScreen()),
+                    MaterialPageRoute(
+                      builder: (_) => const NotificationsScreen(),
+                    ),
                   ),
                 ),
                 _MenuItem(
@@ -276,7 +295,9 @@ class ProfileScreen extends StatelessWidget {
                   iconColor: Colors.blue,
                   onTap: () => Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (_) => const AvatarPreviewScreen()),
+                    MaterialPageRoute(
+                      builder: (_) => const AvatarPreviewScreen(),
+                    ),
                   ),
                   isLast: true,
                 ),
@@ -297,7 +318,10 @@ class ProfileScreen extends StatelessWidget {
                   label: 'Video Commerce Feed',
                   iconBg: const Color(0xFFFCE4EC),
                   iconColor: Colors.redAccent,
-                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const VideoFeedScreen())),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const VideoFeedScreen()),
+                  ),
                   isLast: true,
                 ),
               ],
@@ -329,7 +353,9 @@ class ProfileScreen extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF2A1A1A) : AppColors.brandRedLight,
+                    color: isDark
+                        ? const Color(0xFF2A1A1A)
+                        : AppColors.brandRedLight,
                     borderRadius: BorderRadius.circular(AppRadius.xl),
                   ),
                   child: Row(
@@ -340,7 +366,11 @@ class ProfileScreen extends StatelessWidget {
                           color: AppColors.brandRed.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(AppRadius.md),
                         ),
-                        child: const Icon(Icons.logout_rounded, color: AppColors.brandRed, size: 20),
+                        child: const Icon(
+                          Icons.logout_rounded,
+                          color: AppColors.brandRed,
+                          size: 20,
+                        ),
                       ),
                       const SizedBox(width: 14),
                       const Expanded(
@@ -353,7 +383,11 @@ class ProfileScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const Icon(Icons.chevron_right_rounded, color: AppColors.brandRed, size: 20),
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        color: AppColors.brandRed,
+                        size: 20,
+                      ),
                     ],
                   ),
                 ),
@@ -386,12 +420,20 @@ class ProfileScreen extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel', style: TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.brandRed,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
             onPressed: () {
               Navigator.pop(ctx);
@@ -399,13 +441,15 @@ class ProfileScreen extends StatelessWidget {
                 auth.logout();
               });
             },
-            child: const Text('Log Out', style: TextStyle(fontWeight: FontWeight.w700)),
+            child: const Text(
+              'Log Out',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
           ),
         ],
       ),
     );
   }
-
 }
 
 // ── Sub-Widgets ────────────────────────────────────────────────────────────────
@@ -443,9 +487,15 @@ class _ProfileHeaderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final String roleLabel = isAdmin ? 'Admin' : (isSeller ? 'Seller' : 'Gold Member');
-    final Color roleBg = isAdmin ? AppColors.blinkitYellowLight : (isSeller ? AppColors.infoLight : AppColors.accentGreenLight);
-    final Color roleColor = isAdmin ? Colors.orange[800]! : (isSeller ? AppColors.info : AppColors.accentGreen);
+    final String roleLabel = isAdmin
+        ? 'Admin'
+        : (isSeller ? 'Seller' : 'Gold Member');
+    final Color roleBg = isAdmin
+        ? AppColors.blinkitYellowLight
+        : (isSeller ? AppColors.infoLight : AppColors.accentGreenLight);
+    final Color roleColor = isAdmin
+        ? Colors.orange[800]!
+        : (isSeller ? AppColors.info : AppColors.accentGreen);
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -473,7 +523,8 @@ class _ProfileHeaderCard extends StatelessWidget {
                 child: CircleAvatar(
                   radius: 34,
                   backgroundImage: NetworkImage(
-                    user.profileImageUrl ?? 'https://ui-avatars.com/api/?name=${user.name}&background=5B61F4&color=fff',
+                    user.profileImageUrl ??
+                        'https://ui-avatars.com/api/?name=${user.name}&background=5B61F4&color=fff',
                   ),
                 ),
               ),
@@ -481,7 +532,10 @@ class _ProfileHeaderCard extends StatelessWidget {
                 bottom: 0,
                 right: 0,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: roleBg,
                     borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -489,7 +543,11 @@ class _ProfileHeaderCard extends StatelessWidget {
                   ),
                   child: Text(
                     roleLabel,
-                    style: TextStyle(fontSize: 8, fontWeight: FontWeight.w800, color: roleColor),
+                    style: TextStyle(
+                      fontSize: 8,
+                      fontWeight: FontWeight.w800,
+                      color: roleColor,
+                    ),
                   ),
                 ),
               ),
@@ -512,12 +570,19 @@ class _ProfileHeaderCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   user.email,
-                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 12.5, fontWeight: FontWeight.w500),
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w500,
+                  ),
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 6),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.primaryLight,
                     borderRadius: BorderRadius.circular(AppRadius.full),
@@ -525,11 +590,21 @@ class _ProfileHeaderCard extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.verified_rounded, size: 12, color: AppColors.primary),
+                      const Icon(
+                        Icons.verified_rounded,
+                        size: 12,
+                        color: AppColors.primary,
+                      ),
                       const SizedBox(width: 4),
                       Text(
-                        isAdmin ? 'Store Manager' : (isSeller ? 'Verified Seller' : 'Gold Member'),
-                        style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.primary),
+                        isAdmin
+                            ? 'Store Manager'
+                            : (isSeller ? 'Verified Seller' : 'Gold Member'),
+                        style: const TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.primary,
+                        ),
                       ),
                     ],
                   ),
@@ -589,7 +664,14 @@ class _StatBox extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 2),
-              Text(label, style: const TextStyle(fontSize: 10.5, color: AppColors.textMuted, fontWeight: FontWeight.w500)),
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 10.5,
+                  color: AppColors.textMuted,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
             ],
           ),
         ),
@@ -602,7 +684,11 @@ class _SectionCard extends StatelessWidget {
   final String label;
   final List<Widget> children;
   final bool isDark;
-  const _SectionCard({required this.label, required this.children, required this.isDark});
+  const _SectionCard({
+    required this.label,
+    required this.children,
+    required this.isDark,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -690,7 +776,7 @@ class _ThemeToggleItem extends StatelessWidget {
       trailing: CupertinoSwitch(
         value: isDark,
         onChanged: (v) => themeProvider.toggleTheme(v),
-        activeColor: CupertinoColors.activeGreen,
+        activeTrackColor: CupertinoColors.activeGreen,
       ),
     );
   }
@@ -699,21 +785,41 @@ class _ThemeToggleItem extends StatelessWidget {
 class _RoleDashboardCard extends StatelessWidget {
   final bool isAdmin, isDark;
   final String vendorId;
-  const _RoleDashboardCard({required this.isAdmin, required this.isDark, required this.vendorId});
+  const _RoleDashboardCard({
+    required this.isAdmin,
+    required this.isDark,
+    required this.vendorId,
+  });
 
   @override
   Widget build(BuildContext context) {
     final gradient = isAdmin
-        ? const LinearGradient(colors: [Color(0xFFFF8C00), Color(0xFFFF4500)], begin: Alignment.topLeft, end: Alignment.bottomRight)
-        : const LinearGradient(colors: [Color(0xFF3B82F6), Color(0xFF6366F1)], begin: Alignment.topLeft, end: Alignment.bottomRight);
+        ? const LinearGradient(
+            colors: [Color(0xFFFF8C00), Color(0xFFFF4500)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          )
+        : const LinearGradient(
+            colors: [Color(0xFF3B82F6), Color(0xFF6366F1)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          );
     final label = isAdmin ? 'Admin Dashboard' : 'Seller Dashboard';
-    final sub = isAdmin ? 'Manage store, users & analytics' : 'Manage listings, orders & sales';
-    final icon = isAdmin ? Icons.admin_panel_settings_rounded : Icons.storefront_rounded;
+    final sub = isAdmin
+        ? 'Manage store, users & analytics'
+        : 'Manage listings, orders & sales';
+    final icon = isAdmin
+        ? Icons.admin_panel_settings_rounded
+        : Icons.storefront_rounded;
 
     return GestureDetector(
       onTap: () => Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => isAdmin ? const AdminDashboard() : AdminDashboard(vendorId: vendorId)),
+        MaterialPageRoute(
+          builder: (_) => isAdmin
+              ? const AdminDashboard()
+              : AdminDashboard(vendorId: vendorId),
+        ),
       ),
       child: Container(
         padding: const EdgeInsets.all(18),
@@ -722,7 +828,9 @@ class _RoleDashboardCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadius.xl),
           boxShadow: [
             BoxShadow(
-              color: (isAdmin ? Colors.orange : AppColors.primary).withValues(alpha: 0.35),
+              color: (isAdmin ? Colors.orange : AppColors.primary).withValues(
+                alpha: 0.35,
+              ),
               blurRadius: 16,
               offset: const Offset(0, 6),
             ),
@@ -743,9 +851,19 @@ class _RoleDashboardCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15)),
+                  Text(
+                    label,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 15,
+                    ),
+                  ),
                   const SizedBox(height: 2),
-                  Text(sub, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                  Text(
+                    sub,
+                    style: const TextStyle(color: Colors.white70, fontSize: 12),
+                  ),
                 ],
               ),
             ),
@@ -755,7 +873,11 @@ class _RoleDashboardCard extends StatelessWidget {
                 color: Colors.white.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 16),
+              child: const Icon(
+                Icons.arrow_forward_rounded,
+                color: Colors.white,
+                size: 16,
+              ),
             ),
           ],
         ),

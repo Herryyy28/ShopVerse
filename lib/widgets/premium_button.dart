@@ -5,13 +5,7 @@ import 'package:shopverse/core/theme/app_typography.dart';
 import 'package:shopverse/core/theme/app_radius.dart';
 import 'package:shopverse/core/theme/app_motion.dart';
 
-enum PremiumButtonVariant {
-  primary,
-  secondary,
-  destructive,
-  text,
-  tonal,
-}
+enum PremiumButtonVariant { primary, secondary, destructive, text, tonal }
 
 class PremiumButton extends StatefulWidget {
   final String text;
@@ -35,7 +29,8 @@ class PremiumButton extends StatefulWidget {
   State<PremiumButton> createState() => _PremiumButtonState();
 }
 
-class _PremiumButtonState extends State<PremiumButton> with SingleTickerProviderStateMixin {
+class _PremiumButtonState extends State<PremiumButton>
+    with SingleTickerProviderStateMixin {
   bool _isPressed = false;
 
   void _handleTapDown(TapDownDetails details) {
@@ -60,25 +55,27 @@ class _PremiumButtonState extends State<PremiumButton> with SingleTickerProvider
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    
+
     Color backgroundColor;
     Color textColor;
-    
+
     switch (widget.variant) {
       case PremiumButtonVariant.primary:
         backgroundColor = AppColors.primary;
         textColor = Colors.white;
         break;
       case PremiumButtonVariant.secondary:
-        backgroundColor = isDark ? AppColors.darkSurfaceElevated : AppColors.surfaceElevated;
+        backgroundColor = isDark
+            ? AppColors.darkSurfaceElevated
+            : AppColors.surfaceElevated;
         textColor = isDark ? AppColors.darkTextPrimary : AppColors.textPrimary;
         break;
       case PremiumButtonVariant.tonal:
-        backgroundColor = AppColors.primary.withOpacity(0.15);
+        backgroundColor = AppColors.primary.withValues(alpha: 0.15);
         textColor = AppColors.primary;
         break;
       case PremiumButtonVariant.destructive:
-        backgroundColor = AppColors.error.withOpacity(0.15);
+        backgroundColor = AppColors.error.withValues(alpha: 0.15);
         textColor = AppColors.error;
         break;
       case PremiumButtonVariant.text:
@@ -88,8 +85,12 @@ class _PremiumButtonState extends State<PremiumButton> with SingleTickerProvider
     }
 
     if (widget.onPressed == null) {
-      backgroundColor = isDark ? AppColors.darkSurfaceElevated : AppColors.surfaceElevated;
-      textColor = isDark ? AppColors.darkTextSecondary : AppColors.textSecondary;
+      backgroundColor = isDark
+          ? AppColors.darkSurfaceElevated
+          : AppColors.surfaceElevated;
+      textColor = isDark
+          ? AppColors.darkTextSecondary
+          : AppColors.textSecondary;
     }
 
     final child = Row(
@@ -99,10 +100,7 @@ class _PremiumButtonState extends State<PremiumButton> with SingleTickerProvider
         if (widget.isLoading)
           Padding(
             padding: const EdgeInsets.only(right: 8.0),
-            child: CupertinoActivityIndicator(
-              color: textColor,
-              radius: 9,
-            ),
+            child: CupertinoActivityIndicator(color: textColor, radius: 9),
           )
         else if (widget.icon != null)
           Padding(
@@ -111,9 +109,7 @@ class _PremiumButtonState extends State<PremiumButton> with SingleTickerProvider
           ),
         Text(
           widget.text,
-          style: AppTypography.headline(isDark).copyWith(
-            color: textColor,
-          ),
+          style: AppTypography.headline(isDark).copyWith(color: textColor),
         ),
       ],
     );

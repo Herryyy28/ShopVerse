@@ -9,7 +9,6 @@ import 'package:shopverse/providers/coupon_provider.dart';
 import 'package:shopverse/models/product.dart';
 import 'package:shopverse/core/theme/app_colors.dart';
 import 'package:shopverse/screens/checkout/coupons_screen.dart';
-import 'package:shopverse/services/cart_intelligence_service.dart';
 
 class CartScreen extends StatelessWidget {
   const CartScreen({super.key});
@@ -35,14 +34,26 @@ class CartScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _buildDeliveryBanner(),
-                      _buildSectionLabel('YOUR ITEMS', Icons.shopping_bag_outlined, cart.itemCount),
+                      _buildSectionLabel(
+                        'YOUR ITEMS',
+                        Icons.shopping_bag_outlined,
+                        cart.itemCount,
+                      ),
                       _buildCartItemsList(cartItems, cart),
                       _buildFreeDeliveryProgress(cart),
                       _buildSmartCartCard(cart),
-                      _buildSectionLabel('FREQUENTLY BOUGHT', Icons.stars_outlined, null),
+                      _buildSectionLabel(
+                        'FREQUENTLY BOUGHT',
+                        Icons.stars_outlined,
+                        null,
+                      ),
                       _buildFrequentlyBoughtTogether(),
                       _buildCouponBanner(),
-                      _buildSectionLabel('BILL SUMMARY', Icons.receipt_long_outlined, null),
+                      _buildSectionLabel(
+                        'BILL SUMMARY',
+                        Icons.receipt_long_outlined,
+                        null,
+                      ),
                       _buildBillDetails(cart),
                     ],
                   ),
@@ -70,7 +81,11 @@ class CartScreen extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
         ),
         child: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18, color: AppColors.textPrimary),
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            size: 18,
+            color: AppColors.textPrimary,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -88,7 +103,10 @@ class CartScreen extends StatelessWidget {
           if (cart.itemCount > 0)
             Text(
               '${cart.itemCount} ${cart.itemCount == 1 ? "item" : "items"}',
-              style: GoogleFonts.inter(fontSize: 12, color: AppColors.textMuted),
+              style: GoogleFonts.inter(
+                fontSize: 12,
+                color: AppColors.textMuted,
+              ),
             ),
         ],
       ),
@@ -101,7 +119,11 @@ class CartScreen extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
             ),
             child: IconButton(
-              icon: const Icon(Icons.delete_outline_rounded, color: AppColors.textPrimary, size: 20),
+              icon: const Icon(
+                Icons.delete_outline_rounded,
+                color: AppColors.textPrimary,
+                size: 20,
+              ),
               onPressed: () => cart.clear(),
               tooltip: 'Clear cart',
             ),
@@ -133,7 +155,11 @@ class CartScreen extends StatelessWidget {
                   color: Colors.white.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.bolt_rounded, color: Colors.white, size: 22),
+                child: const Icon(
+                  Icons.bolt_rounded,
+                  color: Colors.white,
+                  size: 22,
+                ),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -151,7 +177,10 @@ class CartScreen extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       '${address.label} · ${address.addressLine}',
-                      style: GoogleFonts.inter(color: Colors.white70, fontSize: 12),
+                      style: GoogleFonts.inter(
+                        color: Colors.white70,
+                        fontSize: 12,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -161,14 +190,21 @@ class CartScreen extends StatelessWidget {
               GestureDetector(
                 onTap: () {},
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.2),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
                     'Change',
-                    style: GoogleFonts.inter(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+                    style: GoogleFonts.inter(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                    ),
                   ),
                 ),
               ),
@@ -205,7 +241,11 @@ class CartScreen extends StatelessWidget {
               ),
               child: Text(
                 '$count',
-                style: GoogleFonts.inter(color: _primary, fontWeight: FontWeight.bold, fontSize: 10),
+                style: GoogleFonts.inter(
+                  color: _primary,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 10,
+                ),
               ),
             ),
           ],
@@ -226,7 +266,11 @@ class CartScreen extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 12, offset: const Offset(0, 4)),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
         ],
       ),
       child: Column(
@@ -234,7 +278,11 @@ class CartScreen extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.local_shipping_outlined, size: 16, color: AppColors.accentGreen),
+              const Icon(
+                Icons.local_shipping_outlined,
+                size: 16,
+                color: AppColors.accentGreen,
+              ),
               const SizedBox(width: 6),
               Text(
                 progress >= 1.0
@@ -243,7 +291,9 @@ class CartScreen extends StatelessWidget {
                 style: GoogleFonts.inter(
                   fontWeight: FontWeight.w600,
                   fontSize: 12,
-                  color: progress >= 1.0 ? AppColors.accentGreen : AppColors.textPrimary,
+                  color: progress >= 1.0
+                      ? AppColors.accentGreen
+                      : AppColors.textPrimary,
                 ),
               ),
             ],
@@ -255,7 +305,9 @@ class CartScreen extends StatelessWidget {
               value: progress,
               minHeight: 6,
               backgroundColor: _bg,
-              valueColor: const AlwaysStoppedAnimation<Color>(AppColors.accentGreen),
+              valueColor: const AlwaysStoppedAnimation<Color>(
+                AppColors.accentGreen,
+              ),
             ),
           ),
         ],
@@ -266,7 +318,9 @@ class CartScreen extends StatelessWidget {
   Widget _buildSmartCartCard(CartProvider cart) {
     final double subtotal = cart.totalAmount;
     const double couponSaving = 200.0;
-    final double optimizedTotal = subtotal > 2000 ? (subtotal - couponSaving) : subtotal;
+    final double optimizedTotal = subtotal > 2000
+        ? (subtotal - couponSaving)
+        : subtotal;
 
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
@@ -291,7 +345,11 @@ class CartScreen extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.auto_awesome, color: AppColors.primary, size: 16),
+                  const Icon(
+                    Icons.auto_awesome,
+                    color: AppColors.primary,
+                    size: 16,
+                  ),
                   const SizedBox(width: 6),
                   Text(
                     'SMART CART',
@@ -313,7 +371,11 @@ class CartScreen extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.check_circle, color: AppColors.success, size: 12),
+                    const Icon(
+                      Icons.check_circle,
+                      color: AppColors.success,
+                      size: 12,
+                    ),
                     const SizedBox(width: 4),
                     Text(
                       'Cart Health: Good Value',
@@ -329,10 +391,19 @@ class CartScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          _buildSmartBullet('✓ Free delivery unlocked on this order', AppColors.success),
-          _buildSmartBullet('✓ All selected items are 100% compatible', AppColors.success),
+          _buildSmartBullet(
+            '✓ Free delivery unlocked on this order',
+            AppColors.success,
+          ),
+          _buildSmartBullet(
+            '✓ All selected items are 100% compatible',
+            AppColors.success,
+          ),
           if (subtotal > 2000)
-            _buildSmartBullet('💰 Best coupon available saves ₹200', AppColors.primary),
+            _buildSmartBullet(
+              '💰 Best coupon available saves ₹200',
+              AppColors.primary,
+            ),
           const Divider(height: 20),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -342,18 +413,28 @@ class CartScreen extends StatelessWidget {
                 children: [
                   Text(
                     'Before optimization: ₹${subtotal.toInt()}',
-                    style: GoogleFonts.inter(color: AppColors.textMuted, fontSize: 11),
+                    style: GoogleFonts.inter(
+                      color: AppColors.textMuted,
+                      fontSize: 11,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     'After optimization: ₹${optimizedTotal.toInt()}',
-                    style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 12, color: AppColors.textPrimary),
+                    style: GoogleFonts.inter(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                      color: AppColors.textPrimary,
+                    ),
                   ),
                 ],
               ),
               if (subtotal > 2000)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.accentGreen.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(8),
@@ -379,7 +460,11 @@ class CartScreen extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 4),
       child: Text(
         text,
-        style: GoogleFonts.inter(fontSize: 12, color: AppColors.textSecondary, fontWeight: FontWeight.w500),
+        style: GoogleFonts.inter(
+          fontSize: 12,
+          color: AppColors.textSecondary,
+          fontWeight: FontWeight.w500,
+        ),
       ),
     );
   }
@@ -391,14 +476,19 @@ class CartScreen extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 15, offset: const Offset(0, 4)),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 15,
+            offset: const Offset(0, 4),
+          ),
         ],
       ),
       child: ListView.separated(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         itemCount: cartItems.length,
-        separatorBuilder: (context, index) => Divider(height: 1, color: Colors.grey[100], indent: 80),
+        separatorBuilder: (context, index) =>
+            Divider(height: 1, color: Colors.grey[100], indent: 80),
         itemBuilder: (context, index) {
           final item = cartItems[index];
           final saving = item.product.oldPrice > item.product.price
@@ -426,9 +516,15 @@ class CartScreen extends StatelessWidget {
                         imageUrl: item.product.imageUrl,
                         fit: BoxFit.contain,
                         placeholder: (_, _) => const Center(
-                          child: CircularProgressIndicator(strokeWidth: 2, color: _primary),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: _primary,
+                          ),
                         ),
-                        errorWidget: (_, _, _) => const Icon(Icons.image_outlined, color: Colors.grey),
+                        errorWidget: (_, _, _) => const Icon(
+                          Icons.image_outlined,
+                          color: Colors.grey,
+                        ),
                       ),
                     ),
                   ),
@@ -441,18 +537,32 @@ class CartScreen extends StatelessWidget {
                     children: [
                       Text(
                         item.product.name,
-                        style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 14, color: AppColors.textPrimary),
+                        style: GoogleFonts.inter(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                          color: AppColors.textPrimary,
+                        ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 3),
-                      Text(item.product.unit, style: GoogleFonts.inter(color: AppColors.textMuted, fontSize: 12)),
+                      Text(
+                        item.product.unit,
+                        style: GoogleFonts.inter(
+                          color: AppColors.textMuted,
+                          fontSize: 12,
+                        ),
+                      ),
                       const SizedBox(height: 8),
                       Row(
                         children: [
                           Text(
                             '₹${item.product.price.toInt()}',
-                            style: GoogleFonts.inter(fontWeight: FontWeight.w900, fontSize: 15, color: AppColors.textPrimary),
+                            style: GoogleFonts.inter(
+                              fontWeight: FontWeight.w900,
+                              fontSize: 15,
+                              color: AppColors.textPrimary,
+                            ),
                           ),
                           if (item.product.oldPrice > item.product.price) ...[
                             const SizedBox(width: 6),
@@ -468,14 +578,23 @@ class CartScreen extends StatelessWidget {
                           if (saving > 0) ...[
                             const SizedBox(width: 6),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 2,
+                              ),
                               decoration: BoxDecoration(
-                                color: AppColors.accentGreen.withValues(alpha: 0.1),
+                                color: AppColors.accentGreen.withValues(
+                                  alpha: 0.1,
+                                ),
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Text(
                                 'Save ₹${saving.toInt()}',
-                                style: GoogleFonts.inter(color: AppColors.accentGreen, fontWeight: FontWeight.bold, fontSize: 9),
+                                style: GoogleFonts.inter(
+                                  color: AppColors.accentGreen,
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 9,
+                                ),
                               ),
                             ),
                           ],
@@ -486,7 +605,11 @@ class CartScreen extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 // Qty stepper
-                _CartQtySelector(product: item.product, quantity: item.quantity, cart: cart),
+                _CartQtySelector(
+                  product: item.product,
+                  quantity: item.quantity,
+                  cart: cart,
+                ),
               ],
             ),
           );
@@ -514,15 +637,21 @@ class CartScreen extends StatelessWidget {
             margin: const EdgeInsets.fromLTRB(16, 12, 16, 0),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             decoration: BoxDecoration(
-              color: appliedCoupon != null ? Colors.green.withValues(alpha: 0.05) : Colors.white,
+              color: appliedCoupon != null
+                  ? Colors.green.withValues(alpha: 0.05)
+                  : Colors.white,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: appliedCoupon != null
-                  ? Colors.green.withValues(alpha: 0.3)
-                  : _primary.withValues(alpha: 0.15),
+                    ? Colors.green.withValues(alpha: 0.3)
+                    : _primary.withValues(alpha: 0.15),
               ),
               boxShadow: [
-                BoxShadow(color: Colors.black.withValues(alpha: 0.03), blurRadius: 10, offset: const Offset(0, 3)),
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.03),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
               ],
             ),
             child: Row(
@@ -531,12 +660,14 @@ class CartScreen extends StatelessWidget {
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     color: appliedCoupon != null
-                      ? Colors.green.withValues(alpha: 0.1)
-                      : _primary.withValues(alpha: 0.1),
+                        ? Colors.green.withValues(alpha: 0.1)
+                        : _primary.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Icon(
-                    appliedCoupon != null ? Icons.check_circle : Icons.confirmation_number_outlined,
+                    appliedCoupon != null
+                        ? Icons.check_circle
+                        : Icons.confirmation_number_outlined,
                     color: appliedCoupon != null ? Colors.green : _primary,
                     size: 18,
                   ),
@@ -548,21 +679,25 @@ class CartScreen extends StatelessWidget {
                     children: [
                       Text(
                         appliedCoupon != null
-                          ? '${appliedCoupon.code} Applied!'
-                          : 'Apply Coupon',
+                            ? '${appliedCoupon.code} Applied!'
+                            : 'Apply Coupon',
                         style: GoogleFonts.inter(
                           fontWeight: FontWeight.bold,
                           fontSize: 14,
-                          color: appliedCoupon != null ? Colors.green : AppColors.textPrimary,
+                          color: appliedCoupon != null
+                              ? Colors.green
+                              : AppColors.textPrimary,
                         ),
                       ),
                       Text(
                         appliedCoupon != null
-                          ? 'You save ₹${discount.toInt()} on this order'
-                          : 'Save more with promo codes',
+                            ? 'You save ₹${discount.toInt()} on this order'
+                            : 'Save more with promo codes',
                         style: GoogleFonts.inter(
                           fontSize: 11,
-                          color: appliedCoupon != null ? Colors.green : AppColors.textMuted,
+                          color: appliedCoupon != null
+                              ? Colors.green
+                              : AppColors.textMuted,
                         ),
                       ),
                     ],
@@ -574,7 +709,11 @@ class CartScreen extends StatelessWidget {
                     child: const Icon(Icons.close, size: 18, color: Colors.red),
                   )
                 else
-                  const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppColors.textMuted),
+                  const Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 14,
+                    color: AppColors.textMuted,
+                  ),
               ],
             ),
           ),
@@ -585,9 +724,24 @@ class CartScreen extends StatelessWidget {
 
   Widget _buildFrequentlyBoughtTogether() {
     final suggestions = [
-      {'name': 'Noise-Cancel Buds', 'price': 89, 'img': 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400'},
-      {'name': 'Premium Case', 'price': 25, 'img': 'https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=400'},
-      {'name': 'Cable & Charger', 'price': 19, 'img': 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400'},
+      {
+        'name': 'Noise-Cancel Buds',
+        'price': 89,
+        'img':
+            'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400',
+      },
+      {
+        'name': 'Premium Case',
+        'price': 25,
+        'img':
+            'https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=400',
+      },
+      {
+        'name': 'Cable & Charger',
+        'price': 19,
+        'img':
+            'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400',
+      },
     ];
 
     return SizedBox(
@@ -605,14 +759,20 @@ class CartScreen extends StatelessWidget {
               color: Colors.white,
               borderRadius: BorderRadius.circular(18),
               boxShadow: [
-                BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 12, offset: const Offset(0, 4)),
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.04),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
               ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 ClipRRect(
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(18),
+                  ),
                   child: Container(
                     height: 110,
                     color: _bg,
@@ -621,7 +781,10 @@ class CartScreen extends StatelessWidget {
                         imageUrl: s['img']! as String,
                         height: 90,
                         fit: BoxFit.contain,
-                        placeholder: (_, _) => const CircularProgressIndicator(strokeWidth: 2, color: _primary),
+                        placeholder: (_, _) => const CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: _primary,
+                        ),
                       ),
                     ),
                   ),
@@ -631,16 +794,44 @@ class CartScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(s['name']! as String, style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 11), maxLines: 1, overflow: TextOverflow.ellipsis),
+                      Text(
+                        s['name']! as String,
+                        style: GoogleFonts.inter(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 11,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                       const SizedBox(height: 4),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('₹${s['price']}', style: GoogleFonts.inter(fontWeight: FontWeight.w900, fontSize: 13, color: _primary)),
+                          Text(
+                            '₹${s['price']}',
+                            style: GoogleFonts.inter(
+                              fontWeight: FontWeight.w900,
+                              fontSize: 13,
+                              color: _primary,
+                            ),
+                          ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                            decoration: BoxDecoration(gradient: AppColors.primaryGradient, borderRadius: BorderRadius.circular(8)),
-                            child: Text('+ ADD', style: GoogleFonts.inter(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 9)),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              gradient: AppColors.primaryGradient,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              '+ ADD',
+                              style: GoogleFonts.inter(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 9,
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -658,90 +849,144 @@ class CartScreen extends StatelessWidget {
   Widget _buildBillDetails(CartProvider cart) {
     return Consumer<CouponProvider>(
       builder: (context, couponProv, _) {
-    final itemTotal = cart.totalAmount;
-    const deliveryFee = 25.0;
-    const handlingFee = 5.0;
-    final couponDiscount = couponProv.getDiscount(itemTotal);
-    final total = itemTotal + deliveryFee + handlingFee - couponDiscount;
+        final itemTotal = cart.totalAmount;
+        const deliveryFee = 25.0;
+        const handlingFee = 5.0;
+        final couponDiscount = couponProv.getDiscount(itemTotal);
+        final total = itemTotal + deliveryFee + handlingFee - couponDiscount;
 
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 15, offset: const Offset(0, 4)),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _billRow('Item Total', '₹${itemTotal.toStringAsFixed(2)}'),
-          _billRow('Delivery Fee', '₹${deliveryFee.toStringAsFixed(2)}', iconData: Icons.local_shipping_outlined),
-          _billRow('Handling Charge', '₹${handlingFee.toStringAsFixed(2)}', iconData: Icons.handshake_outlined),
-          if (couponDiscount > 0)
-            _billRow('Coupon Discount', '-₹${couponDiscount.toStringAsFixed(2)}', isGreen: true, iconData: Icons.confirmation_number_outlined),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 14),
-            child: Divider(color: Colors.grey[100], thickness: 1.5),
-          ),
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [_primary.withValues(alpha: 0.06), _primary.withValues(alpha: 0.02)],
+        return Container(
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.04),
+                blurRadius: 15,
+                offset: const Offset(0, 4),
               ),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text('Grand Total', style: GoogleFonts.inter(fontWeight: FontWeight.bold, fontSize: 16, color: AppColors.textPrimary)),
-                Text(
-                  '₹${total.toStringAsFixed(2)}',
-                  style: GoogleFonts.inter(fontWeight: FontWeight.w900, fontSize: 22, color: _primary),
-                ),
-              ],
-            ),
+            ],
           ),
-          const SizedBox(height: 12),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.symmetric(vertical: 10),
-            decoration: BoxDecoration(
-              color: AppColors.accentGreen.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.savings_outlined, size: 14, color: AppColors.accentGreen),
-                const SizedBox(width: 6),
-                Text(
-                  'You save ₹5.00 with free delivery promo',
-                  style: GoogleFonts.inter(color: AppColors.accentGreen, fontWeight: FontWeight.bold, fontSize: 11),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _billRow('Item Total', '₹${itemTotal.toStringAsFixed(2)}'),
+              _billRow(
+                'Delivery Fee',
+                '₹${deliveryFee.toStringAsFixed(2)}',
+                iconData: Icons.local_shipping_outlined,
+              ),
+              _billRow(
+                'Handling Charge',
+                '₹${handlingFee.toStringAsFixed(2)}',
+                iconData: Icons.handshake_outlined,
+              ),
+              if (couponDiscount > 0)
+                _billRow(
+                  'Coupon Discount',
+                  '-₹${couponDiscount.toStringAsFixed(2)}',
+                  isGreen: true,
+                  iconData: Icons.confirmation_number_outlined,
                 ),
-              ],
-            ),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                child: Divider(color: Colors.grey[100], thickness: 1.5),
+              ),
+              Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      _primary.withValues(alpha: 0.06),
+                      _primary.withValues(alpha: 0.02),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Grand Total',
+                      style: GoogleFonts.inter(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    Text(
+                      '₹${total.toStringAsFixed(2)}',
+                      style: GoogleFonts.inter(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 22,
+                        color: _primary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                decoration: BoxDecoration(
+                  color: AppColors.accentGreen.withValues(alpha: 0.08),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(
+                      Icons.savings_outlined,
+                      size: 14,
+                      color: AppColors.accentGreen,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      'You save ₹5.00 with free delivery promo',
+                      style: GoogleFonts.inter(
+                        color: AppColors.accentGreen,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
-    );
+        );
       },
     );
   }
 
-  Widget _billRow(String label, String value, {bool isGreen = false, IconData? iconData}) {
+  Widget _billRow(
+    String label,
+    String value, {
+    bool isGreen = false,
+    IconData? iconData,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
         children: [
           if (iconData != null) ...[
-            Icon(iconData, size: 14, color: isGreen ? AppColors.accentGreen : AppColors.textMuted),
+            Icon(
+              iconData,
+              size: 14,
+              color: isGreen ? AppColors.accentGreen : AppColors.textMuted,
+            ),
             const SizedBox(width: 6),
           ],
-          Text(label, style: GoogleFonts.inter(color: isGreen ? AppColors.accentGreen : AppColors.textMuted, fontSize: 13)),
+          Text(
+            label,
+            style: GoogleFonts.inter(
+              color: isGreen ? AppColors.accentGreen : AppColors.textMuted,
+              fontSize: 13,
+            ),
+          ),
           const Spacer(),
           Text(
             value,
@@ -770,18 +1015,30 @@ class CartScreen extends StatelessWidget {
                 color: _primary.withValues(alpha: 0.08),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.shopping_bag_outlined, size: 56, color: _primary),
+              child: const Icon(
+                Icons.shopping_bag_outlined,
+                size: 56,
+                color: _primary,
+              ),
             ),
             const SizedBox(height: 24),
             Text(
               'Your cart is empty',
-              style: GoogleFonts.inter(fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.textPrimary),
+              style: GoogleFonts.inter(
+                fontSize: 22,
+                fontWeight: FontWeight.w900,
+                color: AppColors.textPrimary,
+              ),
             ),
             const SizedBox(height: 10),
             Text(
               'Looks like you haven\'t added\nanything yet. Let\'s change that!',
               textAlign: TextAlign.center,
-              style: GoogleFonts.inter(color: AppColors.textMuted, fontSize: 14, height: 1.6),
+              style: GoogleFonts.inter(
+                color: AppColors.textMuted,
+                fontSize: 14,
+                height: 1.6,
+              ),
             ),
             const SizedBox(height: 32),
             SizedBox(
@@ -793,7 +1050,9 @@ class CartScreen extends StatelessWidget {
                   backgroundColor: Colors.transparent,
                   shadowColor: Colors.transparent,
                   padding: EdgeInsets.zero,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
                 ),
                 child: Ink(
                   decoration: BoxDecoration(
@@ -804,7 +1063,11 @@ class CartScreen extends StatelessWidget {
                     alignment: Alignment.center,
                     child: Text(
                       'Browse Products',
-                      style: GoogleFonts.inter(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15),
+                      style: GoogleFonts.inter(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                      ),
                     ),
                   ),
                 ),
@@ -825,7 +1088,11 @@ class CartScreen extends StatelessWidget {
         color: Colors.white,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         boxShadow: [
-          BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 20, offset: const Offset(0, -5)),
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 20,
+            offset: const Offset(0, -5),
+          ),
         ],
       ),
       child: Row(
@@ -834,16 +1101,30 @@ class CartScreen extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Total', style: GoogleFonts.inter(fontSize: 11, color: AppColors.textMuted)),
+              Text(
+                'Total',
+                style: GoogleFonts.inter(
+                  fontSize: 11,
+                  color: AppColors.textMuted,
+                ),
+              ),
               Text(
                 '₹${total.toInt()}',
-                style: GoogleFonts.inter(fontWeight: FontWeight.w900, fontSize: 22, color: AppColors.textPrimary),
+                style: GoogleFonts.inter(
+                  fontWeight: FontWeight.w900,
+                  fontSize: 22,
+                  color: AppColors.textPrimary,
+                ),
               ),
               GestureDetector(
                 onTap: () {},
                 child: Text(
                   'View bill details',
-                  style: GoogleFonts.inter(color: _primary, fontWeight: FontWeight.bold, fontSize: 10),
+                  style: GoogleFonts.inter(
+                    color: _primary,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 10,
+                  ),
                 ),
               ),
             ],
@@ -861,7 +1142,9 @@ class CartScreen extends StatelessWidget {
                   backgroundColor: Colors.transparent,
                   shadowColor: Colors.transparent,
                   padding: EdgeInsets.zero,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                 ),
                 child: Ink(
                   decoration: BoxDecoration(
@@ -873,14 +1156,26 @@ class CartScreen extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.lock_outline_rounded, size: 16, color: Colors.white),
+                        const Icon(
+                          Icons.lock_outline_rounded,
+                          size: 16,
+                          color: Colors.white,
+                        ),
                         const SizedBox(width: 8),
                         Text(
                           'Proceed to Pay',
-                          style: GoogleFonts.inter(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
+                          style: GoogleFonts.inter(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
                         ),
                         const SizedBox(width: 4),
-                        const Icon(Icons.arrow_forward_ios_rounded, size: 13, color: Colors.white),
+                        const Icon(
+                          Icons.arrow_forward_ios_rounded,
+                          size: 13,
+                          color: Colors.white,
+                        ),
                       ],
                     ),
                   ),
@@ -900,7 +1195,11 @@ class _CartQtySelector extends StatelessWidget {
   final int quantity;
   final CartProvider cart;
 
-  const _CartQtySelector({required this.product, required this.quantity, required this.cart});
+  const _CartQtySelector({
+    required this.product,
+    required this.quantity,
+    required this.cart,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -923,7 +1222,11 @@ class _CartQtySelector extends StatelessWidget {
             onTap: () => cart.removeSingleItem(product.id),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              child: const Icon(Icons.remove_rounded, color: Colors.white, size: 16),
+              child: const Icon(
+                Icons.remove_rounded,
+                color: Colors.white,
+                size: 16,
+              ),
             ),
           ),
           Container(
@@ -931,14 +1234,22 @@ class _CartQtySelector extends StatelessWidget {
             alignment: Alignment.center,
             child: Text(
               '$quantity',
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 14),
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w900,
+                fontSize: 14,
+              ),
             ),
           ),
           GestureDetector(
             onTap: () => cart.addItem(product),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              child: const Icon(Icons.add_rounded, color: Colors.white, size: 16),
+              child: const Icon(
+                Icons.add_rounded,
+                color: Colors.white,
+                size: 16,
+              ),
             ),
           ),
         ],

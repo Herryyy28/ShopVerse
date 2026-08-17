@@ -27,47 +27,58 @@ class CartDrawer extends StatelessWidget {
       }
     }
     double savings = totalOldPrice - cartProv.totalAmount;
-    
+
     const double freeDeliveryThreshold = 1500.0;
-    double remainingForFreeDelivery = freeDeliveryThreshold - cartProv.totalAmount;
-    double progress = (cartProv.totalAmount / freeDeliveryThreshold).clamp(0.0, 1.0);
+    double remainingForFreeDelivery =
+        freeDeliveryThreshold - cartProv.totalAmount;
+    double progress = (cartProv.totalAmount / freeDeliveryThreshold).clamp(
+      0.0,
+      1.0,
+    );
 
     return Drawer(
-      width: MediaQuery.of(context).size.width > 500 ? 400 : MediaQuery.of(context).size.width * 0.85,
+      width: MediaQuery.of(context).size.width > 500
+          ? 400
+          : MediaQuery.of(context).size.width * 0.85,
       backgroundColor: isDark ? const Color(0xFF1E1E2F) : Colors.white,
       child: SafeArea(
         child: Column(
           children: [
-          // Drawer Header
-          Padding(
-            padding: const EdgeInsets.all(20.0),
-            child: Row(
-              children: [
-                const Icon(Icons.shopping_bag_outlined, color: AppColors.primary),
-                const SizedBox(width: 8),
-                Text(
-                  'Shopping Bag',
-                  style: AppTypography.title2(isDark),
-                ),
-                const Spacer(),
-                Container(
-                  decoration: BoxDecoration(
-                    color: isDark ? AppColors.darkSurface2 : AppColors.surface2,
-                    shape: BoxShape.circle,
+            // Drawer Header
+            Padding(
+              padding: const EdgeInsets.all(20.0),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.shopping_bag_outlined,
+                    color: AppColors.primary,
                   ),
-                  child: IconButton(
-                    icon: const Icon(Icons.close, size: 16),
-                    onPressed: () => Navigator.pop(context),
+                  const SizedBox(width: 8),
+                  Text('Shopping Bag', style: AppTypography.title2(isDark)),
+                  const Spacer(),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? AppColors.darkSurface2
+                          : AppColors.surface2,
+                      shape: BoxShape.circle,
+                    ),
+                    child: IconButton(
+                      icon: const Icon(Icons.close, size: 16),
+                      onPressed: () => Navigator.pop(context),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-            
+
             // Free Delivery Progress
             if (items.isNotEmpty)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 12,
+                ),
                 color: isDark ? AppColors.darkSurface2 : AppColors.surface2,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -75,9 +86,13 @@ class CartDrawer extends StatelessWidget {
                     Row(
                       children: [
                         Icon(
-                          remainingForFreeDelivery <= 0 ? Icons.local_shipping : Icons.local_shipping_outlined,
+                          remainingForFreeDelivery <= 0
+                              ? Icons.local_shipping
+                              : Icons.local_shipping_outlined,
                           size: 16,
-                          color: remainingForFreeDelivery <= 0 ? AppColors.success : AppColors.textPrimary,
+                          color: remainingForFreeDelivery <= 0
+                              ? AppColors.success
+                              : AppColors.textPrimary,
                         ),
                         const SizedBox(width: 8),
                         Text(
@@ -87,7 +102,9 @@ class CartDrawer extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            color: remainingForFreeDelivery <= 0 ? AppColors.success : AppColors.textPrimary,
+                            color: remainingForFreeDelivery <= 0
+                                ? AppColors.success
+                                : AppColors.textPrimary,
                           ),
                         ),
                       ],
@@ -97,9 +114,13 @@ class CartDrawer extends StatelessWidget {
                       borderRadius: BorderRadius.circular(4),
                       child: LinearProgressIndicator(
                         value: progress,
-                        backgroundColor: isDark ? Colors.white12 : Colors.grey[300],
+                        backgroundColor: isDark
+                            ? Colors.white12
+                            : Colors.grey[300],
                         valueColor: AlwaysStoppedAnimation<Color>(
-                          remainingForFreeDelivery <= 0 ? AppColors.success : AppColors.primary,
+                          remainingForFreeDelivery <= 0
+                              ? AppColors.success
+                              : AppColors.primary,
                         ),
                         minHeight: 6,
                       ),
@@ -118,13 +139,21 @@ class CartDrawer extends StatelessWidget {
                       children: [
                         ...items.map((item) {
                           return Container(
-                            margin: const EdgeInsets.only(bottom: 12, left: 16, right: 16),
+                            margin: const EdgeInsets.only(
+                              bottom: 12,
+                              left: 16,
+                              right: 16,
+                            ),
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: isDark ? AppColors.darkSurface : AppColors.surface,
+                              color: isDark
+                                  ? AppColors.darkSurface
+                                  : AppColors.surface,
                               borderRadius: BorderRadius.circular(16),
                               border: Border.all(
-                                color: isDark ? AppColors.darkSeparator : AppColors.separator,
+                                color: isDark
+                                    ? AppColors.darkSeparator
+                                    : AppColors.separator,
                                 width: 0.5,
                               ),
                             ),
@@ -142,26 +171,42 @@ class CartDrawer extends StatelessWidget {
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         item.product.name,
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
-                                        style: AppTypography.body(isDark).copyWith(fontWeight: FontWeight.bold),
+                                        style: AppTypography.body(
+                                          isDark,
+                                        ).copyWith(fontWeight: FontWeight.bold),
                                       ),
                                       const SizedBox(height: 6),
                                       Row(
                                         children: [
                                           Text(
                                             '₹${item.product.price.toInt()}',
-                                            style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 14),
+                                            style: const TextStyle(
+                                              color: AppColors.primary,
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 14,
+                                            ),
                                           ),
-                                          if (item.product.oldPrice > item.product.price) ...[
+                                          if (item.product.oldPrice >
+                                              item.product.price) ...[
                                             const SizedBox(width: 4),
                                             Text(
                                               '₹${item.product.oldPrice.toInt()}',
-                                              style: TextStyle(color: isDark ? AppColors.darkTextSecondary : AppColors.textSecondary, decoration: TextDecoration.lineThrough, fontSize: 11),
+                                              style: TextStyle(
+                                                color: isDark
+                                                    ? AppColors
+                                                          .darkTextSecondary
+                                                    : AppColors.textSecondary,
+                                                decoration:
+                                                    TextDecoration.lineThrough,
+                                                fontSize: 11,
+                                              ),
                                             ),
                                           ],
                                         ],
@@ -169,19 +214,26 @@ class CartDrawer extends StatelessWidget {
                                     ],
                                   ),
                                 ),
-                                
+
                                 // Quantity Adjusters
                                 Row(
                                   children: [
                                     GestureDetector(
-                                      onTap: () => cartProv.removeSingleItem(item.product.id),
+                                      onTap: () => cartProv.removeSingleItem(
+                                        item.product.id,
+                                      ),
                                       child: Container(
                                         padding: const EdgeInsets.all(6),
                                         decoration: BoxDecoration(
-                                          color: isDark ? AppColors.darkSurface2 : AppColors.surface2,
+                                          color: isDark
+                                              ? AppColors.darkSurface2
+                                              : AppColors.surface2,
                                           shape: BoxShape.circle,
                                         ),
-                                        child: const Icon(Icons.remove, size: 14),
+                                        child: const Icon(
+                                          Icons.remove,
+                                          size: 14,
+                                        ),
                                       ),
                                     ),
                                     const SizedBox(width: 12),
@@ -191,11 +243,14 @@ class CartDrawer extends StatelessWidget {
                                     ),
                                     const SizedBox(width: 12),
                                     GestureDetector(
-                                      onTap: () => cartProv.addItem(item.product),
+                                      onTap: () =>
+                                          cartProv.addItem(item.product),
                                       child: Container(
                                         padding: const EdgeInsets.all(6),
                                         decoration: BoxDecoration(
-                                          color: isDark ? AppColors.darkSurface2 : AppColors.surface2,
+                                          color: isDark
+                                              ? AppColors.darkSurface2
+                                              : AppColors.surface2,
                                           shape: BoxShape.circle,
                                         ),
                                         child: const Icon(Icons.add, size: 14),
@@ -206,11 +261,20 @@ class CartDrawer extends StatelessWidget {
                               ],
                             ),
                           );
-                        }).toList(),
+                        }),
 
                         const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-                          child: Text('Frequently Bought Together', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 16,
+                          ),
+                          child: Text(
+                            'Frequently Bought Together',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 15,
+                            ),
+                          ),
                         ),
                         _buildBoughtTogetherCarousel(),
                       ],
@@ -231,10 +295,20 @@ class CartDrawer extends StatelessWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const Text('Total Savings:', style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.success)),
+                            const Text(
+                              'Total Savings:',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.success,
+                              ),
+                            ),
                             Text(
                               '-₹${savings.toInt()}',
-                              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.success),
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.success,
+                              ),
                             ),
                           ],
                         ),
@@ -242,10 +316,15 @@ class CartDrawer extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Bag Total:', style: AppTypography.headline(isDark)),
+                        Text(
+                          'Bag Total:',
+                          style: AppTypography.headline(isDark),
+                        ),
                         Text(
                           '₹${cartProv.totalAmount.toInt()}',
-                          style: AppTypography.title2(isDark).copyWith(color: AppColors.primary),
+                          style: AppTypography.title2(
+                            isDark,
+                          ).copyWith(color: AppColors.primary),
                         ),
                       ],
                     ),
@@ -259,7 +338,9 @@ class CartDrawer extends StatelessWidget {
                               Navigator.pop(context); // Close drawer
                               Navigator.push(
                                 context,
-                                MaterialPageRoute(builder: (_) => const CheckoutScreen()),
+                                MaterialPageRoute(
+                                  builder: (_) => const CheckoutScreen(),
+                                ),
                               );
                             },
                           ),
@@ -280,11 +361,21 @@ class CartDrawer extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.shopping_bag_outlined, size: 64, color: isDark ? Colors.white24 : Colors.grey[300]),
+          Icon(
+            Icons.shopping_bag_outlined,
+            size: 64,
+            color: isDark ? Colors.white24 : Colors.grey[300],
+          ),
           const SizedBox(height: 16),
-          const Text('Bag is Empty', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
+          const Text(
+            'Bag is Empty',
+            style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18),
+          ),
           const SizedBox(height: 4),
-          const Text('Add some products to see them here', style: TextStyle(fontSize: 13, color: AppColors.textMuted)),
+          const Text(
+            'Add some products to see them here',
+            style: TextStyle(fontSize: 13, color: AppColors.textMuted),
+          ),
         ],
       ),
     );
@@ -293,9 +384,24 @@ class CartDrawer extends StatelessWidget {
   Widget _buildBoughtTogetherCarousel() {
     // Mock recommendations
     final recommendations = [
-      {'name': 'Gift Wrap', 'price': 50, 'img': 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=300'},
-      {'name': 'Screen Protector', 'price': 199, 'img': 'https://images.unsplash.com/photo-1588629930740-424b917c9b83?w=300'},
-      {'name': 'Warranty Plus', 'price': 499, 'img': 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=300'},
+      {
+        'name': 'Gift Wrap',
+        'price': 50,
+        'img':
+            'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?w=300',
+      },
+      {
+        'name': 'Screen Protector',
+        'price': 199,
+        'img':
+            'https://images.unsplash.com/photo-1588629930740-424b917c9b83?w=300',
+      },
+      {
+        'name': 'Warranty Plus',
+        'price': 499,
+        'img':
+            'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=300',
+      },
     ];
 
     return SizedBox(
@@ -311,14 +417,19 @@ class CartDrawer extends StatelessWidget {
             margin: const EdgeInsets.only(right: 12),
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              border: Border.all(color: Colors.grey.withOpacity(0.2)),
+              border: Border.all(color: Colors.grey.withValues(alpha: 0.2)),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(8),
-                  child: CachedNetworkImage(imageUrl: item['img'] as String, width: 60, height: 60, fit: BoxFit.cover),
+                  child: CachedNetworkImage(
+                    imageUrl: item['img'] as String,
+                    width: 60,
+                    height: 60,
+                    fit: BoxFit.cover,
+                  ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -326,9 +437,23 @@ class CartDrawer extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(item['name'] as String, maxLines: 2, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                      Text(
+                        item['name'] as String,
+                        maxLines: 2,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12,
+                        ),
+                      ),
                       const SizedBox(height: 4),
-                      Text('+₹${item['price']}', style: const TextStyle(color: AppColors.brandRed, fontWeight: FontWeight.bold, fontSize: 13)),
+                      Text(
+                        '+₹${item['price']}',
+                        style: const TextStyle(
+                          color: AppColors.brandRed,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
+                      ),
                     ],
                   ),
                 ),

@@ -31,33 +31,72 @@ class OrdersScreen extends StatelessWidget {
   }
 
   Widget _buildOrdersList(BuildContext context, List orders, bool isDark) {
-    final activeOrders = orders.where((o) => o.status.toString() != 'OrderStatus.delivered' && o.status.toString() != 'OrderStatus.cancelled' && o.status.toString() != 'OrderStatus.returned').toList();
-    final deliveredOrders = orders.where((o) => o.status.toString() == 'OrderStatus.delivered').toList();
-    final cancelledOrders = orders.where((o) => o.status.toString() == 'OrderStatus.cancelled' || o.status.toString() == 'OrderStatus.returned').toList();
+    final activeOrders = orders
+        .where(
+          (o) =>
+              o.status.toString() != 'OrderStatus.delivered' &&
+              o.status.toString() != 'OrderStatus.cancelled' &&
+              o.status.toString() != 'OrderStatus.returned',
+        )
+        .toList();
+    final deliveredOrders = orders
+        .where((o) => o.status.toString() == 'OrderStatus.delivered')
+        .toList();
+    final cancelledOrders = orders
+        .where(
+          (o) =>
+              o.status.toString() == 'OrderStatus.cancelled' ||
+              o.status.toString() == 'OrderStatus.returned',
+        )
+        .toList();
 
     return ListView(
       physics: const BouncingScrollPhysics(),
       children: [
         if (activeOrders.isNotEmpty)
           CupertinoListSection.insetGrouped(
-            header: const Text('ACTIVE ORDERS', style: TextStyle(fontWeight: FontWeight.bold)),
+            header: const Text(
+              'ACTIVE ORDERS',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
             backgroundColor: Colors.transparent,
             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            children: activeOrders.map((order) => _OrderCard(order: order, isLive: true, isDark: isDark)).toList(),
+            children: activeOrders
+                .map(
+                  (order) =>
+                      _OrderCard(order: order, isLive: true, isDark: isDark),
+                )
+                .toList(),
           ),
         if (deliveredOrders.isNotEmpty)
           CupertinoListSection.insetGrouped(
-            header: const Text('DELIVERED', style: TextStyle(fontWeight: FontWeight.bold)),
+            header: const Text(
+              'DELIVERED',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
             backgroundColor: Colors.transparent,
             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            children: deliveredOrders.map((order) => _OrderCard(order: order, isLive: false, isDark: isDark)).toList(),
+            children: deliveredOrders
+                .map(
+                  (order) =>
+                      _OrderCard(order: order, isLive: false, isDark: isDark),
+                )
+                .toList(),
           ),
         if (cancelledOrders.isNotEmpty)
           CupertinoListSection.insetGrouped(
-            header: const Text('CANCELLED / RETURNED', style: TextStyle(fontWeight: FontWeight.bold)),
+            header: const Text(
+              'CANCELLED / RETURNED',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
             backgroundColor: Colors.transparent,
             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            children: cancelledOrders.map((order) => _OrderCard(order: order, isLive: false, isDark: isDark)).toList(),
+            children: cancelledOrders
+                .map(
+                  (order) =>
+                      _OrderCard(order: order, isLive: false, isDark: isDark),
+                )
+                .toList(),
           ),
       ],
     );
@@ -180,18 +219,24 @@ class _OrderCard extends StatelessWidget {
           if (isLive) _buildDeliveryTimeline(isDark),
 
           // ── Delivery OTP Verification ─────────────────────────────────
-          if (order.status == OrderStatus.out_for_delivery && order.deliveryOtp != null)
+          if (order.status == OrderStatus.out_for_delivery &&
+              order.deliveryOtp != null)
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.primary.withOpacity(0.1),
-                border: Border.all(color: AppColors.primary.withOpacity(0.3)),
+                color: AppColors.primary.withValues(alpha: 0.1),
+                border: Border.all(
+                  color: AppColors.primary.withValues(alpha: 0.3),
+                ),
                 borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: Row(
                 children: [
-                  const Icon(CupertinoIcons.lock_shield, color: AppColors.primary),
+                  const Icon(
+                    CupertinoIcons.lock_shield,
+                    color: AppColors.primary,
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -202,7 +247,9 @@ class _OrderCard extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            color: isDark ? Colors.white70 : AppColors.textMuted,
+                            color: isDark
+                                ? Colors.white70
+                                : AppColors.textMuted,
                           ),
                         ),
                         const SizedBox(height: 4),
@@ -211,7 +258,9 @@ class _OrderCard extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w800,
-                            color: isDark ? Colors.white : AppColors.textPrimary,
+                            color: isDark
+                                ? Colors.white
+                                : AppColors.textPrimary,
                           ),
                         ),
                       ],
@@ -310,23 +359,43 @@ class _OrderCard extends StatelessWidget {
               margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: isDark ? AppColors.primary.withOpacity(0.1) : AppColors.primary.withOpacity(0.05),
+                color: isDark
+                    ? AppColors.primary.withValues(alpha: 0.1)
+                    : AppColors.primary.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.primary.withOpacity(0.2)),
+                border: Border.all(
+                  color: AppColors.primary.withValues(alpha: 0.2),
+                ),
               ),
               child: Row(
                 children: [
-                  const Icon(CupertinoIcons.sparkles, color: AppColors.primary, size: 20),
+                  const Icon(
+                    CupertinoIcons.sparkles,
+                    color: AppColors.primary,
+                    size: 20,
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Buy Again, But Better', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 13)),
+                        Text(
+                          'Buy Again, But Better',
+                          style: TextStyle(
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                          ),
+                        ),
                         const SizedBox(height: 4),
                         Text(
                           'You usually run out of these items around this time. Reorder now for 10% off.',
-                          style: TextStyle(color: isDark ? Colors.white70 : AppColors.textMuted, fontSize: 11),
+                          style: TextStyle(
+                            color: isDark
+                                ? Colors.white70
+                                : AppColors.textMuted,
+                            fontSize: 11,
+                          ),
                         ),
                       ],
                     ),

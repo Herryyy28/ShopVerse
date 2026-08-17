@@ -24,14 +24,18 @@ class PremiumProductCard extends StatefulWidget {
   State<PremiumProductCard> createState() => _PremiumProductCardState();
 }
 
-class _PremiumProductCardState extends State<PremiumProductCard> with SingleTickerProviderStateMixin {
+class _PremiumProductCardState extends State<PremiumProductCard>
+    with SingleTickerProviderStateMixin {
   late AnimationController _pressController;
   late Animation<double> _scaleAnimation;
 
   @override
   void initState() {
     super.initState();
-    _pressController = AnimationController(vsync: this, duration: const Duration(milliseconds: 150));
+    _pressController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 150),
+    );
     _scaleAnimation = Tween<double>(begin: 1.0, end: 0.97).animate(
       CurvedAnimation(parent: _pressController, curve: Curves.easeInOut),
     );
@@ -48,15 +52,18 @@ class _PremiumProductCardState extends State<PremiumProductCard> with SingleTick
     _pressController.reverse();
     Navigator.push(
       context,
-      CupertinoPageRoute(builder: (_) => ProductDetailsScreen(product: widget.product)),
+      CupertinoPageRoute(
+        builder: (_) => ProductDetailsScreen(product: widget.product),
+      ),
     );
   }
+
   void _onTapCancel() => _pressController.reverse();
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    
+
     return GestureDetector(
       onTapDown: _onTapDown,
       onTapUp: _onTapUp,
@@ -83,17 +90,26 @@ class _PremiumProductCardState extends State<PremiumProductCard> with SingleTick
                   fit: StackFit.expand,
                   children: [
                     Container(
-                      color: isDark ? const Color(0xFF1C1C1E) : const Color(0xFFF2F2F7),
+                      color: isDark
+                          ? const Color(0xFF1C1C1E)
+                          : const Color(0xFFF2F2F7),
                       child: CachedNetworkImage(
                         imageUrl: widget.product.imageUrl,
                         fit: BoxFit.cover,
                         placeholder: (context, url) => Shimmer.fromColors(
-                          baseColor: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFE5E5EA),
-                          highlightColor: isDark ? const Color(0xFF3A3A3C) : const Color(0xFFF2F2F7),
+                          baseColor: isDark
+                              ? const Color(0xFF2C2C2E)
+                              : const Color(0xFFE5E5EA),
+                          highlightColor: isDark
+                              ? const Color(0xFF3A3A3C)
+                              : const Color(0xFFF2F2F7),
                           child: Container(color: Colors.white),
                         ),
                         errorWidget: (context, url, error) => const Center(
-                          child: Icon(CupertinoIcons.photo, color: CupertinoColors.systemGrey),
+                          child: Icon(
+                            CupertinoIcons.photo,
+                            color: CupertinoColors.systemGrey,
+                          ),
                         ),
                       ),
                     ),
@@ -102,7 +118,10 @@ class _PremiumProductCardState extends State<PremiumProductCard> with SingleTick
                         top: 8,
                         left: 8,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: CupertinoColors.destructiveRed,
                             borderRadius: BorderRadius.circular(4),
@@ -122,7 +141,9 @@ class _PremiumProductCardState extends State<PremiumProductCard> with SingleTick
                       right: 4,
                       child: Consumer<WishlistProvider>(
                         builder: (context, wishlist, _) {
-                          final isFavorite = wishlist.isFavorite(widget.product.id);
+                          final isFavorite = wishlist.isFavorite(
+                            widget.product.id,
+                          );
                           return CupertinoButton(
                             padding: EdgeInsets.zero,
                             child: Container(
@@ -132,9 +153,13 @@ class _PremiumProductCardState extends State<PremiumProductCard> with SingleTick
                                 shape: BoxShape.circle,
                               ),
                               child: Icon(
-                                isFavorite ? CupertinoIcons.heart_fill : CupertinoIcons.heart,
+                                isFavorite
+                                    ? CupertinoIcons.heart_fill
+                                    : CupertinoIcons.heart,
                                 size: 16,
-                                color: isFavorite ? CupertinoColors.destructiveRed : CupertinoColors.systemGrey,
+                                color: isFavorite
+                                    ? CupertinoColors.destructiveRed
+                                    : CupertinoColors.systemGrey,
                               ),
                             ),
                             onPressed: () {
@@ -147,7 +172,7 @@ class _PremiumProductCardState extends State<PremiumProductCard> with SingleTick
                   ],
                 ),
               ),
-              
+
               // Product Info
               Flexible(
                 flex: widget.isCompact ? 1 : 3,
@@ -198,7 +223,8 @@ class _PremiumProductCardState extends State<PremiumProductCard> with SingleTick
                               mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                if (widget.product.oldPrice > widget.product.price)
+                                if (widget.product.oldPrice >
+                                    widget.product.price)
                                   Text(
                                     '₹${widget.product.oldPrice.toInt()}',
                                     style: const TextStyle(
@@ -225,7 +251,6 @@ class _PremiumProductCardState extends State<PremiumProductCard> with SingleTick
                             builder: (context, cart, _) {
                               return CupertinoButton(
                                 padding: EdgeInsets.zero,
-                                minSize: 32,
                                 child: Container(
                                   width: 32,
                                   height: 32,
@@ -233,12 +258,17 @@ class _PremiumProductCardState extends State<PremiumProductCard> with SingleTick
                                     color: AppColors.primary,
                                     shape: BoxShape.circle,
                                   ),
-                                  child: const Icon(CupertinoIcons.add, color: Colors.white, size: 20),
+                                  child: const Icon(
+                                    CupertinoIcons.add,
+                                    color: Colors.white,
+                                    size: 20,
+                                  ),
                                 ),
                                 onPressed: () {
                                   cart.addItem(widget.product);
                                   HapticFeedback.lightImpact();
                                 },
+                                minimumSize: Size(32, 32),
                               );
                             },
                           ),

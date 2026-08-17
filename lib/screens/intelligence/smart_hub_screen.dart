@@ -8,7 +8,13 @@ class SmartHubScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FA), // Off-white base
       appBar: AppBar(
-        title: const Text('ShopVerse Intelligence', style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF212529))),
+        title: const Text(
+          'ShopVerse Intelligence',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF212529),
+          ),
+        ),
         backgroundColor: Colors.transparent,
         elevation: 0,
         iconTheme: const IconThemeData(color: Color(0xFF212529)),
@@ -70,7 +76,13 @@ class SmartHubScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildHubCard(BuildContext context, {required IconData icon, required String title, required String subtitle, required VoidCallback onTap}) {
+  Widget _buildHubCard(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -80,10 +92,10 @@ class SmartHubScreen extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.04),
+              color: Colors.black.withValues(alpha: 0.04),
               blurRadius: 10,
               offset: const Offset(0, 4),
-            )
+            ),
           ],
         ),
         child: Row(
@@ -91,7 +103,9 @@ class SmartHubScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFF4338CA).withOpacity(0.1), // Indigo accent
+                color: const Color(
+                  0xFF4338CA,
+                ).withValues(alpha: 0.1), // Indigo accent
                 shape: BoxShape.circle,
               ),
               child: Icon(icon, color: const Color(0xFF4338CA), size: 28),
@@ -101,9 +115,19 @@ class SmartHubScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF212529))),
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF212529),
+                    ),
+                  ),
                   const SizedBox(height: 4),
-                  Text(subtitle, style: const TextStyle(fontSize: 14, color: Colors.grey)),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(fontSize: 14, color: Colors.grey),
+                  ),
                 ],
               ),
             ),

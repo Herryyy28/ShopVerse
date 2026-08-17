@@ -195,22 +195,24 @@ class _SearchScreenState extends State<SearchScreen> {
 
     if (query.isNotEmpty) {
       final parsed = AIService.parseNaturalSearchQuery(query);
-      final suggestions = await AIService.getSearchSuggestions(parsed.cleanKeyword);
+      final suggestions = await AIService.getSearchSuggestions(
+        parsed.cleanKeyword,
+      );
       if (!mounted) return;
       setState(() {
         _aiSuggestions = suggestions;
-        _filteredProducts = _allProducts
-            .where((p) {
-              final keyword = parsed.cleanKeyword.toLowerCase();
-              final matchesKeyword = keyword.isEmpty ||
-                  p.name.toLowerCase().contains(keyword) ||
-                  p.category.toLowerCase().contains(keyword) ||
-                  p.description.toLowerCase().contains(keyword) ||
-                  p.brand.toLowerCase().contains(keyword);
-              final matchesBudget = parsed.maxBudget == null || p.price <= parsed.maxBudget!;
-              return matchesKeyword && matchesBudget;
-            })
-            .toList();
+        _filteredProducts = _allProducts.where((p) {
+          final keyword = parsed.cleanKeyword.toLowerCase();
+          final matchesKeyword =
+              keyword.isEmpty ||
+              p.name.toLowerCase().contains(keyword) ||
+              p.category.toLowerCase().contains(keyword) ||
+              p.description.toLowerCase().contains(keyword) ||
+              p.brand.toLowerCase().contains(keyword);
+          final matchesBudget =
+              parsed.maxBudget == null || p.price <= parsed.maxBudget!;
+          return matchesKeyword && matchesBudget;
+        }).toList();
       });
     }
   }
@@ -219,14 +221,16 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: isDark ? AppColors.darkBackground : AppColors.backgroundColor,
+      backgroundColor: isDark
+          ? AppColors.darkBackground
+          : AppColors.backgroundColor,
       body: CustomScrollView(
         slivers: [
           CupertinoSliverNavigationBar(
             largeTitle: const Text('Search'),
-            backgroundColor: isDark 
-                ? AppColors.darkBackground.withOpacity(0.85) 
-                : AppColors.backgroundColor.withOpacity(0.85),
+            backgroundColor: isDark
+                ? AppColors.darkBackground.withValues(alpha: 0.85)
+                : AppColors.backgroundColor.withValues(alpha: 0.85),
             border: null,
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
@@ -255,7 +259,9 @@ class _SearchScreenState extends State<SearchScreen> {
               children: [
                 // ── Premium Search Bar ───────────────────────────────────────
                 Container(
-                  color: isDark ? AppColors.darkBackground : AppColors.backgroundColor,
+                  color: isDark
+                      ? AppColors.darkBackground
+                      : AppColors.backgroundColor,
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
                   child: Row(
                     children: [
@@ -266,9 +272,18 @@ class _SearchScreenState extends State<SearchScreen> {
                           autofocus: true,
                           onChanged: _onSearchChanged,
                           onSubmitted: _saveSearchHistory,
-                          style: TextStyle(color: isDark ? Colors.white : AppColors.textPrimary),
-                          backgroundColor: isDark ? AppColors.darkSurface2 : AppColors.surface2,
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+                          style: TextStyle(
+                            color: isDark
+                                ? Colors.white
+                                : AppColors.textPrimary,
+                          ),
+                          backgroundColor: isDark
+                              ? AppColors.darkSurface2
+                              : AppColors.surface2,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 12,
+                          ),
                           itemSize: 20,
                         ),
                       ),
@@ -276,122 +291,134 @@ class _SearchScreenState extends State<SearchScreen> {
                   ),
                 ),
 
-          // Filter & Sort bar (visible when searching)
-          if (_isSearching)
-            Container(
-              color: Colors.white,
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-              child: Row(
-                children: [
-                  _buildSortButton(),
-                  const SizedBox(width: 8),
-                  _buildFilterButton(),
-                  const SizedBox(width: 8),
-                  if (_onSaleOnly ||
-                      _minRating > 0 ||
-                      _priceRange.start > 0 ||
-                      _priceRange.end < 1000)
-                    GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          _priceRange = const RangeValues(0, 1000);
-                          _minRating = 0;
-                          _inStockOnly = false;
-                          _onSaleOnly = false;
-                          _sortBy = 'relevance';
-                          _onSearchChanged(_searchController.text);
-                        });
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.red.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.clear, size: 14, color: Colors.red),
-                            SizedBox(width: 4),
-                            Text(
-                              'Clear',
-                              style: TextStyle(
-                                color: Colors.red,
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
+                // Filter & Sort bar (visible when searching)
+                if (_isSearching)
+                  Container(
+                    color: Colors.white,
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                    child: Row(
+                      children: [
+                        _buildSortButton(),
+                        const SizedBox(width: 8),
+                        _buildFilterButton(),
+                        const SizedBox(width: 8),
+                        if (_onSaleOnly ||
+                            _minRating > 0 ||
+                            _priceRange.start > 0 ||
+                            _priceRange.end < 1000)
+                          GestureDetector(
+                            onTap: () {
+                              setState(() {
+                                _priceRange = const RangeValues(0, 1000);
+                                _minRating = 0;
+                                _inStockOnly = false;
+                                _onSaleOnly = false;
+                                _sortBy = 'relevance';
+                                _onSearchChanged(_searchController.text);
+                              });
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.red.withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.clear,
+                                    size: 14,
+                                    color: Colors.red,
+                                  ),
+                                  SizedBox(width: 4),
+                                  Text(
+                                    'Clear',
+                                    style: TextStyle(
+                                      color: Colors.red,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                          ],
-                        ),
-                      ),
+                          ),
+                      ],
                     ),
+                  ),
+
+                if (_isSearching && _aiSuggestions.isNotEmpty)
+                  _buildAISuggestions(),
+
+                if (!_isSearching) ...[
+                  if (_searchHistory.isNotEmpty) _buildSearchHistory(),
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      children: [
+                        _buildFilterChip(
+                          'Delivery Speed',
+                          AppColors.brandRed,
+                          true,
+                          Icons.bolt,
+                        ),
+                        const SizedBox(width: 8),
+                        _buildFilterChip(
+                          'Price',
+                          Colors.grey[200]!,
+                          false,
+                          Icons.keyboard_arrow_down,
+                        ),
+                        const SizedBox(width: 8),
+                        _buildFilterChip(
+                          'Rating',
+                          Colors.grey[200]!,
+                          false,
+                          Icons.star_border,
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.trending_up,
+                          color: AppColors.brandRed,
+                          size: 20,
+                        ),
+                        SizedBox(width: 8),
+                        Text(
+                          'Trending Searches',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w900,
+                            fontSize: 18,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  _buildTrendingSearches(),
                 ],
-              ),
+              ],
             ),
-
-          if (_isSearching && _aiSuggestions.isNotEmpty) _buildAISuggestions(),
-
-          if (!_isSearching) ...[
-            if (_searchHistory.isNotEmpty) _buildSearchHistory(),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  _buildFilterChip(
-                    'Delivery Speed',
-                    AppColors.brandRed,
-                    true,
-                    Icons.bolt,
-                  ),
-                  const SizedBox(width: 8),
-                  _buildFilterChip(
-                    'Price',
-                    Colors.grey[200]!,
-                    false,
-                    Icons.keyboard_arrow_down,
-                  ),
-                  const SizedBox(width: 8),
-                  _buildFilterChip(
-                    'Rating',
-                    Colors.grey[200]!,
-                    false,
-                    Icons.star_border,
-                  ),
-                ],
-              ),
-            ),
-
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                children: [
-                  Icon(Icons.trending_up, color: AppColors.brandRed, size: 20),
-                  SizedBox(width: 8),
-                  Text(
-                    'Trending Searches',
-                    style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18),
-                  ),
-                ],
-              ),
-            ),
-
-            _buildTrendingSearches(),
-          ],
+          ),
+          SliverFillRemaining(
+            child: _isSearching
+                ? _filteredProducts.isEmpty
+                      ? _buildNoResults()
+                      : _buildSearchResults()
+                : _buildRecentItemsGrid(),
+          ),
         ],
       ),
-    ),
-    SliverFillRemaining(
-      child: _isSearching
-          ? _filteredProducts.isEmpty
-                ? _buildNoResults()
-                : _buildSearchResults()
-          : _buildRecentItemsGrid(),
-    ),
-  ],
-),
     );
   }
 
@@ -462,7 +489,11 @@ class _SearchScreenState extends State<SearchScreen> {
                 },
                 child: const Text(
                   'Clear all',
-                  style: TextStyle(fontSize: 12, color: AppColors.primary, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: AppColors.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
@@ -482,7 +513,10 @@ class _SearchScreenState extends State<SearchScreen> {
                   _onSearchChanged(_searchHistory[i]);
                 },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: isDark ? AppColors.darkSurface2 : AppColors.surface2,
                     borderRadius: BorderRadius.circular(100),
@@ -490,11 +524,18 @@ class _SearchScreenState extends State<SearchScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.history_rounded, size: 14, color: AppColors.textMuted),
+                      const Icon(
+                        Icons.history_rounded,
+                        size: 14,
+                        color: AppColors.textMuted,
+                      ),
                       const SizedBox(width: 6),
                       Text(
                         _searchHistory[i],
-                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500),
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ],
                   ),
@@ -566,7 +607,9 @@ class _SearchScreenState extends State<SearchScreen> {
               decoration: BoxDecoration(
                 color: isDark ? AppColors.darkCard : Colors.white,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: isDark ? AppColors.borderDark : AppColors.border),
+                border: Border.all(
+                  color: isDark ? AppColors.borderDark : AppColors.border,
+                ),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
@@ -609,8 +652,6 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
-
-
   Widget _buildNoResults() {
     return Center(
       child: Column(
@@ -619,10 +660,14 @@ class _SearchScreenState extends State<SearchScreen> {
           Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: Colors.grey.withOpacity(0.1),
+              color: Colors.grey.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
-            child: const Icon(CupertinoIcons.search, size: 48, color: CupertinoColors.systemGrey),
+            child: const Icon(
+              CupertinoIcons.search,
+              size: 48,
+              color: CupertinoColors.systemGrey,
+            ),
           ),
           const SizedBox(height: 20),
           const Text(

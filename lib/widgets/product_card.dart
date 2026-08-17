@@ -9,7 +9,6 @@ import 'package:shopverse/providers/wishlist_provider.dart';
 import 'package:shopverse/screens/shop/product_details_screen.dart';
 import 'package:shopverse/core/theme/app_colors.dart';
 import 'package:shopverse/core/theme/app_radius.dart';
-import 'package:shopverse/core/theme/app_spacing.dart';
 
 class ProductCard extends StatefulWidget {
   final Product product;
@@ -19,14 +18,18 @@ class ProductCard extends StatefulWidget {
   State<ProductCard> createState() => _ProductCardState();
 }
 
-class _ProductCardState extends State<ProductCard> with TickerProviderStateMixin {
+class _ProductCardState extends State<ProductCard>
+    with TickerProviderStateMixin {
   late AnimationController _pressController;
   late Animation<double> _pressScale;
 
   @override
   void initState() {
     super.initState();
-    _pressController = AnimationController(vsync: this, duration: const Duration(milliseconds: 100));
+    _pressController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 100),
+    );
     _pressScale = Tween<double>(begin: 1.0, end: 0.96).animate(
       CurvedAnimation(parent: _pressController, curve: Curves.easeInOut),
     );
@@ -50,7 +53,9 @@ class _ProductCardState extends State<ProductCard> with TickerProviderStateMixin
         _pressController.reverse();
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => ProductDetailsScreen(product: widget.product)),
+          MaterialPageRoute(
+            builder: (_) => ProductDetailsScreen(product: widget.product),
+          ),
         );
       },
       onTapCancel: () => _pressController.reverse(),
@@ -77,7 +82,9 @@ class _ProductCardState extends State<ProductCard> with TickerProviderStateMixin
                 child: Stack(
                   children: [
                     ClipRRect(
-                      borderRadius: const BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
+                      borderRadius: const BorderRadius.vertical(
+                        top: Radius.circular(AppRadius.xl),
+                      ),
                       child: Container(
                         width: double.infinity,
                         color: bgColor,
@@ -87,8 +94,12 @@ class _ProductCardState extends State<ProductCard> with TickerProviderStateMixin
                             child: CachedNetworkImage(
                               imageUrl: widget.product.imageUrl,
                               placeholder: (c, u) => Shimmer.fromColors(
-                                baseColor: isDark ? Colors.grey[800]! : Colors.grey[200]!,
-                                highlightColor: isDark ? Colors.grey[700]! : Colors.grey[100]!,
+                                baseColor: isDark
+                                    ? Colors.grey[800]!
+                                    : Colors.grey[200]!,
+                                highlightColor: isDark
+                                    ? Colors.grey[700]!
+                                    : Colors.grey[100]!,
                                 child: Container(color: Colors.white),
                               ),
                               errorWidget: (c, u, e) => Icon(
@@ -109,7 +120,10 @@ class _ProductCardState extends State<ProductCard> with TickerProviderStateMixin
                         top: 10,
                         left: 10,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 7,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: AppColors.accent,
                             borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -156,7 +170,10 @@ class _ProductCardState extends State<ProductCard> with TickerProviderStateMixin
                     const SizedBox(height: 2),
                     Text(
                       widget.product.unit,
-                      style: const TextStyle(fontSize: 10.5, color: AppColors.textMuted),
+                      style: const TextStyle(
+                        fontSize: 10.5,
+                        color: AppColors.textMuted,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Row(
@@ -173,12 +190,15 @@ class _ProductCardState extends State<ProductCard> with TickerProviderStateMixin
                                 style: TextStyle(
                                   fontWeight: FontWeight.w900,
                                   fontSize: 15,
-                                  color: isDark ? Colors.white : AppColors.textPrimary,
+                                  color: isDark
+                                      ? Colors.white
+                                      : AppColors.textPrimary,
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
-                              if (widget.product.oldPrice > widget.product.price)
+                              if (widget.product.oldPrice >
+                                  widget.product.price)
                                 Text(
                                   '₹${widget.product.oldPrice.toInt()}',
                                   style: const TextStyle(
@@ -215,17 +235,24 @@ class _WishlistHeart extends StatefulWidget {
   State<_WishlistHeart> createState() => _WishlistHeartState();
 }
 
-class _WishlistHeartState extends State<_WishlistHeart> with SingleTickerProviderStateMixin {
+class _WishlistHeartState extends State<_WishlistHeart>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _scale;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 300));
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+    );
     _scale = TweenSequence([
       TweenSequenceItem(tween: Tween<double>(begin: 1, end: 1.35), weight: 40),
-      TweenSequenceItem(tween: Tween<double>(begin: 1.35, end: 0.9), weight: 30),
+      TweenSequenceItem(
+        tween: Tween<double>(begin: 1.35, end: 0.9),
+        weight: 30,
+      ),
       TweenSequenceItem(tween: Tween<double>(begin: 0.9, end: 1.0), weight: 30),
     ]).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
@@ -285,17 +312,22 @@ class AddButtonSmall extends StatefulWidget {
   State<AddButtonSmall> createState() => _AddButtonSmallState();
 }
 
-class _AddButtonSmallState extends State<AddButtonSmall> with SingleTickerProviderStateMixin {
+class _AddButtonSmallState extends State<AddButtonSmall>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _scale;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(vsync: this, duration: const Duration(milliseconds: 120));
-    _scale = Tween<double>(begin: 1.0, end: 0.93).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 120),
     );
+    _scale = Tween<double>(
+      begin: 1.0,
+      end: 0.93,
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
 
   @override
@@ -323,11 +355,16 @@ class _AddButtonSmallState extends State<AddButtonSmall> with SingleTickerProvid
             child: ScaleTransition(
               scale: _scale,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 7,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.primaryLight,
                   borderRadius: BorderRadius.circular(AppRadius.md),
-                  border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
+                  border: Border.all(
+                    color: AppColors.primary.withValues(alpha: 0.3),
+                  ),
                 ),
                 child: const Text(
                   'ADD',
@@ -367,16 +404,25 @@ class _AddButtonSmallState extends State<AddButtonSmall> with SingleTickerProvid
                 },
                 child: const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                  child: Icon(Icons.remove_rounded, color: Colors.white, size: 15),
+                  child: Icon(
+                    Icons.remove_rounded,
+                    color: Colors.white,
+                    size: 15,
+                  ),
                 ),
               ),
               AnimatedSwitcher(
                 duration: const Duration(milliseconds: 200),
-                transitionBuilder: (child, anim) => ScaleTransition(scale: anim, child: child),
+                transitionBuilder: (child, anim) =>
+                    ScaleTransition(scale: anim, child: child),
                 child: Text(
                   '${cartItem.quantity}',
                   key: ValueKey(cartItem.quantity),
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 13,
+                  ),
                 ),
               ),
               GestureDetector(

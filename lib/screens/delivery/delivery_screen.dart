@@ -36,8 +36,11 @@ class _DeliveryScreenState extends State<DeliveryScreen>
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
       }
-      if (permission == LocationPermission.whileInUse || permission == LocationPermission.always) {
-        _currentPosition = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
+      if (permission == LocationPermission.whileInUse ||
+          permission == LocationPermission.always) {
+        _currentPosition = await Geolocator.getCurrentPosition(
+          desiredAccuracy: LocationAccuracy.high,
+        );
       }
     } catch (e) {
       debugPrint("Error fetching location: $e");
@@ -49,13 +52,24 @@ class _DeliveryScreenState extends State<DeliveryScreen>
   double _getDistanceInKm(OrderModel order) {
     if (_currentPosition == null) return 0.0;
     // For demo purposes: generate pseudo-random coordinates around the agent based on order ID if lat/lng are null
-    final lat = order.deliveryLat ?? (_currentPosition!.latitude + (order.id.hashCode % 100) / 1000.0 - 0.05);
-    final lng = order.deliveryLng ?? (_currentPosition!.longitude + (order.userId.hashCode % 100) / 1000.0 - 0.05);
-    
+    final lat =
+        order.deliveryLat ??
+        (_currentPosition!.latitude +
+            (order.id.hashCode % 100) / 1000.0 -
+            0.05);
+    final lng =
+        order.deliveryLng ??
+        (_currentPosition!.longitude +
+            (order.userId.hashCode % 100) / 1000.0 -
+            0.05);
+
     return Geolocator.distanceBetween(
-      _currentPosition!.latitude, _currentPosition!.longitude, 
-      lat, lng
-    ) / 1000.0;
+          _currentPosition!.latitude,
+          _currentPosition!.longitude,
+          lat,
+          lng,
+        ) /
+        1000.0;
   }
 
   @override
@@ -72,7 +86,9 @@ class _DeliveryScreenState extends State<DeliveryScreen>
 
     final activeOrders = orderProv.deliveryOrders.toList();
     if (_currentPosition != null) {
-      activeOrders.sort((a, b) => _getDistanceInKm(a).compareTo(_getDistanceInKm(b)));
+      activeOrders.sort(
+        (a, b) => _getDistanceInKm(a).compareTo(_getDistanceInKm(b)),
+      );
     }
 
     final completedOrders = orderProv.orders
@@ -81,19 +97,31 @@ class _DeliveryScreenState extends State<DeliveryScreen>
 
     // Today's earnings from delivered orders today
     final today = DateTime.now();
-    final todayDeliveries = completedOrders.where((o) =>
-        o.createdAt.year == today.year &&
-        o.createdAt.month == today.month &&
-        o.createdAt.day == today.day).toList();
+    final todayDeliveries = completedOrders
+        .where(
+          (o) =>
+              o.createdAt.year == today.year &&
+              o.createdAt.month == today.month &&
+              o.createdAt.day == today.day,
+        )
+        .toList();
     final todayEarnings = todayDeliveries.length * 40.0; // ₹40 per delivery
 
     return Scaffold(
-      backgroundColor: isDark ? AppColors.darkBackground : const Color(0xFFF5F7FA),
+      backgroundColor: isDark
+          ? AppColors.darkBackground
+          : const Color(0xFFF5F7FA),
       body: SafeArea(
         child: Column(
           children: [
             // Header
-            _buildHeader(context, auth, todayEarnings, todayDeliveries.length, isDark),
+            _buildHeader(
+              context,
+              auth,
+              todayEarnings,
+              todayDeliveries.length,
+              isDark,
+            ),
             // Stats row
             _buildStatsRow(activeOrders.length, completedOrders.length, isDark),
             // Tabs
@@ -103,8 +131,16 @@ class _DeliveryScreenState extends State<DeliveryScreen>
               child: TabBarView(
                 controller: _tabController,
                 children: [
-                  _buildOrdersList(activeOrders, isActive: true, isDark: isDark),
-                  _buildOrdersList(completedOrders, isActive: false, isDark: isDark),
+                  _buildOrdersList(
+                    activeOrders,
+                    isActive: true,
+                    isDark: isDark,
+                  ),
+                  _buildOrdersList(
+                    completedOrders,
+                    isActive: false,
+                    isDark: isDark,
+                  ),
                 ],
               ),
             ),
@@ -114,20 +150,28 @@ class _DeliveryScreenState extends State<DeliveryScreen>
     );
   }
 
-  Widget _buildHeader(BuildContext context, AuthProvider auth, double earnings, int count, bool isDark) {
+  Widget _buildHeader(
+    BuildContext context,
+    AuthProvider auth,
+    double earnings,
+    int count,
+    bool isDark,
+  ) {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 16, 20, 0),
       child: Row(
         children: [
           if (Navigator.canPop(context))
             IconButton(
-              icon: Icon(CupertinoIcons.back, color: isDark ? Colors.white : Colors.black),
+              icon: Icon(
+                CupertinoIcons.back,
+                color: isDark ? Colors.white : Colors.black,
+              ),
               onPressed: () => Navigator.pop(context),
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(),
             ),
-          if (Navigator.canPop(context))
-            const SizedBox(width: 12),
+          if (Navigator.canPop(context)) const SizedBox(width: 12),
           Container(
             width: 48,
             height: 48,
@@ -164,11 +208,11 @@ class _DeliveryScreenState extends State<DeliveryScreen>
                   ),
                 ),
                 Text(
-                  _isLoadingLocation 
-                      ? 'Locating...' 
-                      : (_currentPosition != null 
-                          ? 'Loc: ${_currentPosition!.latitude.toStringAsFixed(2)}, ${_currentPosition!.longitude.toStringAsFixed(2)}' 
-                          : 'Location Unavailable'),
+                  _isLoadingLocation
+                      ? 'Locating...'
+                      : (_currentPosition != null
+                            ? 'Loc: ${_currentPosition!.latitude.toStringAsFixed(2)}, ${_currentPosition!.longitude.toStringAsFixed(2)}'
+                            : 'Location Unavailable'),
                   style: TextStyle(
                     fontSize: 12,
                     color: isDark ? Colors.white54 : Colors.black45,
@@ -180,9 +224,9 @@ class _DeliveryScreenState extends State<DeliveryScreen>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: Colors.green.withOpacity(0.12),
+              color: Colors.green.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.green.withOpacity(0.3)),
+              border: Border.all(color: Colors.green.withValues(alpha: 0.3)),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -217,25 +261,41 @@ class _DeliveryScreenState extends State<DeliveryScreen>
       padding: const EdgeInsets.all(16),
       child: Row(
         children: [
-          _buildStatCard('Active', active.toString(), Icons.local_shipping_rounded,
-              AppColors.primary, isDark),
-          const SizedBox(width: 12),
-          _buildStatCard('Delivered', completed.toString(),
-              Icons.check_circle_rounded, Colors.green, isDark),
+          _buildStatCard(
+            'Active',
+            active.toString(),
+            Icons.local_shipping_rounded,
+            AppColors.primary,
+            isDark,
+          ),
           const SizedBox(width: 12),
           _buildStatCard(
-              'Earnings',
-              '₹${(completed * 40).toInt()}',
-              Icons.account_balance_wallet_rounded,
-              Colors.orange,
-              isDark),
+            'Delivered',
+            completed.toString(),
+            Icons.check_circle_rounded,
+            Colors.green,
+            isDark,
+          ),
+          const SizedBox(width: 12),
+          _buildStatCard(
+            'Earnings',
+            '₹${(completed * 40).toInt()}',
+            Icons.account_balance_wallet_rounded,
+            Colors.orange,
+            isDark,
+          ),
         ],
       ),
     );
   }
 
   Widget _buildStatCard(
-      String label, String value, IconData icon, Color color, bool isDark) {
+    String label,
+    String value,
+    IconData icon,
+    Color color,
+    bool isDark,
+  ) {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 12),
@@ -244,7 +304,7 @@ class _DeliveryScreenState extends State<DeliveryScreen>
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.04),
+              color: Colors.black.withValues(alpha: 0.04),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -283,10 +343,7 @@ class _DeliveryScreenState extends State<DeliveryScreen>
         color: isDark ? AppColors.darkCard : Colors.white,
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 8,
-          ),
+          BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 8),
         ],
       ),
       child: TabBar(
@@ -299,8 +356,7 @@ class _DeliveryScreenState extends State<DeliveryScreen>
         ),
         labelColor: Colors.white,
         unselectedLabelColor: isDark ? Colors.white54 : Colors.black45,
-        labelStyle:
-            const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+        labelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
         tabs: const [
           Tab(text: 'Active Orders'),
           Tab(text: 'Delivered'),
@@ -309,8 +365,11 @@ class _DeliveryScreenState extends State<DeliveryScreen>
     );
   }
 
-  Widget _buildOrdersList(List<OrderModel> orders,
-      {required bool isActive, required bool isDark}) {
+  Widget _buildOrdersList(
+    List<OrderModel> orders, {
+    required bool isActive,
+    required bool isDark,
+  }) {
     if (orders.isEmpty) {
       return Center(
         child: Column(
@@ -352,7 +411,7 @@ class _DeliveryScreenState extends State<DeliveryScreen>
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 10,
             offset: const Offset(0, 4),
           ),
@@ -391,9 +450,11 @@ class _DeliveryScreenState extends State<DeliveryScreen>
             // Address & Real-time Location
             Row(
               children: [
-                Icon(CupertinoIcons.location_solid,
-                    size: 14,
-                    color: AppColors.primary),
+                Icon(
+                  CupertinoIcons.location_solid,
+                  size: 14,
+                  color: AppColors.primary,
+                ),
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(
@@ -409,7 +470,10 @@ class _DeliveryScreenState extends State<DeliveryScreen>
                 ),
                 if (isActive && _currentPosition != null)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.primary.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(4),
@@ -438,15 +502,24 @@ class _DeliveryScreenState extends State<DeliveryScreen>
               },
               borderRadius: BorderRadius.circular(10),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.primary.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.primary.withValues(alpha: 0.2)),
+                  border: Border.all(
+                    color: AppColors.primary.withValues(alpha: 0.2),
+                  ),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.navigation_rounded, size: 16, color: AppColors.primary),
+                    const Icon(
+                      Icons.navigation_rounded,
+                      size: 16,
+                      color: AppColors.primary,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Column(
@@ -454,17 +527,27 @@ class _DeliveryScreenState extends State<DeliveryScreen>
                         children: [
                           const Text(
                             'Live Route Navigation',
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.primary),
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: AppColors.primary,
+                            ),
                           ),
                           Text(
                             'Dest: ${order.deliveryLat ?? 21.7700}, ${order.deliveryLng ?? 72.1600}',
-                            style: TextStyle(fontSize: 10, color: isDark ? Colors.white54 : Colors.black54),
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: isDark ? Colors.white54 : Colors.black54,
+                            ),
                           ),
                         ],
                       ),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.primary,
                         borderRadius: BorderRadius.circular(6),
@@ -472,9 +555,20 @@ class _DeliveryScreenState extends State<DeliveryScreen>
                       child: const Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.map_rounded, size: 12, color: Colors.white),
+                          Icon(
+                            Icons.map_rounded,
+                            size: 12,
+                            color: Colors.white,
+                          ),
                           SizedBox(width: 4),
-                          Text('LIVE MAP', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800)),
+                          Text(
+                            'LIVE MAP',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -523,9 +617,9 @@ class _DeliveryScreenState extends State<DeliveryScreen>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.12),
+        color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withOpacity(0.3)),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
       ),
       child: Text(
         label,
@@ -574,14 +668,17 @@ class _DeliveryScreenState extends State<DeliveryScreen>
 
               await orderProv.updateOrderStatus(order.id, nextStatus!);
               if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                  content: Text('Order ${order.id} updated → $nextLabel'),
-                  backgroundColor: Colors.green,
-                  behavior: SnackBarBehavior.floating,
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
-                  margin: const EdgeInsets.all(16),
-                ));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('Order ${order.id} updated → $nextLabel'),
+                    backgroundColor: Colors.green,
+                    behavior: SnackBarBehavior.floating,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    margin: const EdgeInsets.all(16),
+                  ),
+                );
               }
             },
             child: Container(
@@ -614,20 +711,28 @@ class _DeliveryScreenState extends State<DeliveryScreen>
     );
   }
 
-  void _showOtpVerificationDialog(BuildContext context, OrderModel order, OrderProvider orderProv) {
+  void _showOtpVerificationDialog(
+    BuildContext context,
+    OrderModel order,
+    OrderProvider orderProv,
+  ) {
     final TextEditingController otpController = TextEditingController();
-    
+
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (context) {
         return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           title: const Text('Verify Delivery'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text('Please enter the 6-digit delivery code provided by the customer.'),
+              const Text(
+                'Please enter the 6-digit delivery code provided by the customer.',
+              ),
               const SizedBox(height: 16),
               TextField(
                 controller: otpController,
@@ -635,7 +740,9 @@ class _DeliveryScreenState extends State<DeliveryScreen>
                 maxLength: 6,
                 decoration: InputDecoration(
                   labelText: '6-Digit Code',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                   prefixIcon: const Icon(CupertinoIcons.lock_shield),
                 ),
               ),
@@ -649,28 +756,44 @@ class _DeliveryScreenState extends State<DeliveryScreen>
             ElevatedButton(
               onPressed: () async {
                 if (otpController.text.length != 6) return;
-                
-                final success = await orderProv.verifyAndDeliverOrder(order.id, otpController.text);
+
+                final success = await orderProv.verifyAndDeliverOrder(
+                  order.id,
+                  otpController.text,
+                );
                 if (mounted) {
                   Navigator.pop(context);
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                    content: Text(success ? 'Verification Successful! Order Delivered.' : 'Invalid Code. Delivery failed.'),
-                    backgroundColor: success ? Colors.green : Colors.red,
-                    behavior: SnackBarBehavior.floating,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    margin: const EdgeInsets.all(16),
-                  ));
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        success
+                            ? 'Verification Successful! Order Delivered.'
+                            : 'Invalid Code. Delivery failed.',
+                      ),
+                      backgroundColor: success ? Colors.green : Colors.red,
+                      behavior: SnackBarBehavior.floating,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      margin: const EdgeInsets.all(16),
+                    ),
+                  );
                 }
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
               ),
-              child: const Text('Verify & Deliver', style: TextStyle(color: Colors.white)),
+              child: const Text(
+                'Verify & Deliver',
+                style: TextStyle(color: Colors.white),
+              ),
             ),
           ],
         );
-      }
+      },
     );
   }
 }

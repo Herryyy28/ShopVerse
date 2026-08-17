@@ -26,14 +26,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final authProv = Provider.of<AuthProvider>(context);
 
     return Scaffold(
-      backgroundColor: isDark ? AppColors.darkBackground : AppColors.backgroundColor,
+      backgroundColor: isDark
+          ? AppColors.darkBackground
+          : AppColors.backgroundColor,
       body: CustomScrollView(
         slivers: [
           CupertinoSliverNavigationBar(
             largeTitle: const Text('Settings'),
-            backgroundColor: isDark 
-                ? AppColors.darkBackground.withOpacity(0.85) 
-                : AppColors.backgroundColor.withOpacity(0.85),
+            backgroundColor: isDark
+                ? AppColors.darkBackground.withValues(alpha: 0.85)
+                : AppColors.backgroundColor.withValues(alpha: 0.85),
             border: null,
           ),
           SliverToBoxAdapter(
@@ -42,9 +44,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('APP PREFERENCES', style: AppTypography.caption(isDark).copyWith(fontWeight: FontWeight.bold)),
+                  Text(
+                    'APP PREFERENCES',
+                    style: AppTypography.caption(
+                      isDark,
+                    ).copyWith(fontWeight: FontWeight.bold),
+                  ),
                   const SizedBox(height: 12),
-                  
+
                   // Dark Mode switcher
                   _buildSettingCard(
                     icon: CupertinoIcons.moon_stars_fill,
@@ -52,10 +59,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     subtitle: 'Enable premium dark aesthetics',
                     trailing: CupertinoSwitch(
                       value: isDark,
-                      activeColor: AppColors.primary,
+                      activeTrackColor: AppColors.primary,
                       onChanged: (val) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Theme switched!'), behavior: SnackBarBehavior.floating),
+                          const SnackBar(
+                            content: Text('Theme switched!'),
+                            behavior: SnackBarBehavior.floating,
+                          ),
                         );
                       },
                     ),
@@ -69,7 +79,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     subtitle: 'Alerts on deals and pantry expiry',
                     trailing: CupertinoSwitch(
                       value: _notifications,
-                      activeColor: AppColors.primary,
+                      activeTrackColor: AppColors.primary,
                       onChanged: (val) {
                         setState(() {
                           _notifications = val;
@@ -80,7 +90,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const SizedBox(height: 32),
 
                   // Phase 13: Shopping Memory Settings
-                  Text('SHOPPING MEMORY & AI', style: AppTypography.caption(isDark).copyWith(fontWeight: FontWeight.bold)),
+                  Text(
+                    'SHOPPING MEMORY & AI',
+                    style: AppTypography.caption(
+                      isDark,
+                    ).copyWith(fontWeight: FontWeight.bold),
+                  ),
                   const SizedBox(height: 12),
                   _buildSettingCard(
                     icon: CupertinoIcons.memories,
@@ -88,7 +103,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     subtitle: 'ShopVerse AI learns your style and sizes',
                     trailing: CupertinoSwitch(
                       value: _memoryEnabled,
-                      activeColor: AppColors.primary,
+                      activeTrackColor: AppColors.primary,
                       onChanged: (val) {
                         setState(() {
                           _memoryEnabled = val;
@@ -103,7 +118,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     subtitle: 'Predicts when you run out of essentials',
                     trailing: CupertinoSwitch(
                       value: _aiPredictions,
-                      activeColor: AppColors.primary,
+                      activeTrackColor: AppColors.primary,
                       onChanged: (val) {
                         setState(() {
                           _aiPredictions = val;
@@ -113,7 +128,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   const SizedBox(height: 32),
 
-                  Text('SECURITY', style: AppTypography.caption(isDark).copyWith(fontWeight: FontWeight.bold)),
+                  Text(
+                    'SECURITY',
+                    style: AppTypography.caption(
+                      isDark,
+                    ).copyWith(fontWeight: FontWeight.bold),
+                  ),
                   const SizedBox(height: 12),
 
                   // Biometric Auth lock toggle
@@ -123,7 +143,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     subtitle: 'Secure wallet checkouts with biometric locks',
                     trailing: CupertinoSwitch(
                       value: _biometrics,
-                      activeColor: AppColors.primary,
+                      activeTrackColor: AppColors.primary,
                       onChanged: (val) {
                         setState(() {
                           _biometrics = val;
@@ -133,7 +153,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   const SizedBox(height: 32),
 
-                  Text('ACCOUNT & HELP', style: AppTypography.caption(isDark).copyWith(fontWeight: FontWeight.bold)),
+                  Text(
+                    'ACCOUNT & HELP',
+                    style: AppTypography.caption(
+                      isDark,
+                    ).copyWith(fontWeight: FontWeight.bold),
+                  ),
                   const SizedBox(height: 12),
 
                   // Account info details
@@ -141,7 +166,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     icon: CupertinoIcons.info_circle_fill,
                     title: 'About ShopVerse',
                     subtitle: 'Version 2.4.0 (Build 7829)',
-                    trailing: const Icon(CupertinoIcons.chevron_forward, size: 16, color: AppColors.textMuted),
+                    trailing: const Icon(
+                      CupertinoIcons.chevron_forward,
+                      size: 16,
+                      color: AppColors.textMuted,
+                    ),
                   ),
                   const SizedBox(height: 48),
 
@@ -150,7 +179,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     width: double.infinity,
                     child: CupertinoButton(
                       padding: const EdgeInsets.symmetric(vertical: 16),
-                      color: CupertinoColors.destructiveRed.withOpacity(0.1),
+                      color: CupertinoColors.destructiveRed.withValues(
+                        alpha: 0.1,
+                      ),
                       onPressed: () {
                         Navigator.pop(context);
                         authProv.logout();
@@ -158,9 +189,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       child: const Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(CupertinoIcons.square_arrow_right, size: 18, color: CupertinoColors.destructiveRed),
+                          Icon(
+                            CupertinoIcons.square_arrow_right,
+                            size: 18,
+                            color: CupertinoColors.destructiveRed,
+                          ),
                           SizedBox(width: 8),
-                          Text('LOG OUT ACCOUNT', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: CupertinoColors.destructiveRed)),
+                          Text(
+                            'LOG OUT ACCOUNT',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                              color: CupertinoColors.destructiveRed,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -189,7 +231,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: AppColors.primary.withOpacity(0.1),
+              color: AppColors.primary.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
             child: Icon(icon, color: AppColors.primary, size: 22),

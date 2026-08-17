@@ -60,10 +60,7 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
           const ProfileScreen(),
         ];
       case 'delivery':
-        return [
-          const DeliveryScreen(),
-          const ProfileScreen(),
-        ];
+        return [const DeliveryScreen(), const ProfileScreen()];
       default: // customer / vendor
         return [
           const HomeScreen(),
@@ -155,10 +152,7 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
       body: Stack(
         children: [
           // Main indexed body
-          IndexedStack(
-            index: _currentIndex,
-            children: screens,
-          ),
+          IndexedStack(index: _currentIndex, children: screens),
           // Floating cart strip (customers only)
           if (role == 'customer') _buildFloatingCartStrip(context),
         ],
@@ -166,13 +160,11 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
           color: isDark
-              ? AppColors.darkSurface.withOpacity(0.95)
-              : Colors.white.withOpacity(0.95),
+              ? AppColors.darkSurface.withValues(alpha: 0.95)
+              : Colors.white.withValues(alpha: 0.95),
           border: Border(
             top: BorderSide(
-              color: isDark
-                  ? const Color(0xFF38383A)
-                  : const Color(0xFFC6C6C8),
+              color: isDark ? const Color(0xFF38383A) : const Color(0xFFC6C6C8),
               width: 0.5,
             ),
           ),
@@ -231,16 +223,21 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
                           filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                           child: Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 12),
+                              horizontal: 16,
+                              vertical: 12,
+                            ),
                             decoration: BoxDecoration(
-                              color: AppColors.primary.withOpacity(0.9),
+                              color: AppColors.primary.withValues(alpha: 0.9),
                               borderRadius: BorderRadius.circular(16),
                               border: Border.all(
-                                  color: Colors.white.withOpacity(0.2),
-                                  width: 0.5),
+                                color: Colors.white.withValues(alpha: 0.2),
+                                width: 0.5,
+                              ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: AppColors.primary.withOpacity(0.3),
+                                  color: AppColors.primary.withValues(
+                                    alpha: 0.3,
+                                  ),
                                   blurRadius: 15,
                                   offset: const Offset(0, 5),
                                 ),
@@ -248,8 +245,11 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
                             ),
                             child: Row(
                               children: [
-                                const Icon(CupertinoIcons.bag,
-                                    color: Colors.white, size: 22),
+                                const Icon(
+                                  CupertinoIcons.bag,
+                                  color: Colors.white,
+                                  size: 22,
+                                ),
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: Column(
@@ -260,37 +260,47 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
                                       Text(
                                         '${cart.itemCount} ${cart.itemCount == 1 ? "item" : "items"}',
                                         style: const TextStyle(
-                                            color: Colors.white70,
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w500),
+                                          color: Colors.white70,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w500,
+                                        ),
                                       ),
                                       Text(
                                         '₹${cart.totalAmount.toInt()}',
                                         style: const TextStyle(
-                                            color: Colors.white,
-                                            fontWeight: FontWeight.w700,
-                                            fontSize: 15),
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 15,
+                                        ),
                                       ),
                                     ],
                                   ),
                                 ),
                                 Container(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 12, vertical: 6),
+                                    horizontal: 12,
+                                    vertical: 6,
+                                  ),
                                   decoration: BoxDecoration(
-                                    color: Colors.white.withOpacity(0.2),
+                                    color: Colors.white.withValues(alpha: 0.2),
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: const Row(
                                     children: [
-                                      Text('View',
-                                          style: TextStyle(
-                                              color: Colors.white,
-                                              fontWeight: FontWeight.w600,
-                                              fontSize: 13)),
+                                      Text(
+                                        'View',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 13,
+                                        ),
+                                      ),
                                       SizedBox(width: 4),
-                                      Icon(CupertinoIcons.chevron_right,
-                                          color: Colors.white, size: 12),
+                                      Icon(
+                                        CupertinoIcons.chevron_right,
+                                        color: Colors.white,
+                                        size: 12,
+                                      ),
                                     ],
                                   ),
                                 ),

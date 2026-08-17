@@ -14,7 +14,7 @@ class AddressBookScreen extends StatefulWidget {
 
 class _AddressBookScreenState extends State<AddressBookScreen> {
   // Mock addresses for UI since we haven't integrated backend updates yet.
-  List<AddressModel> _addresses = [
+  final List<AddressModel> _addresses = [
     AddressModel(
       id: 'a1',
       label: 'Home',
@@ -45,9 +45,14 @@ class _AddressBookScreenState extends State<AddressBookScreen> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark ? AppColors.darkBackground : AppColors.backgroundColor,
+      backgroundColor: isDark
+          ? AppColors.darkBackground
+          : AppColors.backgroundColor,
       appBar: AppBar(
-        title: Text(widget.isSelecting ? 'Select Delivery Address' : 'My Addresses', style: const TextStyle(fontWeight: FontWeight.w800)),
+        title: Text(
+          widget.isSelecting ? 'Select Delivery Address' : 'My Addresses',
+          style: const TextStyle(fontWeight: FontWeight.w800),
+        ),
         actions: [
           IconButton(
             icon: const Icon(CupertinoIcons.add_circled),
@@ -78,10 +83,14 @@ class _AddressBookScreenState extends State<AddressBookScreen> {
           Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: Colors.grey.withOpacity(0.1),
+              color: Colors.grey.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
-            child: const Icon(CupertinoIcons.map_pin_ellipse, size: 48, color: CupertinoColors.systemGrey),
+            child: const Icon(
+              CupertinoIcons.map_pin_ellipse,
+              size: 48,
+              color: CupertinoColors.systemGrey,
+            ),
           ),
           const SizedBox(height: 20),
           const Text(
@@ -111,10 +120,12 @@ class _AddressBookScreenState extends State<AddressBookScreen> {
         decoration: BoxDecoration(
           color: isDark ? AppColors.darkCard : Colors.white,
           borderRadius: BorderRadius.circular(16),
-          border: address.isDefault ? Border.all(color: AppColors.primary, width: 2) : Border.all(color: Colors.transparent, width: 2),
+          border: address.isDefault
+              ? Border.all(color: AppColors.primary, width: 2)
+              : Border.all(color: Colors.transparent, width: 2),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.04),
+              color: Colors.black.withValues(alpha: 0.04),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -126,31 +137,52 @@ class _AddressBookScreenState extends State<AddressBookScreen> {
             Row(
               children: [
                 Icon(
-                  address.label.toLowerCase() == 'home' ? CupertinoIcons.house_fill : CupertinoIcons.building_2_fill,
+                  address.label.toLowerCase() == 'home'
+                      ? CupertinoIcons.house_fill
+                      : CupertinoIcons.building_2_fill,
                   size: 18,
-                  color: address.isDefault ? AppColors.primary : AppColors.textMuted,
+                  color: address.isDefault
+                      ? AppColors.primary
+                      : AppColors.textMuted,
                 ),
                 const SizedBox(width: 8),
                 Text(
                   address.label,
-                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 15,
+                  ),
                 ),
                 if (address.isDefault) ...[
                   const SizedBox(width: 8),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
-                      color: AppColors.primary.withOpacity(0.1),
+                      color: AppColors.primary.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Text('Default', style: TextStyle(color: AppColors.primary, fontSize: 10, fontWeight: FontWeight.bold)),
+                    child: const Text(
+                      'Default',
+                      style: TextStyle(
+                        color: AppColors.primary,
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ),
                 ],
                 const Spacer(),
                 IconButton(
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
-                  icon: const Icon(CupertinoIcons.pencil, size: 18, color: AppColors.textMuted),
+                  icon: const Icon(
+                    CupertinoIcons.pencil,
+                    size: 18,
+                    color: AppColors.textMuted,
+                  ),
                   onPressed: () {},
                 ),
               ],
@@ -163,12 +195,20 @@ class _AddressBookScreenState extends State<AddressBookScreen> {
             const SizedBox(height: 4),
             Text(
               '${address.addressLine1}${address.addressLine2.isNotEmpty ? ', ${address.addressLine2}' : ''}\n${address.city}, ${address.state} ${address.zipCode}',
-              style: const TextStyle(color: AppColors.textMuted, fontSize: 13, height: 1.4),
+              style: const TextStyle(
+                color: AppColors.textMuted,
+                fontSize: 13,
+                height: 1.4,
+              ),
             ),
             const SizedBox(height: 8),
             Text(
               'Phone: ${address.phone}',
-              style: const TextStyle(color: AppColors.textMuted, fontSize: 13, fontWeight: FontWeight.w500),
+              style: const TextStyle(
+                color: AppColors.textMuted,
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ],
         ),

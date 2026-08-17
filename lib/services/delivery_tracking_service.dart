@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 
 enum DeliveryEventStatus {
   confirmed,
@@ -10,7 +9,7 @@ enum DeliveryEventStatus {
   driverNearby,
   delayed,
   arrived,
-  delivered
+  delivered,
 }
 
 class DeliveryLocation {
@@ -54,13 +53,21 @@ class LiveTrackingData {
 class DeliveryTrackingService {
   // Realistic turn-by-turn route coordinates (Bhavnagar city main roads from Hub to Subhashnagar)
   static final List<DeliveryLocation> routeWaypoints = [
-    DeliveryLocation(21.7645, 72.1519, heading: 60.0),  // Warehouse Hub
-    DeliveryLocation(21.7658, 72.1535, heading: 45.0),  // Turning onto Ring Road
-    DeliveryLocation(21.7672, 72.1550, heading: 50.0),  // Passing Commercial Crossroad
-    DeliveryLocation(21.7680, 72.1565, heading: 75.0),  // Main Market Avenue
-    DeliveryLocation(21.7689, 72.1578, heading: 30.0),  // Entering Sector 4
-    DeliveryLocation(21.7695, 72.1590, heading: 40.0),  // Turning into Green Avenue
-    DeliveryLocation(21.7700, 72.1600, heading: 0.0),   // Destination House #102
+    DeliveryLocation(21.7645, 72.1519, heading: 60.0), // Warehouse Hub
+    DeliveryLocation(21.7658, 72.1535, heading: 45.0), // Turning onto Ring Road
+    DeliveryLocation(
+      21.7672,
+      72.1550,
+      heading: 50.0,
+    ), // Passing Commercial Crossroad
+    DeliveryLocation(21.7680, 72.1565, heading: 75.0), // Main Market Avenue
+    DeliveryLocation(21.7689, 72.1578, heading: 30.0), // Entering Sector 4
+    DeliveryLocation(
+      21.7695,
+      72.1590,
+      heading: 40.0,
+    ), // Turning into Green Avenue
+    DeliveryLocation(21.7700, 72.1600, heading: 0.0), // Destination House #102
   ];
 
   Stream<LiveTrackingData> trackOrder(String orderId) async* {
@@ -69,7 +76,8 @@ class DeliveryTrackingService {
 
     while (index < totalSteps) {
       final currentLoc = routeWaypoints[index];
-      final remainingKm = (3.2 * (totalSteps - 1 - index) / (totalSteps - 1)).clamp(0.0, 3.2);
+      final remainingKm = (3.2 * (totalSteps - 1 - index) / (totalSteps - 1))
+          .clamp(0.0, 3.2);
 
       DeliveryEventStatus status;
       String description;
@@ -80,7 +88,8 @@ class DeliveryTrackingService {
         description = "Driver has picked up your order";
       } else if (index < totalSteps - 2) {
         status = DeliveryEventStatus.driverPickedUp;
-        description = "Driver is on the way (${remainingKm.toStringAsFixed(1)} km away)";
+        description =
+            "Driver is on the way (${remainingKm.toStringAsFixed(1)} km away)";
       } else if (index == totalSteps - 2) {
         status = DeliveryEventStatus.driverNearby;
         description = "Driver is entering your neighborhood";
