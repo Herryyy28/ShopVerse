@@ -251,6 +251,11 @@ class _PremiumProductCardState extends State<PremiumProductCard>
                             builder: (context, cart, _) {
                               return CupertinoButton(
                                 padding: EdgeInsets.zero,
+                                onPressed: () {
+                                  cart.addItem(widget.product);
+                                  HapticFeedback.lightImpact();
+                                },
+                                minimumSize: Size(32, 32),
                                 child: Container(
                                   width: 32,
                                   height: 32,
@@ -264,11 +269,6 @@ class _PremiumProductCardState extends State<PremiumProductCard>
                                     size: 20,
                                   ),
                                 ),
-                                onPressed: () {
-                                  cart.addItem(widget.product);
-                                  HapticFeedback.lightImpact();
-                                },
-                                minimumSize: Size(32, 32),
                               );
                             },
                           ),

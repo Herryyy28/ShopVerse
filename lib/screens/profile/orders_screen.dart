@@ -8,7 +8,6 @@ import 'package:intl/intl.dart';
 import 'package:shopverse/screens/checkout/tracking_screen.dart';
 import 'package:shopverse/core/theme/app_colors.dart';
 import 'package:shopverse/core/theme/app_radius.dart';
-import 'package:shopverse/core/theme/app_spacing.dart';
 
 class OrdersScreen extends StatelessWidget {
   const OrdersScreen({super.key});

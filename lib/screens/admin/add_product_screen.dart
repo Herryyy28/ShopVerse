@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:shopverse/models/product.dart';
@@ -7,7 +6,6 @@ import 'package:shopverse/providers/product_provider.dart';
 import 'package:shopverse/providers/category_provider.dart';
 import 'package:shopverse/services/firebase_service.dart';
 import 'package:shopverse/core/theme/app_colors.dart';
-import 'package:shopverse/widgets/custom_button.dart';
 
 class AddProductScreen extends StatefulWidget {
   final Product? product;

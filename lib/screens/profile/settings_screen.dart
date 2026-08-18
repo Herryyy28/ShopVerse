@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import 'package:shopverse/core/theme/app_colors.dart';
 import 'package:shopverse/core/theme/app_typography.dart';
 import 'package:shopverse/widgets/premium_card.dart';
-import 'package:shopverse/widgets/premium_button.dart';
 import 'package:shopverse/providers/auth_provider.dart';
 
 class SettingsScreen extends StatefulWidget {

@@ -1,11 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
 import 'package:shopverse/models/product.dart';
-import 'package:shopverse/screens/shop/product_details_screen.dart';
-import 'package:shopverse/providers/cart_provider.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shopverse/services/ai_service.dart';
 import 'package:shopverse/widgets/barcode_scanner_dialog.dart';
 import 'package:shopverse/widgets/premium_product_card.dart';
@@ -13,7 +8,6 @@ import 'package:shopverse/screens/shop/widgets/advanced_filter_sheet.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shopverse/core/theme/app_colors.dart';
-import 'package:shopverse/widgets/custom_button.dart';
 import 'package:shopverse/widgets/voice_visualizer_dialog.dart';
 
 class SearchScreen extends StatefulWidget {

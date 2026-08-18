@@ -8,7 +8,6 @@ import 'package:shopverse/models/product.dart';
 
 import 'package:shopverse/providers/location_provider.dart';
 import 'package:shopverse/providers/recent_provider.dart';
-import 'package:shopverse/providers/wallet_provider.dart';
 import 'package:shopverse/screens/shop/search_screen.dart';
 
 import 'package:shopverse/services/ai_service.dart';
@@ -17,16 +16,10 @@ import 'package:shopverse/providers/product_provider.dart';
 import 'package:shopverse/core/theme/app_colors.dart';
 import 'package:shopverse/widgets/custom_button.dart';
 import 'package:shopverse/widgets/custom_text_field.dart';
-import 'package:shopverse/widgets/delivery_eta_banner.dart';
 
-import 'package:shopverse/screens/shop/mystery_box_screen.dart';
 import 'package:shopverse/widgets/premium_product_card.dart';
-import 'package:shopverse/screens/shop/shared_cart_screen.dart';
 import 'package:shopverse/screens/shop/shoppable_feed_screen.dart';
-import 'package:shopverse/screens/shop/smart_list_screen.dart';
 import 'package:shopverse/widgets/shopverse_ai_agent_sheet.dart';
-import 'package:shopverse/screens/intelligence/smart_hub_screen.dart';
-import 'package:shopverse/screens/checkout/live_tracking_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});

@@ -593,13 +593,14 @@ class _VariantSelector extends StatelessWidget {
                   productId,
                   {},
                 );
-                if (context.mounted)
+                if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(rec),
                       backgroundColor: AppColors.brandRed,
                     ),
                   );
+                }
               },
               child: const Row(
                 children: [
@@ -1006,7 +1007,7 @@ class _AIAssistantSection extends StatelessWidget {
                 product.price,
                 product.category,
               );
-              if (context.mounted)
+              if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(suggestion),
@@ -1014,6 +1015,7 @@ class _AIAssistantSection extends StatelessWidget {
                     behavior: SnackBarBehavior.floating,
                   ),
                 );
+              }
             },
           ),
         ],

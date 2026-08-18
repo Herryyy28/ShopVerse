@@ -48,6 +48,42 @@ class OrderModel {
     this.deliveryLng,
   });
 
+  OrderModel copyWith({
+    String? id,
+    String? userId,
+    List<CartItem>? items,
+    double? totalAmount,
+    double? deliveryFee,
+    double? tax,
+    double? discount,
+    String? deliveryAddress,
+    OrderStatus? status,
+    String? paymentMethod,
+    DateTime? createdAt,
+    String? trackingId,
+    String? deliveryOtp,
+    double? deliveryLat,
+    double? deliveryLng,
+  }) {
+    return OrderModel(
+      id: id ?? this.id,
+      userId: userId ?? this.userId,
+      items: items ?? this.items,
+      totalAmount: totalAmount ?? this.totalAmount,
+      deliveryFee: deliveryFee ?? this.deliveryFee,
+      tax: tax ?? this.tax,
+      discount: discount ?? this.discount,
+      deliveryAddress: deliveryAddress ?? this.deliveryAddress,
+      status: status ?? this.status,
+      paymentMethod: paymentMethod ?? this.paymentMethod,
+      createdAt: createdAt ?? this.createdAt,
+      trackingId: trackingId ?? this.trackingId,
+      deliveryOtp: deliveryOtp ?? this.deliveryOtp,
+      deliveryLat: deliveryLat ?? this.deliveryLat,
+      deliveryLng: deliveryLng ?? this.deliveryLng,
+    );
+  }
+
   Map<String, dynamic> toJson() {
     return {
       'id': id,

@@ -1,6 +1,5 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:shopverse/models/address_model.dart';
 import 'package:shopverse/core/theme/app_colors.dart';
 

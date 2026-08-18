@@ -34,12 +34,12 @@ class SellerProvider with ChangeNotifier {
 
       for (var order in sellerOrders) {
         if (order.status == OrderStatus.delivered) {
-          _totalEarnings += order.total;
+          _totalEarnings += order.totalAmount;
           
           if (order.createdAt.year == now.year &&
               order.createdAt.month == now.month &&
               order.createdAt.day == now.day) {
-            _todayEarnings += order.total;
+            _todayEarnings += order.totalAmount;
           }
         }
       }
@@ -53,8 +53,8 @@ class SellerProvider with ChangeNotifier {
 
       // 3. Count Low Stock Products
       _lowStockCount = sellerProducts.where((p) => 
-        p.inventory.status == StockStatus.lowStock || 
-        p.inventory.status == StockStatus.outOfStock ||
+        p.inventory.status == 'low_stock' || 
+        p.inventory.status == 'out_of_stock' ||
         p.inventory.stock < p.inventory.lowStockThreshold
       ).length;
 
