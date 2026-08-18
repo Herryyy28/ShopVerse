@@ -28,6 +28,23 @@ class OrderProvider with ChangeNotifier {
           o.status == OrderStatus.out_for_delivery)
       .toList();
 
+  /// Orders for the currently authenticated seller (filtered by sellerId).
+  /// Note: The original OrderModel doesn't have a top-level sellerId, so we 
+  /// filter orders where at least one item belongs to this seller. 
+  /// In a future update, we should migrate the schema to include `sellerIds: List<String>`.
+  List<OrderModel> get sellerOrders {
+    final currentSellerId = _auth.currentUser?.uid ?? 'seller_user'; // fallback for demo
+    return _orders.where((order) {
+      return order.items.any((item) => item.product.seller.id == currentSellerId);
+    }).map((order) {
+      // Create a copy of the order containing ONLY this seller's items
+      // (so they don't see another seller's items in a multi-seller cart order)
+      return order.copyWith(
+        items: order.items.where((item) => item.product.seller.id == currentSellerId).toList(),
+      );
+    }).toList();
+  }
+
   OrderProvider() {
     _initLiveStream();
   }
@@ -108,6 +125,38 @@ class OrderProvider with ChangeNotifier {
   void listenAsAdmin() {
     if (Firebase.apps.isEmpty) return;
     _listenToAllOrders();
+  }
+
+  /// Seller: listen to orders that contain at least one product owned by this seller.
+  /// Due to current schema limitations, we have to listen to all active orders
+  /// and filter them locally. In production with thousands of orders,
+  /// the schema MUST be updated to `sellerIds: arrayContains: sellerId`.
+  void listenAsSeller(String sellerId) {
+    if (Firebase.apps.isEmpty) {
+      _loadMockOrders();
+      return;
+    }
+    
+    _orderSubscription?.cancel();
+    _orderSubscription = _firestore
+        .collection('orders')
+        // Ideally we'd use array-contains on a top-level sellerIds array here.
+        .orderBy('createdAt', descending: true)
+        .snapshots()
+        .listen((snapshot) {
+      final allDocs = snapshot.docs
+          .map((doc) => OrderModel.fromJson(doc.data()))
+          .toList();
+      
+      // Filter out orders that don't contain this seller's products
+      _orders = allDocs.where((order) => 
+        order.items.any((item) => item.product.seller.id == sellerId)
+      ).toList();
+      
+      notifyListeners();
+    }, onError: (e) {
+      debugPrint('Seller orders stream error: $e');
+    });
   }
 
   @override

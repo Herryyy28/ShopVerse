@@ -95,6 +95,7 @@ class AuthProvider with ChangeNotifier {
               (_user!.uid == 'demo_user' ||
                   _user!.uid == 'delivery_user' ||
                   _user!.uid == 'admin_user' ||
+                  _user!.uid == 'seller_user' ||
                   _user!.uid == 'google_mock_user_123' ||
                   _user!.email.endsWith('@demo.com'))) {
             return;
@@ -197,24 +198,36 @@ class AuthProvider with ChangeNotifier {
     try {
       if (email == 'demo@demo.com' ||
           email == 'admin@demo.com' ||
-          email == 'delivery@demo.com') {
+          email == 'delivery@demo.com' ||
+          email == 'seller@demo.com') {
         _isAuthenticated = true;
         String role = 'customer';
         if (email == 'admin@demo.com') {
           role = 'admin';
         } else if (email == 'delivery@demo.com') {
           role = 'delivery';
+        } else if (email == 'seller@demo.com') {
+          role = 'seller';
         }
         _user = UserModel(
           uid: email == 'admin@demo.com'
               ? 'admin_user'
-              : (email == 'delivery@demo.com' ? 'delivery_user' : 'demo_user'),
+              : (email == 'delivery@demo.com'
+                  ? 'delivery_user'
+                  : (email == 'seller@demo.com'
+                      ? 'seller_user'
+                      : 'demo_user')),
           name: email == 'admin@demo.com'
               ? 'Demo Admin'
-              : (email == 'delivery@demo.com' ? 'Demo Delivery' : 'Demo User'),
+              : (email == 'delivery@demo.com'
+                  ? 'Demo Delivery'
+                  : (email == 'seller@demo.com'
+                      ? 'Demo Seller'
+                      : 'Demo User')),
           email: email,
           role: role,
           createdAt: DateTime.now(),
+          storeName: email == 'seller@demo.com' ? 'Demo Store' : null,
         );
         _isAdmin = email == 'admin@demo.com';
         await SecureStorageService.write('user_uid', _user!.uid);

@@ -12,6 +12,12 @@ class UserModel {
   final DateTime createdAt;
   final String? storeName;
   final String? storeBannerUrl;
+  final String? storeDescription;
+  final String? businessPhone;
+  final String? businessEmail;
+  final String? businessAddress;
+  final String? gstNumber;
+  final bool isStoreActive;
   final List<AddressModel> addresses;
 
   UserModel({
@@ -26,6 +32,12 @@ class UserModel {
     required this.createdAt,
     this.storeName,
     this.storeBannerUrl,
+    this.storeDescription,
+    this.businessPhone,
+    this.businessEmail,
+    this.businessAddress,
+    this.gstNumber,
+    this.isStoreActive = true,
     this.addresses = const [],
   });
 
@@ -42,6 +54,12 @@ class UserModel {
       'createdAt': createdAt.toIso8601String(),
       'storeName': storeName,
       'storeBannerUrl': storeBannerUrl,
+      'storeDescription': storeDescription,
+      'businessPhone': businessPhone,
+      'businessEmail': businessEmail,
+      'businessAddress': businessAddress,
+      'gstNumber': gstNumber,
+      'isStoreActive': isStoreActive,
       'addresses': addresses.map((a) => a.toJson()).toList(),
     };
   }
@@ -61,6 +79,12 @@ class UserModel {
           : DateTime.now(),
       storeName: json['storeName'],
       storeBannerUrl: json['storeBannerUrl'],
+      storeDescription: json['storeDescription'],
+      businessPhone: json['businessPhone'],
+      businessEmail: json['businessEmail'],
+      businessAddress: json['businessAddress'],
+      gstNumber: json['gstNumber'],
+      isStoreActive: json['isStoreActive'] ?? true,
       addresses: (json['addresses'] is List)
           ? (json['addresses'] as List)
               .map((x) => AddressModel.fromJson(x as Map<String, dynamic>))
@@ -77,6 +101,12 @@ class UserModel {
     List<String>? wishlist,
     String? storeName,
     String? storeBannerUrl,
+    String? storeDescription,
+    String? businessPhone,
+    String? businessEmail,
+    String? businessAddress,
+    String? gstNumber,
+    bool? isStoreActive,
     List<AddressModel>? addresses,
   }) {
     return UserModel(
@@ -91,6 +121,12 @@ class UserModel {
       createdAt: createdAt,
       storeName: storeName ?? this.storeName,
       storeBannerUrl: storeBannerUrl ?? this.storeBannerUrl,
+      storeDescription: storeDescription ?? this.storeDescription,
+      businessPhone: businessPhone ?? this.businessPhone,
+      businessEmail: businessEmail ?? this.businessEmail,
+      businessAddress: businessAddress ?? this.businessAddress,
+      gstNumber: gstNumber ?? this.gstNumber,
+      isStoreActive: isStoreActive ?? this.isStoreActive,
       addresses: addresses ?? this.addresses,
     );
   }

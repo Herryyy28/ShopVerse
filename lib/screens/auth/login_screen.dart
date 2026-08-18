@@ -3,6 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:shopverse/providers/auth_provider.dart';
 import 'package:shopverse/core/theme/app_colors.dart';
+import 'package:shopverse/core/theme/app_radius.dart';
+import 'package:shopverse/core/theme/app_spacing.dart';
+import 'package:shopverse/core/theme/app_shadows.dart';
+import 'package:shopverse/core/theme/app_motion.dart';
+import 'package:shopverse/core/theme/app_typography.dart';
 import 'package:shopverse/screens/auth/portal_login_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -15,6 +20,8 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen>
     with TickerProviderStateMixin {
   late TabController _tabController;
+  late AnimationController _fadeController;
+  late Animation<double> _fadeAnim;
 
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -28,16 +35,27 @@ class _LoginScreenState extends State<LoginScreen>
   String? _formattedPhone;
 
   bool _isLoading = false;
+  String? _focusedField;
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
+    _fadeController = AnimationController(
+      vsync: this,
+      duration: AppMotion.emphasis,
+    );
+    _fadeAnim = CurvedAnimation(
+      parent: _fadeController,
+      curve: AppMotion.easeOut,
+    );
+    _fadeController.forward();
   }
 
   @override
   void dispose() {
     _tabController.dispose();
+    _fadeController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     _nameController.dispose();
@@ -46,6 +64,7 @@ class _LoginScreenState extends State<LoginScreen>
     super.dispose();
   }
 
+  // ── Auth Actions ────────────────────────────────────────────────────────────
   // Note: We don't need Navigator.popUntil on success here.
   // LoginScreen is the root widget. AuthProvider will update its state,
   // notifyListeners, and main.dart will rebuild to MainScreen.
@@ -63,9 +82,7 @@ class _LoginScreenState extends State<LoginScreen>
         .signIn(email, password, role: 'customer');
     if (mounted) {
       setState(() => _isLoading = false);
-      if (error != null) {
-        _showError(error);
-      }
+      if (error != null) _showError(error);
     }
   }
 
@@ -87,9 +104,7 @@ class _LoginScreenState extends State<LoginScreen>
         .signUp(email, password, name, role: 'customer');
     if (mounted) {
       setState(() => _isLoading = false);
-      if (error != null) {
-        _showError(error);
-      }
+      if (error != null) _showError(error);
     }
   }
 
@@ -100,9 +115,7 @@ class _LoginScreenState extends State<LoginScreen>
         .signInWithGoogle(role: 'customer');
     if (mounted) {
       setState(() => _isLoading = false);
-      if (error != null) {
-        _showError(error);
-      }
+      if (error != null) _showError(error);
     }
   }
 
@@ -137,9 +150,7 @@ class _LoginScreenState extends State<LoginScreen>
         role: 'customer');
     if (mounted) {
       setState(() => _isLoading = false);
-      if (error != null) {
-        _showError(error);
-      }
+      if (error != null) _showError(error);
     }
   }
 
@@ -148,39 +159,58 @@ class _LoginScreenState extends State<LoginScreen>
       content: Row(children: [
         const Icon(Icons.warning_amber_rounded,
             color: Colors.white, size: 18),
-        const SizedBox(width: 8),
-        Expanded(child: Text(msg, style: const TextStyle(fontSize: 13))),
+        const SizedBox(width: AppSpacing.xs),
+        Expanded(child: Text(msg,
+            style: AppTypography.footnote(false).copyWith(color: Colors.white))),
       ]),
-      backgroundColor: const Color(0xFFE53E3E),
+      backgroundColor: AppColors.error,
       behavior: SnackBarBehavior.floating,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      margin: const EdgeInsets.all(16),
+      shape: RoundedRectangleBorder(borderRadius: AppRadius.sRadius),
+      margin: const EdgeInsets.all(AppSpacing.m),
     ));
   }
 
   void _navigateToPortal() {
     Navigator.push(
       context,
-      MaterialPageRoute(
-          builder: (_) => const PortalLoginScreen(initialPage: 0)),
+      PageRouteBuilder(
+        pageBuilder: (context, animation, secondaryAnimation) => const PortalLoginScreen(initialPage: 0),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          return SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0, 0.06),
+              end: Offset.zero,
+            ).animate(CurvedAnimation(
+                parent: animation, curve: AppMotion.easeOut)),
+            child: FadeTransition(opacity: animation, child: child),
+          );
+        },
+        transitionDuration: AppMotion.standard,
+      ),
     );
   }
+
+  // ── Build ───────────────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
-    final hPad = size.width > 600 ? size.width * 0.25 : 24.0;
+    final hPad = size.width > 600 ? size.width * 0.25 : AppSpacing.xl;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       resizeToAvoidBottomInset: true,
       body: SafeArea(
         child: Column(
           children: [
             Expanded(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: hPad, vertical: 32),
-                child: _buildLoginFlow(),
+              child: FadeTransition(
+                opacity: _fadeAnim,
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.symmetric(
+                      horizontal: hPad, vertical: AppSpacing.xl),
+                  child: _buildLoginFlow(),
+                ),
               ),
             ),
             _buildBusinessPartnerFooter(),
@@ -194,69 +224,73 @@ class _LoginScreenState extends State<LoginScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        // ShopVerse Logo / Branding
+        const SizedBox(height: AppSpacing.s),
+
+        // ── ShopVerse Logo ──
         Container(
-          width: 64,
-          height: 64,
+          width: 68,
+          height: 68,
           decoration: BoxDecoration(
-            color: AppColors.primary.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(18),
+            gradient: AppColors.heroGradient,
+            borderRadius: BorderRadius.circular(AppRadius.l),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primary.withValues(alpha: 0.25),
+                blurRadius: 20,
+                offset: const Offset(0, 8),
+              ),
+            ],
           ),
           child: const Icon(Icons.shopping_bag_rounded,
-              color: AppColors.primary, size: 32),
+              color: Colors.white, size: 32),
         ),
-        const SizedBox(height: 12),
-        const Text(
+        const SizedBox(height: AppSpacing.m),
+        Text(
           'ShopVerse',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
+          style: AppTypography.title3(false).copyWith(
             color: AppColors.primary,
-            letterSpacing: -0.5,
-          ),
-        ),
-        const SizedBox(height: 32),
-
-        // Welcome Header
-        const Text(
-          'Welcome Back!',
-          style: TextStyle(
-            fontSize: 28,
             fontWeight: FontWeight.w800,
-            color: Colors.black87,
-            letterSpacing: -0.5,
           ),
         ),
-        const SizedBox(height: 8),
-        const Text(
-          'Sign in to continue shopping',
-          style: TextStyle(
-            fontSize: 15,
-            color: Colors.black54,
-          ),
-        ),
-        const SizedBox(height: 32),
+        const SizedBox(height: AppSpacing.xxxl),
 
-        // Form Area
+        // ── Welcome Header ──
+        Text(
+          'Welcome Back!',
+          style: AppTypography.title1(false).copyWith(
+            fontWeight: FontWeight.w800,
+            height: 1.1,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          'Sign in to continue shopping',
+          style: AppTypography.subheadline(false),
+        ),
+        const SizedBox(height: AppSpacing.xxxl),
+
+        // ── Tab Toggle ──
         _buildTabToggle(),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpacing.xl),
+
+        // ── Form ──
         AnimatedSize(
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeInOut,
+          duration: AppMotion.standard,
+          curve: AppMotion.easeInOut,
           child: _tabController.index == 0
               ? _buildSignInTab()
               : _buildSignUpTab(),
         ),
 
-        const SizedBox(height: 32),
+        const SizedBox(height: AppSpacing.xxl),
         _divider('OR CONTINUE WITH'),
-        const SizedBox(height: 24),
-        
-        // Secondary Auth Options
+        const SizedBox(height: AppSpacing.xl),
+
+        // ── Social Auth ──
         Row(
           children: [
             Expanded(child: _googleButton()),
-            const SizedBox(width: 12),
+            const SizedBox(width: AppSpacing.s),
             Expanded(
               child: _secondaryButton(
                 label: 'Mobile',
@@ -268,53 +302,52 @@ class _LoginScreenState extends State<LoginScreen>
             ),
           ],
         ),
-        
+
         if (_showPhoneInput) ...[
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.l),
           AnimatedSize(
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeInOut,
+            duration: AppMotion.standard,
+            curve: AppMotion.easeInOut,
             child: _buildPhoneSection(),
           ),
         ],
 
-        const SizedBox(height: 40),
-        const Text(
-          'By continuing, you agree to our Terms & Conditions and Privacy Policy.',
-          textAlign: TextAlign.center,
-          style: TextStyle(color: Colors.black38, fontSize: 11, height: 1.5),
+        const SizedBox(height: AppSpacing.xxxl),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s),
+          child: Text(
+            'By continuing, you agree to our Terms & Conditions and Privacy Policy.',
+            textAlign: TextAlign.center,
+            style: AppTypography.caption(false).copyWith(height: 1.6),
+          ),
         ),
+        const SizedBox(height: AppSpacing.m),
       ],
     );
   }
 
+  // ── Tab Switcher ──────────────────────────────────────────────────────────
+
   Widget _buildTabToggle() {
     return Container(
-      height: 48,
+      height: 52,
       decoration: BoxDecoration(
-        color: Colors.grey.shade100,
-        borderRadius: BorderRadius.circular(14),
+        color: AppColors.surfaceElevated,
+        borderRadius: BorderRadius.circular(AppRadius.m),
       ),
       child: TabBar(
         controller: _tabController,
         onTap: (_) => setState(() {}),
         indicator: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.04),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            ),
-          ],
+          borderRadius: BorderRadius.circular(AppRadius.s),
+          color: AppColors.surface,
+          boxShadow: AppShadows.lightShadow,
         ),
         indicatorSize: TabBarIndicatorSize.tab,
         indicatorPadding: const EdgeInsets.all(4),
-        labelColor: Colors.black87,
-        unselectedLabelColor: Colors.black45,
-        labelStyle:
-            const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+        labelColor: AppColors.textPrimary,
+        unselectedLabelColor: AppColors.textTertiary,
+        labelStyle: AppTypography.headline(false).copyWith(fontSize: 14.5),
         dividerColor: Colors.transparent,
         tabs: const [
           Tab(text: 'Sign In'),
@@ -324,6 +357,8 @@ class _LoginScreenState extends State<LoginScreen>
     );
   }
 
+  // ── Sign In Tab ───────────────────────────────────────────────────────────
+
   Widget _buildSignInTab() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -332,39 +367,47 @@ class _LoginScreenState extends State<LoginScreen>
             controller: _emailController,
             hint: 'Email Address',
             icon: Icons.email_outlined,
+            fieldKey: 'email',
             keyboardType: TextInputType.emailAddress),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpacing.s),
         _passwordField(hint: 'Password'),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.xxs),
         Align(
           alignment: Alignment.centerRight,
           child: TextButton(
             onPressed: () => _showForgotPasswordDialog(),
             style: TextButton.styleFrom(
-                padding: EdgeInsets.zero, minimumSize: const Size(0, 32)),
-            child: const Text('Forgot password?',
-                style: TextStyle(
+                padding: EdgeInsets.zero,
+                minimumSize: const Size(0, 32)),
+            child: Text('Forgot password?',
+                style: AppTypography.footnote(false).copyWith(
                     color: AppColors.primary,
-                    fontSize: 13,
                     fontWeight: FontWeight.w600)),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpacing.s),
         _primaryButton(
             label: 'Sign In', onTap: _isLoading ? null : _emailSignIn),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpacing.l),
         Center(
           child: GestureDetector(
             onTap: () {
               _tabController.animateTo(1);
               setState(() {});
             },
-            child: const Text(
-              "Don't have an account? Sign Up",
-              style: TextStyle(
-                color: Colors.black54,
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
+            child: RichText(
+              text: TextSpan(
+                style: AppTypography.subheadline(false).copyWith(fontSize: 14),
+                children: [
+                  const TextSpan(text: "Don't have an account? "),
+                  TextSpan(
+                    text: 'Sign Up',
+                    style: TextStyle(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -372,6 +415,8 @@ class _LoginScreenState extends State<LoginScreen>
       ],
     );
   }
+
+  // ── Sign Up Tab ───────────────────────────────────────────────────────────
 
   Widget _buildSignUpTab() {
     return Column(
@@ -381,68 +426,117 @@ class _LoginScreenState extends State<LoginScreen>
             controller: _nameController,
             hint: 'Full name',
             icon: Icons.person_outline_rounded,
+            fieldKey: 'name',
             keyboardType: TextInputType.name),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpacing.s),
         _inputField(
             controller: _emailController,
             hint: 'Email Address',
             icon: Icons.email_outlined,
+            fieldKey: 'signup_email',
             keyboardType: TextInputType.emailAddress),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpacing.s),
         _passwordField(hint: 'Password (min. 6 chars)'),
-        const SizedBox(height: 24),
+        const SizedBox(height: AppSpacing.xl),
         _primaryButton(
             label: 'Create Account',
             onTap: _isLoading ? null : _emailSignUp),
+        const SizedBox(height: AppSpacing.l),
+        Center(
+          child: GestureDetector(
+            onTap: () {
+              _tabController.animateTo(0);
+              setState(() {});
+            },
+            child: RichText(
+              text: TextSpan(
+                style: AppTypography.subheadline(false).copyWith(fontSize: 14),
+                children: [
+                  const TextSpan(text: 'Already have an account? '),
+                  TextSpan(
+                    text: 'Sign In',
+                    style: TextStyle(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }
 
+  // ── Phone / OTP Section ───────────────────────────────────────────────────
+
   Widget _buildPhoneSection() {
     if (_otpSent) {
       return Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpacing.l),
         decoration: BoxDecoration(
-          color: Colors.grey.shade50,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.grey.shade200),
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(AppRadius.l),
+          border: Border.all(color: AppColors.separator),
+          boxShadow: AppShadows.lightShadow,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('OTP sent to $_formattedPhone',
-                style: const TextStyle(color: Colors.black54, fontSize: 13)),
-            const SizedBox(height: 12),
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(AppSpacing.xs),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(AppRadius.xs),
+                  ),
+                  child: const Icon(Icons.sms_outlined,
+                      color: AppColors.primary, size: 18),
+                ),
+                const SizedBox(width: AppSpacing.s),
+                Expanded(
+                  child: Text('OTP sent to $_formattedPhone',
+                      style: AppTypography.footnote(false)
+                          .copyWith(fontWeight: FontWeight.w600)),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpacing.m),
             _otpField(),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppSpacing.m),
             _primaryButton(
                 label: 'Verify OTP', onTap: _isLoading ? null : _verifyOtp),
-            const SizedBox(height: 8),
+            const SizedBox(height: AppSpacing.xs),
             Center(
               child: TextButton(
                 onPressed: () => setState(() {
                   _otpSent = false;
                   _otpController.clear();
                 }),
-                child: const Text('← Change number',
-                    style: TextStyle(color: AppColors.primary, fontSize: 13)),
+                child: Text('← Change number',
+                    style: AppTypography.footnote(false)
+                        .copyWith(color: AppColors.primary)),
               ),
             ),
           ],
         ),
       );
     }
+
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppSpacing.l),
       decoration: BoxDecoration(
-        color: Colors.grey.shade50,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.l),
+        border: Border.all(color: AppColors.separator),
+        boxShadow: AppShadows.lightShadow,
       ),
       child: Column(
         children: [
           _phoneField(),
-          const SizedBox(height: 16),
+          const SizedBox(height: AppSpacing.m),
           _primaryButton(
               label: 'Send OTP', onTap: _isLoading ? null : _sendOtp),
         ],
@@ -450,74 +544,51 @@ class _LoginScreenState extends State<LoginScreen>
     );
   }
 
-  Widget _googleButton() {
-    return GestureDetector(
-      onTap: _isLoading ? null : _googleSignIn,
-      child: Container(
-        height: 52,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.grey.shade300),
-        ),
-        child: _isLoading
-            ? const Center(
-                child: SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation(
-                            AppColors.primary))))
-            : Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    width: 24,
-                    height: 24,
-                    decoration: const BoxDecoration(
-                        color: Colors.white, shape: BoxShape.circle),
-                    child: const Center(
-                      child: Text('G',
-                          style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF4285F4))),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  const Text('Google',
-                      style: TextStyle(
-                          color: Colors.black87,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600)),
-                ],
-              ),
-      ),
-    );
-  }
+  // ── Shared Input Widgets ──────────────────────────────────────────────────
 
-  Widget _inputField(
-      {required TextEditingController controller,
-      required String hint,
-      required IconData icon,
-      TextInputType keyboardType = TextInputType.text}) {
-    return Container(
+  Widget _inputField({
+    required TextEditingController controller,
+    required String hint,
+    required IconData icon,
+    required String fieldKey,
+    TextInputType keyboardType = TextInputType.text,
+  }) {
+    final isFocused = _focusedField == fieldKey;
+    return AnimatedContainer(
+      duration: AppMotion.fast,
       height: 56,
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.grey.shade300),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.m),
+        border: Border.all(
+          color: isFocused ? AppColors.primary : AppColors.separator,
+          width: isFocused ? 1.5 : 1,
+        ),
+        boxShadow: isFocused
+            ? [
+                BoxShadow(
+                  color: AppColors.primary.withValues(alpha: 0.08),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ]
+            : AppShadows.lightShadow,
       ),
       child: TextField(
         controller: controller,
         keyboardType: keyboardType,
-        style: const TextStyle(color: Colors.black87, fontSize: 15),
+        style: AppTypography.callout(false).copyWith(
+            fontSize: 15, fontWeight: FontWeight.w500),
+        onTap: () => setState(() => _focusedField = fieldKey),
+        onEditingComplete: () => setState(() => _focusedField = null),
         decoration: InputDecoration(
           border: InputBorder.none,
           hintText: hint,
-          hintStyle: const TextStyle(color: Colors.black38, fontSize: 15),
-          prefixIcon: Icon(icon, color: Colors.black45, size: 22),
+          hintStyle: AppTypography.callout(false).copyWith(
+              fontSize: 15, color: AppColors.textTertiary),
+          prefixIcon: Icon(icon,
+              color: isFocused ? AppColors.primary : AppColors.textTertiary,
+              size: 21),
           contentPadding: const EdgeInsets.symmetric(vertical: 18),
         ),
       ),
@@ -525,29 +596,48 @@ class _LoginScreenState extends State<LoginScreen>
   }
 
   Widget _passwordField({required String hint}) {
-    return Container(
+    final isFocused = _focusedField == 'password';
+    return AnimatedContainer(
+      duration: AppMotion.fast,
       height: 56,
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.grey.shade300),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.m),
+        border: Border.all(
+          color: isFocused ? AppColors.primary : AppColors.separator,
+          width: isFocused ? 1.5 : 1,
+        ),
+        boxShadow: isFocused
+            ? [
+                BoxShadow(
+                  color: AppColors.primary.withValues(alpha: 0.08),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ]
+            : AppShadows.lightShadow,
       ),
       child: TextField(
         controller: _passwordController,
         obscureText: !_showPassword,
-        style: const TextStyle(color: Colors.black87, fontSize: 15),
+        style: AppTypography.callout(false).copyWith(
+            fontSize: 15, fontWeight: FontWeight.w500),
+        onTap: () => setState(() => _focusedField = 'password'),
+        onEditingComplete: () => setState(() => _focusedField = null),
         decoration: InputDecoration(
           border: InputBorder.none,
           hintText: hint,
-          hintStyle: const TextStyle(color: Colors.black38, fontSize: 15),
-          prefixIcon:
-              const Icon(Icons.lock_outline_rounded, color: Colors.black45, size: 22),
+          hintStyle: AppTypography.callout(false).copyWith(
+              fontSize: 15, color: AppColors.textTertiary),
+          prefixIcon: Icon(Icons.lock_outline_rounded,
+              color: isFocused ? AppColors.primary : AppColors.textTertiary,
+              size: 21),
           suffixIcon: IconButton(
             icon: Icon(
                 _showPassword
                     ? Icons.visibility_off_outlined
                     : Icons.visibility_outlined,
-                color: Colors.black45,
+                color: AppColors.textTertiary,
                 size: 20),
             onPressed: () => setState(() => _showPassword = !_showPassword),
           ),
@@ -561,34 +651,35 @@ class _LoginScreenState extends State<LoginScreen>
     return Container(
       height: 56,
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.grey.shade300),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.m),
+        border: Border.all(color: AppColors.separator),
       ),
       child: Row(
         children: [
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
             child: Text('🇮🇳 +91',
-                style: TextStyle(
-                    color: Colors.black87,
-                    fontSize: 15,
+                style: AppTypography.callout(false).copyWith(
                     fontWeight: FontWeight.w600)),
           ),
-          Container(width: 1, height: 24, color: Colors.grey.shade300),
+          Container(width: 1, height: 24, color: AppColors.separator),
           Expanded(
             child: TextField(
               controller: _phoneController,
               keyboardType: TextInputType.phone,
               maxLength: 10,
               inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              style: const TextStyle(color: Colors.black87, fontSize: 15),
-              decoration: const InputDecoration(
+              style: AppTypography.callout(false).copyWith(
+                  fontSize: 15, fontWeight: FontWeight.w500),
+              decoration: InputDecoration(
                 border: InputBorder.none,
                 counterText: '',
                 hintText: '10-digit mobile number',
-                hintStyle: TextStyle(color: Colors.black38, fontSize: 15),
-                contentPadding: EdgeInsets.symmetric(horizontal: 16),
+                hintStyle: AppTypography.callout(false).copyWith(
+                    fontSize: 15, color: AppColors.textTertiary),
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: AppSpacing.m),
               ),
             ),
           ),
@@ -601,8 +692,8 @@ class _LoginScreenState extends State<LoginScreen>
     return Container(
       height: 56,
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
+        color: AppColors.surfaceElevated,
+        borderRadius: BorderRadius.circular(AppRadius.m),
         border: Border.all(color: AppColors.primary, width: 1.5),
       ),
       child: TextField(
@@ -611,18 +702,18 @@ class _LoginScreenState extends State<LoginScreen>
         maxLength: 6,
         textAlign: TextAlign.center,
         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-        style: const TextStyle(
-            color: Colors.black87,
-            fontSize: 22,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 10),
-        decoration: const InputDecoration(
+        style: AppTypography.title2(false).copyWith(
+            fontSize: 24, letterSpacing: 12),
+        decoration: InputDecoration(
           border: InputBorder.none,
           counterText: '',
           hintText: '• • • • • •',
-          hintStyle: TextStyle(
-              color: Colors.black26, fontSize: 18, letterSpacing: 8),
-          contentPadding: EdgeInsets.symmetric(horizontal: 16),
+          hintStyle: AppTypography.title2(false).copyWith(
+              fontSize: 18,
+              letterSpacing: 8,
+              color: AppColors.textTertiary),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: AppSpacing.m),
         ),
         onChanged: (v) {
           if (v.length == 6 && !_isLoading) _verifyOtp();
@@ -631,20 +722,24 @@ class _LoginScreenState extends State<LoginScreen>
     );
   }
 
+  // ── Buttons ───────────────────────────────────────────────────────────────
+
   Widget _primaryButton({required String label, VoidCallback? onTap}) {
     return GestureDetector(
       onTap: onTap,
-      child: Container(
+      child: AnimatedContainer(
+        duration: AppMotion.fast,
         width: double.infinity,
         height: 56,
         decoration: BoxDecoration(
-          color: onTap == null ? Colors.grey.shade300 : AppColors.primary,
-          borderRadius: BorderRadius.circular(14),
+          gradient: onTap == null ? null : AppColors.heroGradient,
+          color: onTap == null ? AppColors.surfaceElevated : null,
+          borderRadius: BorderRadius.circular(AppRadius.m),
           boxShadow: onTap != null
               ? [
                   BoxShadow(
-                      color: AppColors.primary.withOpacity(0.3),
-                      blurRadius: 12,
+                      color: AppColors.primary.withValues(alpha: 0.3),
+                      blurRadius: 16,
                       offset: const Offset(0, 6))
                 ]
               : [],
@@ -655,14 +750,54 @@ class _LoginScreenState extends State<LoginScreen>
                   width: 22,
                   height: 22,
                   child: CircularProgressIndicator(
-                      strokeWidth: 2,
+                      strokeWidth: 2.5,
                       valueColor: AlwaysStoppedAnimation(Colors.white)))
               : Text(label,
-                  style: TextStyle(
-                      color: onTap == null ? Colors.black38 : Colors.white,
+                  style: AppTypography.headline(false).copyWith(
+                      color: onTap == null
+                          ? AppColors.textTertiary
+                          : Colors.white,
                       fontSize: 16,
-                      fontWeight: FontWeight.w700)),
+                      letterSpacing: 0.2)),
         ),
+      ),
+    );
+  }
+
+  Widget _googleButton() {
+    return GestureDetector(
+      onTap: _isLoading ? null : _googleSignIn,
+      child: Container(
+        height: 54,
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(AppRadius.m),
+          border: Border.all(color: AppColors.separator, width: 1.5),
+          boxShadow: AppShadows.lightShadow,
+        ),
+        child: _isLoading
+            ? const Center(
+                child: SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation(
+                            AppColors.primary))))
+            : Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Text('G',
+                      style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF4285F4))),
+                  const SizedBox(width: AppSpacing.xs),
+                  Text('Google',
+                      style: AppTypography.headline(false)
+                          .copyWith(fontSize: 14)),
+                ],
+              ),
       ),
     );
   }
@@ -672,23 +807,22 @@ class _LoginScreenState extends State<LoginScreen>
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 52,
+        height: 54,
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.grey.shade300),
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(AppRadius.m),
+          border: Border.all(color: AppColors.separator, width: 1.5),
+          boxShadow: AppShadows.lightShadow,
         ),
         child: Center(
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon ?? Icons.sms_outlined, color: Colors.black54, size: 20),
-              const SizedBox(width: 8),
+              Icon(icon ?? Icons.sms_outlined,
+                  color: AppColors.textSecondary, size: 20),
+              const SizedBox(width: AppSpacing.xs),
               Text(label,
-                  style: const TextStyle(
-                      color: Colors.black87,
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600)),
+                  style: AppTypography.headline(false).copyWith(fontSize: 14)),
             ],
           ),
         ),
@@ -698,47 +832,57 @@ class _LoginScreenState extends State<LoginScreen>
 
   Widget _divider(String label) {
     return Row(children: [
-      Expanded(child: Divider(color: Colors.grey.shade200)),
+      Expanded(child: Divider(color: AppColors.separator, thickness: 1)),
       Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.m),
         child: Text(label,
-            style: const TextStyle(
-                color: Colors.black38,
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.8)),
+            style: AppTypography.caption(false).copyWith(
+                fontWeight: FontWeight.w700, letterSpacing: 0.8)),
       ),
-      Expanded(child: Divider(color: Colors.grey.shade200)),
+      Expanded(child: Divider(color: AppColors.separator, thickness: 1)),
     ]);
   }
+
+  // ── Business Partner Footer ───────────────────────────────────────────────
 
   Widget _buildBusinessPartnerFooter() {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: Colors.grey.shade200)),
+        color: AppColors.surface,
+        border: Border(top: BorderSide(color: AppColors.separator)),
+        boxShadow: AppShadows.lightShadow,
       ),
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.xl, vertical: AppSpacing.s),
           child: GestureDetector(
             onTap: _navigateToPortal,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.business_center_rounded,
-                    color: Colors.black54, size: 18),
-                const SizedBox(width: 8),
-                const Text(
-                  'Business Partner Login',
-                  style: TextStyle(
-                    color: Colors.black87,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.s),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceElevated,
+                borderRadius: BorderRadius.circular(AppRadius.s),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.storefront_rounded,
+                      color: AppColors.textSecondary, size: 18),
+                  const SizedBox(width: AppSpacing.xs),
+                  Text(
+                    'Seller & Partner Login',
+                    style: AppTypography.headline(false).copyWith(
+                      fontSize: 14,
+                      color: AppColors.textSecondary,
+                    ),
                   ),
-                ),
-              ],
+                  const SizedBox(width: AppSpacing.xxs),
+                  Icon(Icons.arrow_forward_ios_rounded,
+                      color: AppColors.textTertiary, size: 12),
+                ],
+              ),
             ),
           ),
         ),
@@ -746,37 +890,44 @@ class _LoginScreenState extends State<LoginScreen>
     );
   }
 
+  // ── Forgot Password Dialog ────────────────────────────────────────────────
+
   void _showForgotPasswordDialog() {
     final resetController = TextEditingController();
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Reset Password',
-            style:
-                TextStyle(color: Colors.black87, fontWeight: FontWeight.w700)),
+        backgroundColor: AppColors.surface,
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.xl)),
+        title: Text('Reset Password',
+            style: AppTypography.title3(false)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Enter your email and we\'ll send a reset link.',
-                style: TextStyle(color: Colors.black54, fontSize: 14)),
-            const SizedBox(height: 20),
+            Text('Enter your email and we\'ll send a reset link.',
+                style: AppTypography.subheadline(false)),
+            const SizedBox(height: AppSpacing.l),
             TextField(
               controller: resetController,
               keyboardType: TextInputType.emailAddress,
-              style: const TextStyle(color: Colors.black87),
+              style: AppTypography.callout(false),
               decoration: InputDecoration(
                 hintText: 'Email address',
-                hintStyle: const TextStyle(color: Colors.black38),
+                hintStyle: AppTypography.callout(false)
+                    .copyWith(color: AppColors.textTertiary),
                 filled: true,
-                fillColor: Colors.grey.shade50,
+                fillColor: AppColors.surfaceElevated,
                 border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: Colors.grey.shade200)),
+                    borderRadius: BorderRadius.circular(AppRadius.s),
+                    borderSide: BorderSide(color: AppColors.separator)),
                 enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide(color: Colors.grey.shade200)),
+                    borderRadius: BorderRadius.circular(AppRadius.s),
+                    borderSide: BorderSide(color: AppColors.separator)),
+                focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.s),
+                    borderSide: const BorderSide(
+                        color: AppColors.primary, width: 1.5)),
               ),
             ),
           ],
@@ -784,24 +935,25 @@ class _LoginScreenState extends State<LoginScreen>
         actions: [
           TextButton(
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel',
-                  style: TextStyle(color: Colors.black54))),
+              child: Text('Cancel',
+                  style: AppTypography.footnote(false)
+                      .copyWith(color: AppColors.textSecondary))),
           ElevatedButton(
             onPressed: () async {
               Navigator.pop(ctx);
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                 content: Text('Reset link sent to ${resetController.text}'),
-                backgroundColor: Colors.green,
+                backgroundColor: AppColors.success,
                 behavior: SnackBarBehavior.floating,
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12)),
-                margin: const EdgeInsets.all(16),
+                    borderRadius: AppRadius.sRadius),
+                margin: const EdgeInsets.all(AppSpacing.m),
               ));
             },
             style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.primary,
                 shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10))),
+                    borderRadius: BorderRadius.circular(AppRadius.s))),
             child: const Text('Send Link',
                 style: TextStyle(color: Colors.white)),
           ),

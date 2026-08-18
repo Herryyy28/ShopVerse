@@ -22,6 +22,7 @@ import 'package:shopverse/providers/compare_provider.dart';
 import 'package:shopverse/providers/review_provider.dart';
 import 'package:shopverse/providers/coupon_provider.dart';
 import 'package:shopverse/providers/feed_provider.dart';
+import 'package:shopverse/providers/seller_provider.dart';
 import 'package:shopverse/core/theme/app_theme.dart';
 
 void main() async {
@@ -55,6 +56,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => ReviewProvider()),
         ChangeNotifierProvider(create: (_) => CouponProvider()),
         ChangeNotifierProvider(create: (_) => FeedProvider()),
+        ChangeNotifierProvider(create: (_) => SellerProvider()),
       ],
       child: const ShopVerseApp(),
     ),
@@ -108,6 +110,8 @@ class _ShopVerseAppState extends State<ShopVerseApp> {
             orderProv.listenAsAdmin();
           } else if (role == 'delivery') {
             orderProv.listenAsDelivery();
+          } else if (role == 'seller') {
+            orderProv.listenAsSeller(auth.user!.uid);
           } else {
             orderProv.listenAsUser(auth.user!.uid);
           }

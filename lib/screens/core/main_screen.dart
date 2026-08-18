@@ -61,7 +61,14 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
         ];
       case 'delivery':
         return [const DeliveryScreen(), const ProfileScreen()];
-      default: // customer / vendor
+      case 'seller':
+        return [
+          const Center(child: Text('Seller Dashboard (Phase 4)')),
+          const Center(child: Text('Seller Products (Phase 5)')),
+          const Center(child: Text('Seller Orders (Phase 7)')),
+          const ProfileScreen(),
+        ];
+      default: // customer
         return [
           const HomeScreen(),
           const SearchScreen(),
@@ -102,6 +109,29 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
             icon: Icon(CupertinoIcons.car),
             activeIcon: Icon(CupertinoIcons.car_fill),
             label: 'Deliveries',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(CupertinoIcons.person),
+            activeIcon: Icon(CupertinoIcons.person_fill),
+            label: 'Profile',
+          ),
+        ];
+      case 'seller':
+        return const [
+          BottomNavigationBarItem(
+            icon: Icon(CupertinoIcons.chart_bar_square),
+            activeIcon: Icon(CupertinoIcons.chart_bar_square_fill),
+            label: 'Dashboard',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(CupertinoIcons.cube_box),
+            activeIcon: Icon(CupertinoIcons.cube_box_fill),
+            label: 'Products',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(CupertinoIcons.doc_text),
+            activeIcon: Icon(CupertinoIcons.doc_text_fill),
+            label: 'Orders',
           ),
           BottomNavigationBarItem(
             icon: Icon(CupertinoIcons.person),

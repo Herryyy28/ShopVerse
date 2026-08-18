@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shopverse/providers/auth_provider.dart';
 import 'package:shopverse/core/theme/app_colors.dart';
+import 'package:shopverse/core/theme/app_radius.dart';
+import 'package:shopverse/core/theme/app_spacing.dart';
+import 'package:shopverse/core/theme/app_shadows.dart';
+import 'package:shopverse/core/theme/app_motion.dart';
+import 'package:shopverse/core/theme/app_typography.dart';
 
 class PortalLoginScreen extends StatefulWidget {
   final int initialPage;
@@ -29,20 +34,57 @@ class _PortalLoginScreenState extends State<PortalLoginScreen> {
     super.dispose();
   }
 
+  // ── Portal role definitions ──────────────────────────────────────────────
+  static const _roles = [
+    _PortalRole(
+      index: 0,
+      title: 'Delivery',
+      subtitle: 'Delivery Partner Login',
+      description: 'Manage deliveries & track orders',
+      icon: Icons.local_shipping_rounded,
+      accentColor: Color(0xFF38A169),
+      roleName: 'delivery',
+      demoEmail: 'delivery@demo.com',
+      buttonLabel: 'Login as Delivery Partner',
+    ),
+    _PortalRole(
+      index: 1,
+      title: 'Seller',
+      subtitle: 'Seller Partner Login',
+      description: 'Manage your store & products',
+      icon: Icons.storefront_rounded,
+      accentColor: Color(0xFFDD6B20),
+      roleName: 'seller',
+      demoEmail: 'seller@demo.com',
+      buttonLabel: 'Login as Seller',
+    ),
+    _PortalRole(
+      index: 2,
+      title: 'Admin',
+      subtitle: 'Admin Login',
+      description: 'Platform management & controls',
+      icon: Icons.admin_panel_settings_rounded,
+      accentColor: Color(0xFFE53E3E),
+      roleName: 'admin',
+      demoEmail: 'admin@demo.com',
+      buttonLabel: 'Login as Admin',
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
-    final hPad = size.width > 600 ? size.width * 0.2 : 24.0;
+    final hPad = size.width > 600 ? size.width * 0.2 : AppSpacing.xl;
 
     return Scaffold(
-      backgroundColor: Colors.grey.shade50,
+      backgroundColor: AppColors.background,
       resizeToAvoidBottomInset: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded,
-              color: Colors.black87, size: 20),
+              color: AppColors.textPrimary, size: 20),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -52,20 +94,21 @@ class _PortalLoginScreenState extends State<PortalLoginScreen> {
             _buildHeader(hPad),
             _buildTopSwitcher(hPad),
             Expanded(
-              child: PageView(
+              child: PageView.builder(
                 controller: _pageController,
+                itemCount: _roles.length,
                 onPageChanged: (index) {
-                  setState(() {
-                    _currentPage = index;
-                  });
+                  setState(() => _currentPage = index);
                 },
-                children: [
-                  _buildSlideWrapper(hPad, const _DeliveryLoginSlide()),
-                  _buildSlideWrapper(hPad, const _AdminLoginSlide()),
-                ],
+                itemBuilder: (context, index) {
+                  return _buildSlideWrapper(
+                    hPad,
+                    _PortalLoginSlide(role: _roles[index]),
+                  );
+                },
               ),
             ),
-            const SizedBox(height: 32),
+            const SizedBox(height: AppSpacing.xxl),
           ],
         ),
       ),
@@ -74,24 +117,20 @@ class _PortalLoginScreenState extends State<PortalLoginScreen> {
 
   Widget _buildHeader(double hPad) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(hPad, 8, hPad, 0),
+      padding: EdgeInsets.fromLTRB(hPad, AppSpacing.xs, hPad, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const Text(
+          Text(
             'Portal Login',
-            style: TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.w800,
-                color: Colors.black87,
-                letterSpacing: -0.5),
+            style: AppTypography.title1(false),
           ),
-          const SizedBox(height: 8),
-          const Text(
+          const SizedBox(height: AppSpacing.xs),
+          Text(
             'Choose your workspace',
-            style: TextStyle(fontSize: 15, color: Colors.black54),
+            style: AppTypography.subheadline(false),
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: AppSpacing.xxl),
         ],
       ),
     );
@@ -101,23 +140,12 @@ class _PortalLoginScreenState extends State<PortalLoginScreen> {
     return SingleChildScrollView(
       padding: EdgeInsets.symmetric(horizontal: hPad),
       child: Container(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(AppSpacing.xl),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.04),
-              blurRadius: 24,
-              offset: const Offset(0, 8),
-            ),
-            BoxShadow(
-              color: Colors.black.withOpacity(0.02),
-              blurRadius: 4,
-              offset: const Offset(0, 2),
-            ),
-          ],
-          border: Border.all(color: Colors.grey.shade100),
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(AppRadius.xl),
+          boxShadow: AppShadows.elevatedShadow,
+          border: Border.all(color: AppColors.separator, width: 0.5),
         ),
         child: child,
       ),
@@ -126,60 +154,47 @@ class _PortalLoginScreenState extends State<PortalLoginScreen> {
 
   Widget _buildTopSwitcher(double hPad) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(hPad, 0, hPad, 24),
+      padding: EdgeInsets.fromLTRB(hPad, 0, hPad, AppSpacing.xl),
       child: Container(
-        height: 60,
-        padding: const EdgeInsets.all(6),
+        height: 56,
+        padding: const EdgeInsets.all(5),
         decoration: BoxDecoration(
-          color: Colors.grey.shade200,
-          borderRadius: BorderRadius.circular(16),
+          color: AppColors.surfaceElevated,
+          borderRadius: BorderRadius.circular(AppRadius.m),
         ),
         child: Row(
-          children: [
-            Expanded(
+          children: _roles.map((role) {
+            return Expanded(
               child: _buildSwitchOption(
-                0,
-                'Delivery Login',
-                Icons.local_shipping_rounded,
+                role.index,
+                role.title,
+                role.icon,
+                role.accentColor,
               ),
-            ),
-            Expanded(
-              child: _buildSwitchOption(
-                1,
-                'Admin Login',
-                Icons.admin_panel_settings_rounded,
-              ),
-            ),
-          ],
+            );
+          }).toList(),
         ),
       ),
     );
   }
 
-  Widget _buildSwitchOption(int index, String title, IconData icon) {
+  Widget _buildSwitchOption(
+      int index, String title, IconData icon, Color accentColor) {
     final isActive = _currentPage == index;
     return GestureDetector(
       onTap: () {
         _pageController.animateToPage(
           index,
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeInOut,
+          duration: AppMotion.standard,
+          curve: AppMotion.easeInOut,
         );
       },
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
+        duration: AppMotion.fast,
         decoration: BoxDecoration(
-          color: isActive ? Colors.white : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: isActive
-              ? [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.08),
-                    blurRadius: 8,
-                    offset: const Offset(0, 2),
-                  )
-                ]
-              : [],
+          color: isActive ? AppColors.surface : Colors.transparent,
+          borderRadius: BorderRadius.circular(AppRadius.s),
+          boxShadow: isActive ? AppShadows.lightShadow : [],
         ),
         child: Center(
           child: Row(
@@ -187,16 +202,17 @@ class _PortalLoginScreenState extends State<PortalLoginScreen> {
             children: [
               Icon(
                 icon,
-                color: isActive ? AppColors.primary : Colors.black54,
-                size: 20,
+                color: isActive ? accentColor : AppColors.textTertiary,
+                size: 18,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: AppSpacing.xxs + 2),
               Flexible(
                 child: Text(
                   title,
-                  style: TextStyle(
-                    color: isActive ? Colors.black87 : Colors.black54,
-                    fontSize: 14,
+                  style: AppTypography.footnote(false).copyWith(
+                    color: isActive
+                        ? AppColors.textPrimary
+                        : AppColors.textTertiary,
                     fontWeight: isActive ? FontWeight.w700 : FontWeight.w600,
                   ),
                   maxLines: 1,
@@ -211,18 +227,51 @@ class _PortalLoginScreenState extends State<PortalLoginScreen> {
   }
 }
 
-class _DeliveryLoginSlide extends StatefulWidget {
-  const _DeliveryLoginSlide();
+// ── Role Data Model ────────────────────────────────────────────────────────
 
-  @override
-  State<_DeliveryLoginSlide> createState() => _DeliveryLoginSlideState();
+class _PortalRole {
+  final int index;
+  final String title;
+  final String subtitle;
+  final String description;
+  final IconData icon;
+  final Color accentColor;
+  final String roleName;
+  final String demoEmail;
+  final String buttonLabel;
+
+  const _PortalRole({
+    required this.index,
+    required this.title,
+    required this.subtitle,
+    required this.description,
+    required this.icon,
+    required this.accentColor,
+    required this.roleName,
+    required this.demoEmail,
+    required this.buttonLabel,
+  });
 }
 
-class _DeliveryLoginSlideState extends State<_DeliveryLoginSlide> {
+// ── Reusable Login Slide ───────────────────────────────────────────────────
+
+class _PortalLoginSlide extends StatefulWidget {
+  final _PortalRole role;
+
+  const _PortalLoginSlide({required this.role});
+
+  @override
+  State<_PortalLoginSlide> createState() => _PortalLoginSlideState();
+}
+
+class _PortalLoginSlideState extends State<_PortalLoginSlide> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _showPassword = false;
   bool _isLoading = false;
+  String? _focusedField;
+
+  _PortalRole get role => widget.role;
 
   void _onSuccess() {
     Navigator.popUntil(context, (route) => route.isFirst);
@@ -238,7 +287,7 @@ class _DeliveryLoginSlideState extends State<_DeliveryLoginSlide> {
     setState(() => _isLoading = true);
     final error = await context
         .read<AuthProvider>()
-        .signIn(email, password, role: 'delivery');
+        .signIn(email, password, role: role.roleName);
     if (mounted) {
       setState(() => _isLoading = false);
       if (error != null) {
@@ -254,12 +303,14 @@ class _DeliveryLoginSlideState extends State<_DeliveryLoginSlide> {
       content: Row(children: [
         const Icon(Icons.warning_amber_rounded,
             color: Colors.white, size: 18),
-        const SizedBox(width: 8),
-        Expanded(child: Text(msg, style: const TextStyle(fontSize: 13))),
+        const SizedBox(width: AppSpacing.xs),
+        Expanded(child: Text(msg,
+            style: AppTypography.footnote(false).copyWith(color: Colors.white))),
       ]),
-      backgroundColor: const Color(0xFFE53E3E),
+      backgroundColor: AppColors.error,
       behavior: SnackBarBehavior.floating,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: AppRadius.sRadius),
+      margin: const EdgeInsets.all(AppSpacing.m),
     ));
   }
 
@@ -276,63 +327,80 @@ class _DeliveryLoginSlideState extends State<_DeliveryLoginSlide> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // ── Role Header ──
         Row(
           children: [
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: const Color(0xFF38A169).withOpacity(0.1),
+                color: role.accentColor.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.local_shipping_rounded,
-                  color: Color(0xFF38A169), size: 24),
+              child: Icon(role.icon, color: role.accentColor, size: 24),
             ),
-            const SizedBox(width: 12),
-            const Expanded(
-              child: Text(
-                'Delivery Partner Login',
-                style: TextStyle(
-                    color: Colors.black87,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700),
+            const SizedBox(width: AppSpacing.s),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    role.subtitle,
+                    style: AppTypography.headline(false).copyWith(fontSize: 17),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    role.description,
+                    style: AppTypography.caption(false),
+                  ),
+                ],
               ),
             ),
           ],
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: AppSpacing.xl),
+
+        // ── Email Field ──
         _inputField(
-            controller: _emailController,
-            hint: 'Email address',
-            icon: Icons.email_outlined,
-            keyboardType: TextInputType.emailAddress),
-        const SizedBox(height: 16),
+          controller: _emailController,
+          hint: '${role.title} Email',
+          icon: Icons.email_outlined,
+          fieldKey: '${role.roleName}_email',
+          keyboardType: TextInputType.emailAddress,
+        ),
+        const SizedBox(height: AppSpacing.m),
+
+        // ── Password Field ──
         _passwordField(hint: 'Password'),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpacing.xs),
+
+        // ── Forgot Password ──
         Align(
           alignment: Alignment.centerRight,
           child: TextButton(
             onPressed: () {},
             style: TextButton.styleFrom(
                 padding: EdgeInsets.zero, minimumSize: const Size(0, 32)),
-            child: const Text('Forgot password?',
-                style: TextStyle(
-                    color: Color(0xFF38A169),
-                    fontSize: 13,
+            child: Text('Forgot password?',
+                style: AppTypography.footnote(false).copyWith(
+                    color: role.accentColor,
                     fontWeight: FontWeight.w600)),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: AppSpacing.m),
+
+        // ── Login Button ──
         GestureDetector(
           onTap: _isLoading ? null : _login,
-          child: Container(
+          child: AnimatedContainer(
+            duration: AppMotion.fast,
             width: double.infinity,
             height: 52,
             decoration: BoxDecoration(
-              color: const Color(0xFF38A169),
-              borderRadius: BorderRadius.circular(14),
+              color: role.accentColor,
+              borderRadius: BorderRadius.circular(AppRadius.s),
               boxShadow: [
                 BoxShadow(
-                    color: const Color(0xFF38A169).withOpacity(0.25),
+                    color: role.accentColor.withValues(alpha: 0.25),
                     blurRadius: 12,
                     offset: const Offset(0, 6))
               ],
@@ -344,221 +412,43 @@ class _DeliveryLoginSlideState extends State<_DeliveryLoginSlide> {
                       height: 22,
                       child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation(Colors.white)))
-                  : const Text('Login as Delivery Partner',
-                      style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700)),
+                          valueColor:
+                              AlwaysStoppedAnimation(Colors.white)))
+                  : Text(role.buttonLabel,
+                      style: AppTypography.headline(false).copyWith(
+                          color: Colors.white, fontSize: 15)),
             ),
           ),
         ),
-      ],
-    );
-  }
+        const SizedBox(height: AppSpacing.m),
 
-  Widget _inputField(
-      {required TextEditingController controller,
-      required String hint,
-      required IconData icon,
-      TextInputType keyboardType = TextInputType.text}) {
-    return Container(
-      height: 52,
-      decoration: BoxDecoration(
-        color: Colors.grey.shade50,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade200),
-      ),
-      child: TextField(
-        controller: controller,
-        keyboardType: keyboardType,
-        style: const TextStyle(color: Colors.black87, fontSize: 15),
-        decoration: InputDecoration(
-          border: InputBorder.none,
-          hintText: hint,
-          hintStyle: TextStyle(
-              color: Colors.black38, fontSize: 15),
-          prefixIcon: Icon(icon, color: Colors.black45, size: 22),
-          contentPadding: const EdgeInsets.symmetric(vertical: 15),
-        ),
-      ),
-    );
-  }
-
-  Widget _passwordField({required String hint}) {
-    return Container(
-      height: 52,
-      decoration: BoxDecoration(
-        color: Colors.grey.shade50,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade200),
-      ),
-      child: TextField(
-        controller: _passwordController,
-        obscureText: !_showPassword,
-        style: const TextStyle(color: Colors.black87, fontSize: 15),
-        decoration: InputDecoration(
-          border: InputBorder.none,
-          hintText: hint,
-          hintStyle: TextStyle(
-              color: Colors.black38, fontSize: 15),
-          prefixIcon:
-              Icon(Icons.lock_outline_rounded, color: Colors.black45, size: 22),
-          suffixIcon: IconButton(
-            icon: Icon(
-                _showPassword
-                    ? Icons.visibility_off_outlined
-                    : Icons.visibility_outlined,
-                color: Colors.black45,
-                size: 20),
-            onPressed: () => setState(() => _showPassword = !_showPassword),
-          ),
-          contentPadding: const EdgeInsets.symmetric(vertical: 15),
-        ),
-      ),
-    );
-  }
-}
-
-class _AdminLoginSlide extends StatefulWidget {
-  const _AdminLoginSlide();
-
-  @override
-  State<_AdminLoginSlide> createState() => _AdminLoginSlideState();
-}
-
-class _AdminLoginSlideState extends State<_AdminLoginSlide> {
-  final _emailController = TextEditingController();
-  final _passwordController = TextEditingController();
-  bool _showPassword = false;
-  bool _isLoading = false;
-
-  void _onSuccess() {
-    Navigator.popUntil(context, (route) => route.isFirst);
-  }
-
-  Future<void> _login() async {
-    final email = _emailController.text.trim();
-    final password = _passwordController.text.trim();
-    if (email.isEmpty || password.isEmpty) {
-      _showError('Please enter email and password');
-      return;
-    }
-    setState(() => _isLoading = true);
-    final error = await context
-        .read<AuthProvider>()
-        .signIn(email, password, role: 'admin');
-    if (mounted) {
-      setState(() => _isLoading = false);
-      if (error != null) {
-        _showError(error);
-      } else {
-        _onSuccess();
-      }
-    }
-  }
-
-  void _showError(String msg) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Row(children: [
-        const Icon(Icons.warning_amber_rounded,
-            color: Colors.white, size: 18),
-        const SizedBox(width: 8),
-        Expanded(child: Text(msg, style: const TextStyle(fontSize: 13))),
-      ]),
-      backgroundColor: const Color(0xFFE53E3E),
-      behavior: SnackBarBehavior.floating,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-    ));
-  }
-
-  @override
-  void dispose() {
-    _emailController.dispose();
-    _passwordController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(10),
+        // ── Demo Account Hint ──
+        Center(
+          child: GestureDetector(
+            onTap: () {
+              _emailController.text = role.demoEmail;
+              _passwordController.text = 'demo123';
+            },
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.s, vertical: AppSpacing.xs),
               decoration: BoxDecoration(
-                color: const Color(0xFFE53E3E).withOpacity(0.1),
-                shape: BoxShape.circle,
+                color: role.accentColor.withValues(alpha: 0.06),
+                borderRadius: BorderRadius.circular(AppRadius.xs),
               ),
-              child: const Icon(Icons.admin_panel_settings_rounded,
-                  color: Color(0xFFE53E3E), size: 24),
-            ),
-            const SizedBox(width: 12),
-            const Expanded(
-              child: Text(
-                'Admin Login',
-                style: TextStyle(
-                    color: Colors.black87,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w700),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.info_outline_rounded,
+                      color: role.accentColor, size: 14),
+                  const SizedBox(width: AppSpacing.xxs),
+                  Text(
+                    'Demo: ${role.demoEmail}',
+                    style: AppTypography.caption(false).copyWith(
+                        color: role.accentColor, fontWeight: FontWeight.w600),
+                  ),
+                ],
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 24),
-        _inputField(
-            controller: _emailController,
-            hint: 'Admin Email',
-            icon: Icons.email_outlined,
-            keyboardType: TextInputType.emailAddress),
-        const SizedBox(height: 16),
-        _passwordField(hint: 'Password'),
-        const SizedBox(height: 8),
-        Align(
-          alignment: Alignment.centerRight,
-          child: TextButton(
-            onPressed: () {},
-            style: TextButton.styleFrom(
-                padding: EdgeInsets.zero, minimumSize: const Size(0, 32)),
-            child: const Text('Forgot password?',
-                style: TextStyle(
-                    color: Color(0xFFE53E3E),
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600)),
-          ),
-        ),
-        const SizedBox(height: 16),
-        GestureDetector(
-          onTap: _isLoading ? null : _login,
-          child: Container(
-            width: double.infinity,
-            height: 52,
-            decoration: BoxDecoration(
-              color: const Color(0xFFE53E3E),
-              borderRadius: BorderRadius.circular(14),
-              boxShadow: [
-                BoxShadow(
-                    color: const Color(0xFFE53E3E).withOpacity(0.25),
-                    blurRadius: 12,
-                    offset: const Offset(0, 6))
-              ],
-            ),
-            child: Center(
-              child: _isLoading
-                  ? const SizedBox(
-                      width: 22,
-                      height: 22,
-                      child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation(Colors.white)))
-                  : const Text('Login as Admin',
-                      style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700)),
             ),
           ),
         ),
@@ -566,28 +456,41 @@ class _AdminLoginSlideState extends State<_AdminLoginSlide> {
     );
   }
 
-  Widget _inputField(
-      {required TextEditingController controller,
-      required String hint,
-      required IconData icon,
-      TextInputType keyboardType = TextInputType.text}) {
-    return Container(
+  // ── Input Widgets ────────────────────────────────────────────────────────
+
+  Widget _inputField({
+    required TextEditingController controller,
+    required String hint,
+    required IconData icon,
+    required String fieldKey,
+    TextInputType keyboardType = TextInputType.text,
+  }) {
+    final isFocused = _focusedField == fieldKey;
+    return AnimatedContainer(
+      duration: AppMotion.fast,
       height: 52,
       decoration: BoxDecoration(
-        color: Colors.grey.shade50,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade200),
+        color: AppColors.surfaceElevated,
+        borderRadius: BorderRadius.circular(AppRadius.s),
+        border: Border.all(
+          color: isFocused ? role.accentColor : AppColors.separator,
+          width: isFocused ? 1.5 : 1,
+        ),
       ),
       child: TextField(
         controller: controller,
         keyboardType: keyboardType,
-        style: const TextStyle(color: Colors.black87, fontSize: 15),
+        style: AppTypography.callout(false).copyWith(fontSize: 15),
+        onTap: () => setState(() => _focusedField = fieldKey),
+        onEditingComplete: () => setState(() => _focusedField = null),
         decoration: InputDecoration(
           border: InputBorder.none,
           hintText: hint,
-          hintStyle: TextStyle(
-              color: Colors.black38, fontSize: 15),
-          prefixIcon: Icon(icon, color: Colors.black45, size: 22),
+          hintStyle: AppTypography.callout(false)
+              .copyWith(fontSize: 15, color: AppColors.textTertiary),
+          prefixIcon: Icon(icon,
+              color: isFocused ? role.accentColor : AppColors.textTertiary,
+              size: 22),
           contentPadding: const EdgeInsets.symmetric(vertical: 15),
         ),
       ),
@@ -595,30 +498,39 @@ class _AdminLoginSlideState extends State<_AdminLoginSlide> {
   }
 
   Widget _passwordField({required String hint}) {
-    return Container(
+    final isFocused = _focusedField == '${role.roleName}_password';
+    return AnimatedContainer(
+      duration: AppMotion.fast,
       height: 52,
       decoration: BoxDecoration(
-        color: Colors.grey.shade50,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.grey.shade200),
+        color: AppColors.surfaceElevated,
+        borderRadius: BorderRadius.circular(AppRadius.s),
+        border: Border.all(
+          color: isFocused ? role.accentColor : AppColors.separator,
+          width: isFocused ? 1.5 : 1,
+        ),
       ),
       child: TextField(
         controller: _passwordController,
         obscureText: !_showPassword,
-        style: const TextStyle(color: Colors.black87, fontSize: 15),
+        style: AppTypography.callout(false).copyWith(fontSize: 15),
+        onTap: () =>
+            setState(() => _focusedField = '${role.roleName}_password'),
+        onEditingComplete: () => setState(() => _focusedField = null),
         decoration: InputDecoration(
           border: InputBorder.none,
           hintText: hint,
-          hintStyle: TextStyle(
-              color: Colors.black38, fontSize: 15),
-          prefixIcon:
-              Icon(Icons.lock_outline_rounded, color: Colors.black45, size: 22),
+          hintStyle: AppTypography.callout(false)
+              .copyWith(fontSize: 15, color: AppColors.textTertiary),
+          prefixIcon: Icon(Icons.lock_outline_rounded,
+              color: isFocused ? role.accentColor : AppColors.textTertiary,
+              size: 22),
           suffixIcon: IconButton(
             icon: Icon(
                 _showPassword
                     ? Icons.visibility_off_outlined
                     : Icons.visibility_outlined,
-                color: Colors.black45,
+                color: AppColors.textTertiary,
                 size: 20),
             onPressed: () => setState(() => _showPassword = !_showPassword),
           ),
