@@ -1,5 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:shopverse/providers/product_provider.dart';
 import 'package:shopverse/models/product.dart';
 import 'package:shopverse/services/ai_service.dart';
 import 'package:shopverse/widgets/barcode_scanner_dialog.dart';
@@ -42,7 +44,10 @@ class _SearchScreenState extends State<SearchScreen> {
     _loadSearchHistory();
     if (widget.initialQuery != null) {
       _searchController.text = widget.initialQuery!;
-      _onSearchChanged(widget.initialQuery!);
+      // Need to defer _onSearchChanged since it accesses inherited widget provider
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _onSearchChanged(widget.initialQuery!);
+      });
     }
   }
 
@@ -111,76 +116,9 @@ class _SearchScreenState extends State<SearchScreen> {
     }
   }
 
-  // Updated Mock database for search with modern items
-  static final List<Product> _allProducts = [
-    Product(
-      id: 'p0',
-      name: 'Aura Pro Wireless Headphones - Midnight Purple',
-      brand: 'AURA',
-      description:
-          'Experience immersive sound with active noise cancellation and 40-hour battery life.',
-      price: 299.0,
-      oldPrice: 349.0,
-      imageUrl:
-          'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=800',
-      category: 'Electronics',
-      rating: 4.8,
-      reviews: 1240,
-    ),
-    Product(
-      id: 'p00',
-      name: 'Chronos Classic Steel Edition',
-      brand: 'CHRONOS',
-      description:
-          'Timeless design meets modern precision. Sapphire glass and genuine leather strap.',
-      price: 185.0,
-      oldPrice: 220.0,
-      imageUrl:
-          'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=800',
-      category: 'Accessories',
-      rating: 4.7,
-      reviews: 850,
-    ),
-    Product(
-      id: 'p000',
-      name: 'Swift-Run Nitro Pro - Crimson',
-      brand: 'SWIFT',
-      description:
-          'Ultra-lightweight running shoes with Nitro-foam technology for maximum energy return.',
-      price: 120.0,
-      oldPrice: 150.0,
-      imageUrl:
-          'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800',
-      category: 'Footwear',
-      rating: 4.9,
-      reviews: 2100,
-    ),
-    Product(
-      id: 'p0000',
-      name: 'Horizon Wayfarer - Tortoise Shell',
-      brand: 'HORIZON',
-      description:
-          'Handcrafted acetate frames with polarized lenses for 100% UV protection.',
-      price: 75.0,
-      oldPrice: 95.0,
-      imageUrl:
-          'https://images.unsplash.com/photo-1572635196237-14b3f281503f?w=800',
-      category: 'Accessories',
-      rating: 4.6,
-      reviews: 540,
-    ),
-    Product(
-      id: 'p1',
-      name: 'Amul Taaza Milk',
-      description: 'Fresh toned milk',
-      price: 27.0,
-      oldPrice: 30.0,
-      imageUrl:
-          'https://images.unsplash.com/photo-1550583724-b2692b85b150?w=800',
-      category: 'Dairy',
-      unit: '500 ml',
-    ),
-  ];
+  List<Product> _getAllProducts() {
+    return Provider.of<ProductProvider>(context, listen: false).products;
+  }
 
   void _onSearchChanged(String query) async {
     setState(() {
@@ -195,7 +133,8 @@ class _SearchScreenState extends State<SearchScreen> {
       if (!mounted) return;
       setState(() {
         _aiSuggestions = suggestions;
-        _filteredProducts = _allProducts.where((p) {
+        final allProducts = _getAllProducts();
+        _filteredProducts = allProducts.where((p) {
           final keyword = parsed.cleanKeyword.toLowerCase();
           final matchesKeyword =
               keyword.isEmpty ||
@@ -639,9 +578,9 @@ class _SearchScreenState extends State<SearchScreen> {
         crossAxisSpacing: 16,
         mainAxisSpacing: 16,
       ),
-      itemCount: 4,
+      itemCount: 4.clamp(0, _getAllProducts().length),
       itemBuilder: (context, index) {
-        return PremiumProductCard(product: _allProducts[index]);
+        return PremiumProductCard(product: _getAllProducts()[index]);
       },
     );
   }
@@ -913,7 +852,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
   void _applySortAndFilter() {
     final query = _searchController.text.toLowerCase();
-    var results = _allProducts.where((p) {
+    var results = _getAllProducts().where((p) {
       final matchesQuery =
           query.isEmpty ||
           p.name.toLowerCase().contains(query) ||

@@ -73,9 +73,18 @@ class _PremiumProductCardState extends State<PremiumProductCard>
         child: Container(
           decoration: BoxDecoration(
             color: isDark ? AppColors.darkCard : Colors.white,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: isDark
+                ? []
+                : [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.04),
+                      blurRadius: 15,
+                      offset: const Offset(0, 5),
+                    )
+                  ],
             border: Border.all(
-              color: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFE5E5EA),
+              color: isDark ? const Color(0xFF2C2C2E) : Colors.transparent,
               width: 1,
             ),
           ),
@@ -119,19 +128,31 @@ class _PremiumProductCardState extends State<PremiumProductCard>
                         left: 8,
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
+                            horizontal: 8,
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: CupertinoColors.destructiveRed,
-                            borderRadius: BorderRadius.circular(4),
+                            gradient: const LinearGradient(
+                              colors: [Color(0xFFFF416C), Color(0xFFFF4B2B)],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                            borderRadius: BorderRadius.circular(8),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFFFF416C).withValues(alpha: 0.3),
+                                blurRadius: 8,
+                                offset: const Offset(0, 3),
+                              )
+                            ],
                           ),
                           child: Text(
                             '-${widget.product.discount.toInt()}%',
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 10,
-                              fontWeight: FontWeight.bold,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 0.5,
                             ),
                           ),
                         ),
@@ -249,24 +270,33 @@ class _PremiumProductCardState extends State<PremiumProductCard>
                           ),
                           Consumer<CartProvider>(
                             builder: (context, cart, _) {
-                              return CupertinoButton(
-                                padding: EdgeInsets.zero,
-                                onPressed: () {
+                              return GestureDetector(
+                                onTap: () {
                                   cart.addItem(widget.product);
                                   HapticFeedback.lightImpact();
                                 },
-                                minimumSize: Size(32, 32),
                                 child: Container(
-                                  width: 32,
-                                  height: 32,
-                                  decoration: const BoxDecoration(
-                                    color: AppColors.primary,
-                                    shape: BoxShape.circle,
+                                  width: 34,
+                                  height: 34,
+                                  decoration: BoxDecoration(
+                                    gradient: const LinearGradient(
+                                      colors: [AppColors.primary, Color(0xFF5B61F4)],
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                    ),
+                                    borderRadius: BorderRadius.circular(12),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: AppColors.primary.withValues(alpha: 0.3),
+                                        blurRadius: 8,
+                                        offset: const Offset(0, 3),
+                                      ),
+                                    ],
                                   ),
                                   child: const Icon(
                                     CupertinoIcons.add,
                                     color: Colors.white,
-                                    size: 20,
+                                    size: 18,
                                   ),
                                 ),
                               );

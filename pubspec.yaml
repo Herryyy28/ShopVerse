@@ -16,7 +16,6 @@ dependencies:
   flutter_svg: ^2.0.10+1
   provider: ^6.1.1
   shared_preferences: ^2.2.2
-  file_picker: ^11.0.2
   intl: ^0.20.2
   firebase_core: ^4.10.0
   firebase_messaging: ^16.3.0
@@ -36,11 +35,14 @@ dependencies:
   lottie: ^3.3.3
   geolocator: ^14.0.2
   http: ^1.6.0
-  flutter_secure_storage: ^9.2.2
+  flutter_secure_storage: 11.0.0
   firebase_app_check: ^0.4.4+2
   google_maps_flutter: ^2.11.2
   socket_io_client: ^3.1.2
   flutter_stripe: ^10.2.0
+  xml: ^6.6.1
+  file_picker: ^12.0.0
+
 
 dev_dependencies:
   flutter_test:

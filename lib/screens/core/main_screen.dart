@@ -62,10 +62,11 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
       case 'delivery':
         return [const DeliveryScreen(), const ProfileScreen()];
       case 'seller':
+        final userUid = Provider.of<AuthProvider>(context, listen: false).user?.uid ?? 'seller_user';
         return [
-          const Center(child: Text('Seller Dashboard (Phase 4)')),
-          const Center(child: Text('Seller Products (Phase 5)')),
-          const Center(child: Text('Seller Orders (Phase 7)')),
+          AdminDashboard(vendorId: userUid),
+          ManageProductsScreen(vendorId: userUid),
+          AdminOrdersScreen(vendorId: userUid),
           const ProfileScreen(),
         ];
       default: // customer
@@ -237,7 +238,7 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
         }
 
         return Positioned(
-          bottom: 80,
+          bottom: 16,
           left: 16,
           right: 16,
           child: ScaleTransition(
@@ -254,7 +255,7 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
                           child: Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 16,
-                              vertical: 12,
+                              vertical: 8,
                             ),
                             decoration: BoxDecoration(
                               color: AppColors.primary.withValues(alpha: 0.9),
@@ -278,7 +279,7 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
                                 const Icon(
                                   CupertinoIcons.bag,
                                   color: Colors.white,
-                                  size: 22,
+                                  size: 18,
                                 ),
                                 const SizedBox(width: 12),
                                 Expanded(
@@ -291,7 +292,7 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
                                         '${cart.itemCount} ${cart.itemCount == 1 ? "item" : "items"}',
                                         style: const TextStyle(
                                           color: Colors.white70,
-                                          fontSize: 12,
+                                          fontSize: 11,
                                           fontWeight: FontWeight.w500,
                                         ),
                                       ),
@@ -300,7 +301,7 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
                                         style: const TextStyle(
                                           color: Colors.white,
                                           fontWeight: FontWeight.w700,
-                                          fontSize: 15,
+                                          fontSize: 14,
                                         ),
                                       ),
                                     ],
@@ -308,12 +309,12 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
                                 ),
                                 Container(
                                   padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 6,
+                                    horizontal: 10,
+                                    vertical: 4,
                                   ),
                                   decoration: BoxDecoration(
                                     color: Colors.white.withValues(alpha: 0.2),
-                                    borderRadius: BorderRadius.circular(8),
+                                    borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: const Row(
                                     children: [
@@ -322,7 +323,7 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
                                         style: TextStyle(
                                           color: Colors.white,
                                           fontWeight: FontWeight.w600,
-                                          fontSize: 13,
+                                          fontSize: 12,
                                         ),
                                       ),
                                       SizedBox(width: 4),

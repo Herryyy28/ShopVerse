@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:shopverse/models/category_model.dart';
 
 class CategoryItem {
   final String id;
@@ -60,16 +61,12 @@ class CategoryProvider with ChangeNotifier {
   }
 
   void _loadMockData() {
-    _categories = [
-      CategoryItem(id: 'c1', name: 'Grocery', iconCode: Icons.fastfood.codePoint, colorValue: Colors.green.toARGB32()),
-      CategoryItem(id: 'c2', name: 'Fashion', iconCode: Icons.checkroom.codePoint, colorValue: Colors.blue.toARGB32()),
-      CategoryItem(id: 'c3', name: 'Electronics', iconCode: Icons.electrical_services.codePoint, colorValue: Colors.orange.toARGB32()),
-      CategoryItem(id: 'c4', name: 'Home', iconCode: Icons.home.codePoint, colorValue: Colors.brown.toARGB32()),
-      CategoryItem(id: 'c5', name: 'Beauty', iconCode: Icons.health_and_safety.codePoint, colorValue: Colors.pink.toARGB32()),
-      CategoryItem(id: 'c6', name: 'Toys', iconCode: Icons.toys.codePoint, colorValue: Colors.red.toARGB32()),
-      CategoryItem(id: 'c7', name: 'Sports', iconCode: Icons.sports_basketball.codePoint, colorValue: Colors.indigo.toARGB32()),
-      CategoryItem(id: 'c8', name: 'Automotive', iconCode: Icons.directions_car.codePoint, colorValue: Colors.blueGrey.toARGB32()),
-    ];
+    _categories = CategoryModel.dummyCategories.map((c) => CategoryItem(
+      id: c.id,
+      name: c.name,
+      iconCode: c.icon.codePoint,
+      colorValue: c.color.toARGB32(),
+    )).toList();
     notifyListeners();
   }
 

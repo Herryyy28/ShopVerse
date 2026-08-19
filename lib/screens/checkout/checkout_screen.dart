@@ -977,12 +977,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               height: 50,
               child: ElevatedButton(
                 onPressed: () {
-                  Navigator.of(context).pop();
-                  Navigator.of(context).pop();
-                  Navigator.of(context).pop();
-                  Navigator.push(
+                  Navigator.pushAndRemoveUntil(
                     context,
                     MaterialPageRoute(builder: (_) => TrackingScreen(orderId: shortId)),
+                    (route) => route.isFirst,
                   );
                 },
                 style: ElevatedButton.styleFrom(
@@ -1000,10 +998,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               height: 50,
               child: OutlinedButton(
                 onPressed: () {
-                  Navigator.of(context).pop();
-                  Navigator.of(context).pop();
-                  Navigator.of(context).pop();
-                  Navigator.push(
+                  Navigator.pushAndRemoveUntil(
                     context,
                     MaterialPageRoute(
                       builder: (_) => ReceiptScreen(
@@ -1011,6 +1006,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         totalAmount: total,
                       ),
                     ),
+                    (route) => route.isFirst,
                   );
                 },
                 style: OutlinedButton.styleFrom(

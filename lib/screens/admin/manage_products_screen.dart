@@ -30,7 +30,7 @@ class ManageProductsScreen extends StatelessWidget {
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const AddProductScreen()),
+                MaterialPageRoute(builder: (_) => AddProductScreen(vendorId: vendorId)),
               );
             },
           ),

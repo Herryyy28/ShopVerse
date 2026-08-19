@@ -253,11 +253,16 @@ class OrderProvider with ChangeNotifier {
   /// Updates order status in Firestore — all listeners (admin, user, delivery)
   /// see the change instantly via their active streams.
   Future<void> updateOrderStatus(String orderId, OrderStatus newStatus) async {
+    final idx = _orders.indexWhere((o) => o.id == orderId);
+    if (idx == -1) return;
+    
+    final current = _orders[idx];
+    final originalStatus = current.status;
+    
+    // Generate OTP if transitioning to out_for_delivery
     String? generatedOtp;
     if (newStatus == OrderStatus.out_for_delivery) {
-      // Generate a secure 6-digit OTP
-      final random = Random();
-      generatedOtp = (100000 + random.nextInt(900000)).toString();
+      generatedOtp = (100000 + DateTime.now().millisecond % 900000).toString();
     }
 
     // Optimistic local update
@@ -298,6 +303,31 @@ class OrderProvider with ChangeNotifier {
       }
     } catch (e) {
       debugPrint('Error syncing status to Firebase: $e');
+      
+      // Rollback optimistic update
+      final rollbackIdx = _orders.indexWhere((o) => o.id == orderId);
+      if (rollbackIdx != -1) {
+        final rbCurrent = _orders[rollbackIdx];
+        _orders[rollbackIdx] = OrderModel(
+          id: rbCurrent.id,
+          userId: rbCurrent.userId,
+          items: rbCurrent.items,
+          totalAmount: rbCurrent.totalAmount,
+          deliveryFee: rbCurrent.deliveryFee,
+          tax: rbCurrent.tax,
+          discount: rbCurrent.discount,
+          deliveryAddress: rbCurrent.deliveryAddress,
+          status: originalStatus,
+          paymentMethod: rbCurrent.paymentMethod,
+          createdAt: rbCurrent.createdAt,
+          trackingId: rbCurrent.trackingId,
+          deliveryOtp: current.deliveryOtp, // revert to what it was
+          deliveryLat: rbCurrent.deliveryLat,
+          deliveryLng: rbCurrent.deliveryLng,
+        );
+        notifyListeners();
+      }
+      rethrow;
     }
   }
 
@@ -364,6 +394,10 @@ class OrderProvider with ChangeNotifier {
       }
     } catch (e) {
       debugPrint('Error saving order to Firebase: $e');
+      // Rollback optimistic update
+      _orders.removeWhere((o) => o.id == orderId);
+      notifyListeners();
+      rethrow;
     }
     return orderId;
   }

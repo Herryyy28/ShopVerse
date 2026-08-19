@@ -49,6 +49,17 @@ class _TrackingScreenState extends State<TrackingScreen> {
         slivers: [
           CupertinoSliverNavigationBar(
             largeTitle: Text('Order #${widget.orderId.toUpperCase()}'),
+            leading: Material(
+              color: Colors.transparent,
+              child: IconButton(
+                padding: EdgeInsets.zero,
+                icon: Icon(
+                  CupertinoIcons.back,
+                  color: isDark ? Colors.white : AppColors.textPrimary,
+                ),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ),
             backgroundColor: isDark
                 ? AppColors.darkBackground.withValues(alpha: 0.85)
                 : AppColors.backgroundColor.withValues(alpha: 0.85),

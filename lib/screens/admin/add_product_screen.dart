@@ -9,7 +9,13 @@ import 'package:shopverse/core/theme/app_colors.dart';
 
 class AddProductScreen extends StatefulWidget {
   final Product? product;
-  const AddProductScreen({super.key, this.product});
+  final String? vendorId;
+
+  const AddProductScreen({
+    super.key,
+    this.product,
+    this.vendorId,
+  });
 
   @override
   State<AddProductScreen> createState() => _AddProductScreenState();
@@ -145,7 +151,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
   Future<void> _pickImage() async {
     final result = await FilePicker.pickFiles(type: FileType.image);
     if (result != null) {
-      setState(() => _imageFile = result.files.first);
+      setState(() => _imageFile = result.first);
     }
   }
 
@@ -209,8 +215,8 @@ class _AddProductScreenState extends State<AddProductScreen> {
         view360Url: _view360UrlController.text.trim().isEmpty
             ? null
             : _view360UrlController.text.trim(),
-        vendorId: widget.product?.vendorId ?? 'shopverse_official',
-        vendorName: widget.product?.vendorName ?? 'ShopVerse Official',
+        vendorId: widget.product?.vendorId ?? widget.vendorId ?? 'shopverse_official',
+        vendorName: widget.product?.vendorName ?? (widget.vendorId != null ? 'Partner Store' : 'ShopVerse Official'),
         stock: int.tryParse(_stockController.text.trim()) ?? 50,
         sku: _skuController.text.trim(),
         lowStockThreshold:

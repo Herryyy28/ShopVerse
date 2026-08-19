@@ -191,9 +191,10 @@ class _BulkImportScreenState extends State<BulkImportScreen>
         allowedExtensions: ['json'],
       );
 
-      if (result != null && result.files.single.path != null) {
-        final file = result.files.single;
-        final fileBytes = file.bytes;
+      if (result != null && result.single.path != null) {
+        final file = result.single;
+        final fileBytes = io.File(file.path!).readAsBytesSync();
+
         String content = '';
         if (fileBytes != null) {
           content = utf8.decode(fileBytes);
@@ -265,9 +266,10 @@ class _BulkImportScreenState extends State<BulkImportScreen>
         allowedExtensions: ['csv'],
       );
 
-      if (result != null && result.files.single.path != null) {
-        final file = result.files.single;
-        final fileBytes = file.bytes;
+      if (result != null && result.single.path != null) {
+        final file = result.single;
+        final fileBytes = io.File(file.path!).readAsBytesSync();
+
         String content = '';
         if (fileBytes != null) {
           content = utf8.decode(fileBytes);

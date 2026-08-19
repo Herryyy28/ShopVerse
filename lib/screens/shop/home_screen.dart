@@ -853,14 +853,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildCategoryGrid() {
     final categories = [
-      {'n': 'Grocery', 'i': Icons.eco, 'c': const Color(0xFF10B981)},
+      {'n': 'Veggies', 'i': Icons.eco, 'c': const Color(0xFF10B981)},
       {'n': 'Dairy', 'i': Icons.water_drop, 'c': const Color(0xFF3B82F6)},
       {'n': 'Snacks', 'i': Icons.fastfood, 'c': const Color(0xFFF59E0B)},
       {'n': 'Drinks', 'i': Icons.local_drink, 'c': const Color(0xFF06B6D4)},
       {'n': 'Beauty', 'i': Icons.face, 'c': const Color(0xFFEC4899)},
       {'n': 'Home', 'i': Icons.home, 'c': const Color(0xFF8B5CF6)},
       {'n': 'Pharma', 'i': Icons.medication, 'c': const Color(0xFFEF4444)},
-      {'n': 'More', 'i': Icons.grid_view, 'c': const Color(0xFF6B7280)},
+      {'n': 'Bakery', 'i': Icons.bakery_dining, 'c': const Color(0xFF8B4513)},
     ];
 
     final width = MediaQuery.of(context).size.width;

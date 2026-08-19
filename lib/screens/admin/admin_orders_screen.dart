@@ -19,8 +19,11 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
 
   Color _getStatusColor(String status) {
     switch (status.toLowerCase()) {
-      case 'pending': return Colors.orange;
+      case 'pending': 
+      case 'confirmed': return Colors.orange;
+      case 'packed':
       case 'processing': return Colors.blue;
+      case 'out_for_delivery':
       case 'shipped': return Colors.purple;
       case 'delivered': return Colors.green;
       case 'cancelled': return Colors.red;
@@ -47,11 +50,14 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
       return sum + vendorItems.fold(0.0, (s, i) => s + (i.product.price * i.quantity));
     });
     
-    final pendingOrdersCount = allOrders.where((o) => o.status.toString().split('.').last.toUpperCase() == 'PENDING').length;
+    final pendingOrdersCount = allOrders.where((o) => o.status == OrderStatus.pending || o.status == OrderStatus.confirmed).length;
 
     // Apply Filter
     if (_filterStatus != 'All') {
-      orders = orders.where((o) => o.status.toString().split('.').last.toUpperCase() == _filterStatus.toUpperCase()).toList();
+      orders = orders.where((o) {
+        final orderStatus = o.status.toString().split('.').last.replaceAll('_', ' ').toUpperCase();
+        return orderStatus == _filterStatus.toUpperCase();
+      }).toList();
     }
 
     return DefaultTabController(
@@ -129,7 +135,7 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: ListView(
             scrollDirection: Axis.horizontal,
-            children: ['All', 'Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'].map((status) {
+            children: ['All', 'Confirmed', 'Packed', 'Shipped', 'Out for Delivery', 'Delivered', 'Cancelled'].map((status) {
               final isSelected = _filterStatus == status;
               return Padding(
                 padding: const EdgeInsets.only(right: 8),
@@ -170,7 +176,7 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
                   itemCount: orders.length,
                   itemBuilder: (context, index) {
                     final order = orders[index];
-                    final statusString = order.status.toString().split('.').last.toUpperCase();
+                    final statusString = order.status.toString().split('.').last.replaceAll('_', ' ').toUpperCase();
                     final statusColor = _getStatusColor(statusString);
                     
                     return Card(
@@ -318,7 +324,10 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
                                   SingleChildScrollView(
                                     scrollDirection: Axis.horizontal,
                                     child: Row(
-                                      children: ['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'].map((status) {
+                                      children: (widget.vendorId != null 
+                                          ? ['Confirmed', 'Packed', 'Shipped', 'Cancelled']
+                                          : ['Confirmed', 'Packed', 'Shipped', 'Out for Delivery', 'Delivered', 'Cancelled']
+                                      ).map((status) {
                                         final isSelected = statusString == status.toUpperCase();
                                         return Padding(
                                           padding: const EdgeInsets.only(right: 8),
@@ -333,10 +342,10 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
                                             ),
                                             onSelected: (selected) {
                                               if (selected) {
-                                                final enumValue = OrderStatus.values.firstWhere(
-                                                  (e) => e.toString().split('.').last.toUpperCase() == status.toUpperCase(),
-                                                  orElse: () => OrderStatus.pending,
-                                                );
+                                                  final enumValue = OrderStatus.values.firstWhere(
+                                                    (e) => e.toString().split('.').last.replaceAll('_', ' ').toUpperCase() == status.toUpperCase(),
+                                                    orElse: () => OrderStatus.confirmed,
+                                                  );
                                                 orderProv.updateOrderStatus(order.id, enumValue);
                                               }
                                             },

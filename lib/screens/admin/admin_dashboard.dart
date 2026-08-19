@@ -7,8 +7,10 @@ import 'package:shopverse/providers/notification_provider.dart';
 import 'package:shopverse/services/firebase_service.dart';
 import 'package:shopverse/screens/admin/admin_orders_screen.dart';
 import 'package:shopverse/screens/admin/add_product_screen.dart';
+
 import 'package:shopverse/screens/admin/manage_products_screen.dart';
 import 'package:shopverse/screens/admin/bulk_import_screen.dart';
+import 'package:shopverse/services/demo_seeder_service.dart';
 import 'package:shopverse/screens/shop/categories_screen.dart';
 import 'package:shopverse/screens/profile/notifications_screen.dart';
 import 'package:shopverse/screens/admin/admin_chat_list_screen.dart';
@@ -224,7 +226,7 @@ class AdminDashboard extends StatelessWidget {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (_) => const AddProductScreen(),
+                              builder: (_) => AddProductScreen(vendorId: vendorId),
                             ),
                           );
                         },
@@ -419,10 +421,65 @@ class AdminDashboard extends StatelessWidget {
                     ),
                   ],
                   _ActionTile(
+                    icon: Icons.auto_awesome,
+                    title: 'Seed Demo Catalog (40 Products)',
+                    subtitle: 'Phase 2 Presentation Development Tool',
+                    index: 8,
+                    onTap: () {
+                      if (vendorId == null) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Safety Lock: Please log in as a Seller to seed products. Admin seeding is disabled to prevent misattribution.'),
+                            backgroundColor: Colors.redAccent,
+                          ),
+                        );
+                        return;
+                      }
+
+                      showDialog(
+                        context: context,
+                        builder: (ctx) => AlertDialog(
+                          title: const Text('Create 40 demo products?'),
+                          content: const Text(
+                            'This will add 5 products to each of the 8 ShopVerse categories for the current seller.',
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(ctx),
+                              child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
+                            ),
+                            TextButton(
+                              onPressed: () async {
+                                Navigator.pop(ctx);
+                                showDialog(
+                                  context: context,
+                                  barrierDismissible: false,
+                                  builder: (_) => const Center(child: CircularProgressIndicator()),
+                                );
+                                try {
+                                  await DemoSeederService.seedProducts(context, productProv, vendorId!);
+                                } catch (e) {
+                                  if (context.mounted) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(content: Text('Error: $e'), backgroundColor: Colors.redAccent),
+                                    );
+                                  }
+                                } finally {
+                                  if (context.mounted) Navigator.pop(context); // pop loading
+                                }
+                              },
+                              child: const Text('Seed Catalog', style: TextStyle(color: AppColors.primary)),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                  _ActionTile(
                     icon: Icons.chat_bubble_outline,
                     title: 'Support',
                     subtitle: 'Real-time customer Q&A',
-                    index: 8,
+                    index: 9,
                     onTap: () {
                       Navigator.push(
                         context,

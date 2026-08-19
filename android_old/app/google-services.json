@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "132949386578",
+    "project_id": "shopverse-e2b30",
+    "storage_bucket": "shopverse-e2b30.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:132949386578:android:9fc74ffecc02bc65c7468b",
+        "android_client_info": {
+          "package_name": "com.example.shopverse"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "132949386578-oh1h1l1bibl1k7lf5fsl59iiqrlls7vu.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyByt602bEO09UWovw3SwAQpitYLJM_VctU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "132949386578-oh1h1l1bibl1k7lf5fsl59iiqrlls7vu.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "132949386578-6vflu4rf5v0k0ih8502ekmaircr0takp.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.shopverse"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -2,5 +2,6 @@
     "dart.hotReloadPatterns": [
         "",
         ""
-    ]
+    ],
+    "java.configuration.updateBuildConfiguration": "interactive"
 }

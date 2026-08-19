@@ -12,6 +12,7 @@ class PrintScreen extends StatefulWidget {
 
 class _PrintScreenState extends State<PrintScreen> {
   PlatformFile? _selectedFile;
+  int _selectedFileSize = 0;
   int _pageCount = 1;
   int _selectedPrintType = 0; // 0: B&W, 1: Color
 
@@ -29,11 +30,14 @@ class _PrintScreenState extends State<PrintScreen> {
         allowedExtensions: ['pdf', 'doc', 'docx', 'png', 'jpg'],
       );
 
-      if (result != null && result.files.isNotEmpty) {
+      if (result.isNotEmpty) {
+        final file = result.first;
+        final size = await file.length();
         setState(() {
-          _selectedFile = result.files.first;
+          _selectedFile = file;
+          _selectedFileSize = size;
           // Mocking page count detection: 1 page per 500KB, min 1, max 50
-          _pageCount = (_selectedFile!.size / 500000).ceil().clamp(1, 50);
+          _pageCount = (size / 500000).ceil().clamp(1, 50);
         });
       }
     } catch (e) {
@@ -134,12 +138,15 @@ class _PrintScreenState extends State<PrintScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(_selectedFile!.name, style: const TextStyle(fontWeight: FontWeight.bold)),
-                    Text('${(_selectedFile!.size / 1024).toStringAsFixed(1)} KB • $_pageCount pages',
+                    Text('${(_selectedFileSize / 1024).toStringAsFixed(1)} KB • $_pageCount pages',
                         style: TextStyle(color: Colors.grey[600], fontSize: 12)),
                   ],
                 ),
               ),
-              IconButton(icon: const Icon(Icons.close), onPressed: () => setState(() => _selectedFile = null)),
+              IconButton(icon: const Icon(Icons.close), onPressed: () => setState(() {
+                _selectedFile = null;
+                _selectedFileSize = 0;
+              })),
             ],
           ),
           const Divider(height: 24),

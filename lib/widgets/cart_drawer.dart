@@ -38,9 +38,9 @@ class CartDrawer extends StatelessWidget {
 
     return Drawer(
       width: MediaQuery.of(context).size.width > 500
-          ? 400
-          : MediaQuery.of(context).size.width * 0.85,
-      backgroundColor: isDark ? const Color(0xFF1E1E2F) : Colors.white,
+          ? 420
+          : MediaQuery.of(context).size.width * 0.92,
+      backgroundColor: isDark ? const Color(0xFF161622) : const Color(0xFFF8F9FA),
       child: SafeArea(
         child: Column(
           children: [
@@ -147,15 +147,17 @@ class CartDrawer extends StatelessWidget {
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
                               color: isDark
-                                  ? AppColors.darkSurface
-                                  : AppColors.surface,
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(
-                                color: isDark
-                                    ? AppColors.darkSeparator
-                                    : AppColors.separator,
-                                width: 0.5,
-                              ),
+                                  ? const Color(0xFF1E1E2F)
+                                  : Colors.white,
+                              borderRadius: BorderRadius.circular(20),
+                              boxShadow: [
+                                if (!isDark)
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.05),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 4),
+                                  )
+                              ],
                             ),
                             child: Row(
                               children: [
@@ -394,7 +396,7 @@ class CartDrawer extends StatelessWidget {
         'name': 'Screen Protector',
         'price': 199,
         'img':
-            'https://images.unsplash.com/photo-1588629930740-424b917c9b83?w=300',
+            'https://images.unsplash.com/photo-1601524909162-ae8725290836?w=300',
       },
       {
         'name': 'Warranty Plus',
@@ -417,20 +419,33 @@ class CartDrawer extends StatelessWidget {
             margin: const EdgeInsets.only(right: 12),
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              border: Border.all(color: Colors.grey.withValues(alpha: 0.2)),
+              color: Theme.of(context).cardColor,
               borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.05),
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
             child: Row(
               children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: CachedNetworkImage(
-                    imageUrl: item['img'] as String,
-                    width: 60,
-                    height: 60,
-                    fit: BoxFit.cover,
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: CachedNetworkImage(
+                      imageUrl: item['img'] as String,
+                      width: 60,
+                      height: 60,
+                      fit: BoxFit.cover,
+                      errorWidget: (context, url, error) => Container(
+                        width: 60,
+                        height: 60,
+                        color: Colors.grey[200],
+                        child: const Icon(Icons.shield, color: Colors.grey),
+                      ),
+                    ),
                   ),
-                ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Column(
