@@ -10,9 +10,13 @@ import 'package:shopverse/screens/profile/profile_screen.dart';
 import 'package:shopverse/screens/admin/admin_dashboard.dart';
 import 'package:shopverse/screens/admin/admin_orders_screen.dart';
 import 'package:shopverse/screens/admin/manage_products_screen.dart';
+import 'package:shopverse/screens/seller/seller_dashboard.dart';
+import 'package:shopverse/screens/seller/seller_orders_screen.dart';
+import 'package:shopverse/screens/seller/seller_products_screen.dart';
 import 'package:shopverse/screens/delivery/delivery_screen.dart';
 import 'package:shopverse/providers/cart_provider.dart';
 import 'package:shopverse/providers/auth_provider.dart';
+import 'package:shopverse/providers/order_provider.dart';
 import 'package:shopverse/core/theme/app_colors.dart';
 import 'package:shopverse/widgets/cart_drawer.dart';
 
@@ -40,6 +44,22 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
       parent: _cartStripController,
       curve: Curves.easeOutBack,
     );
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final auth = context.read<AuthProvider>();
+      final orderProv = context.read<OrderProvider>();
+      final role = auth.user?.role ?? 'customer';
+      if (role == 'admin') {
+        orderProv.listenAsAdmin();
+      } else if (role == 'delivery') {
+        orderProv.listenAsDelivery();
+      } else if (role == 'seller') {
+        if (auth.user != null) orderProv.listenAsSeller(auth.user!.uid);
+      } else {
+        if (auth.user != null) orderProv.listenAsUser(auth.user!.uid);
+      }
+    });
   }
 
   @override
@@ -56,18 +76,17 @@ class _MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
         return [
           const AdminDashboard(),
           const AdminOrdersScreen(),
-          const ManageProductsScreen(),
+          const AdminProductsScreen(),
           const ProfileScreen(),
         ];
       case 'delivery':
         return [const DeliveryScreen(), const ProfileScreen()];
       case 'seller':
-        final userUid = Provider.of<AuthProvider>(context, listen: false).user?.uid ?? 'seller_user';
-        return [
-          AdminDashboard(vendorId: userUid),
-          ManageProductsScreen(vendorId: userUid),
-          AdminOrdersScreen(vendorId: userUid),
-          const ProfileScreen(),
+        return const [
+          SellerDashboard(),
+          SellerProductsScreen(),
+          SellerOrdersScreen(),
+          ProfileScreen(),
         ];
       default: // customer
         return [

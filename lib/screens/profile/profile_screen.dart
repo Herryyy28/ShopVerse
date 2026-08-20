@@ -11,7 +11,9 @@ import 'package:shopverse/screens/profile/wishlist_screen.dart';
 import 'package:shopverse/screens/profile/notifications_screen.dart';
 import 'package:shopverse/screens/profile/edit_profile_screen.dart';
 import 'package:shopverse/screens/profile/wallet_screen.dart';
+
 import 'package:shopverse/screens/admin/admin_dashboard.dart';
+import 'package:shopverse/screens/seller/seller_dashboard.dart';
 import 'package:shopverse/screens/core/chat_screen.dart';
 import 'package:shopverse/core/theme/app_colors.dart';
 import 'package:shopverse/core/theme/app_radius.dart';
@@ -436,7 +438,7 @@ class ProfileScreen extends StatelessWidget {
             ),
             onPressed: () {
               Navigator.pop(ctx);
-              WidgetsBinding.instance.addPostFrameCallback((_) {
+              Future.delayed(const Duration(milliseconds: 150), () {
                 auth.logout();
               });
             },
@@ -817,7 +819,7 @@ class _RoleDashboardCard extends StatelessWidget {
         MaterialPageRoute(
           builder: (_) => isAdmin
               ? const AdminDashboard()
-              : AdminDashboard(vendorId: vendorId),
+              : const SellerDashboard(),
         ),
       ),
       child: Container(

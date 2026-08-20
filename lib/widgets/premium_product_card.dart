@@ -73,18 +73,18 @@ class _PremiumProductCardState extends State<PremiumProductCard>
         child: Container(
           decoration: BoxDecoration(
             color: isDark ? AppColors.darkCard : Colors.white,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(16),
             boxShadow: isDark
                 ? []
                 : [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.04),
-                      blurRadius: 15,
-                      offset: const Offset(0, 5),
+                      color: Colors.black.withValues(alpha: 0.05),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
                     )
                   ],
             border: Border.all(
-              color: isDark ? const Color(0xFF2C2C2E) : Colors.transparent,
+              color: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFEEEEEE),
               width: 1,
             ),
           ),
@@ -94,30 +94,25 @@ class _PremiumProductCardState extends State<PremiumProductCard>
             children: [
               // Image & Badges
               Expanded(
-                flex: widget.isCompact ? 1 : 4,
+                flex: widget.isCompact ? 1 : 5,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
                     Container(
-                      color: isDark
-                          ? const Color(0xFF1C1C1E)
-                          : const Color(0xFFF2F2F7),
-                      child: CachedNetworkImage(
-                        imageUrl: widget.product.imageUrl,
-                        fit: BoxFit.cover,
-                        placeholder: (context, url) => Shimmer.fromColors(
-                          baseColor: isDark
-                              ? const Color(0xFF2C2C2E)
-                              : const Color(0xFFE5E5EA),
-                          highlightColor: isDark
-                              ? const Color(0xFF3A3A3C)
-                              : const Color(0xFFF2F2F7),
-                          child: Container(color: Colors.white),
-                        ),
-                        errorWidget: (context, url, error) => const Center(
-                          child: Icon(
-                            CupertinoIcons.photo,
-                            color: CupertinoColors.systemGrey,
+                      color: isDark ? const Color(0xFF1C1C1E) : const Color(0xFFF9F9FA),
+                      padding: const EdgeInsets.all(8),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: CachedNetworkImage(
+                          imageUrl: widget.product.imageUrl,
+                          fit: BoxFit.contain,
+                          placeholder: (context, url) => Shimmer.fromColors(
+                            baseColor: isDark ? const Color(0xFF2C2C2E) : const Color(0xFFE5E5EA),
+                            highlightColor: isDark ? const Color(0xFF3A3A3C) : const Color(0xFFF2F2F7),
+                            child: Container(color: Colors.white),
+                          ),
+                          errorWidget: (context, url, error) => const Center(
+                            child: Icon(Icons.image_not_supported, color: Colors.grey, size: 40),
                           ),
                         ),
                       ),
@@ -127,32 +122,17 @@ class _PremiumProductCardState extends State<PremiumProductCard>
                         top: 8,
                         left: 8,
                         child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
-                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFFFF416C), Color(0xFFFF4B2B)],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
-                            borderRadius: BorderRadius.circular(8),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFFFF416C).withValues(alpha: 0.3),
-                                blurRadius: 8,
-                                offset: const Offset(0, 3),
-                              )
-                            ],
+                            color: AppColors.error, // Red discount tag
+                            borderRadius: BorderRadius.circular(20),
                           ),
                           child: Text(
-                            '-${widget.product.discount.toInt()}%',
+                            '${widget.product.discount.toInt()}% OFF',
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 10,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 0.5,
+                              fontWeight: FontWeight.w800,
                             ),
                           ),
                         ),
@@ -162,30 +142,25 @@ class _PremiumProductCardState extends State<PremiumProductCard>
                       right: 4,
                       child: Consumer<WishlistProvider>(
                         builder: (context, wishlist, _) {
-                          final isFavorite = wishlist.isFavorite(
-                            widget.product.id,
-                          );
-                          return CupertinoButton(
-                            padding: EdgeInsets.zero,
-                            child: Container(
-                              padding: const EdgeInsets.all(6),
-                              decoration: BoxDecoration(
-                                color: isDark ? Colors.black45 : Colors.white70,
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(
-                                isFavorite
-                                    ? CupertinoIcons.heart_fill
-                                    : CupertinoIcons.heart,
-                                size: 16,
-                                color: isFavorite
-                                    ? CupertinoColors.destructiveRed
-                                    : CupertinoColors.systemGrey,
+                          final isFavorite = wishlist.isFavorite(widget.product.id);
+                          return Material(
+                            type: MaterialType.circle,
+                            color: isDark ? Colors.black54 : Colors.white,
+                            elevation: 2,
+                            child: InkWell(
+                              customBorder: const CircleBorder(),
+                              onTap: () {
+                                wishlist.toggleWishlist(widget.product);
+                              },
+                              child: Padding(
+                                padding: const EdgeInsets.all(6.0),
+                                child: Icon(
+                                  isFavorite ? Icons.favorite : Icons.favorite_border,
+                                  size: 18,
+                                  color: isFavorite ? AppColors.error : Colors.grey,
+                                ),
                               ),
                             ),
-                            onPressed: () {
-                              wishlist.toggleWishlist(widget.product);
-                            },
                           );
                         },
                       ),
@@ -196,114 +171,166 @@ class _PremiumProductCardState extends State<PremiumProductCard>
 
               // Product Info
               Flexible(
-                flex: widget.isCompact ? 1 : 3,
+                flex: widget.isCompact ? 1 : 4,
                 child: Padding(
-                  padding: EdgeInsets.all(widget.isCompact ? 8 : 12),
+                  padding: const EdgeInsets.all(12),
                   child: Column(
-                    mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      // Product name & brand
-                      Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (!widget.isCompact) ...[
-                            Text(
-                              widget.product.brand ?? 'ShopVerse',
-                              style: const TextStyle(
-                                fontSize: 11,
-                                color: CupertinoColors.systemGrey,
-                                fontWeight: FontWeight.w600,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                            const SizedBox(height: 2),
-                          ],
-                          Text(
-                            widget.product.name,
-                            style: TextStyle(
-                              fontSize: widget.isCompact ? 12 : 13,
-                              fontWeight: FontWeight.w500,
-                              color: isDark ? Colors.white : Colors.black,
-                              height: 1.2,
-                            ),
-                            maxLines: widget.isCompact ? 1 : 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
+                      // Product name
+                      Text(
+                        widget.product.name,
+                        style: TextStyle(
+                          fontSize: widget.isCompact ? 12 : 14,
+                          fontWeight: FontWeight.w600,
+                          color: isDark ? Colors.white : Colors.black87,
+                          height: 1.2,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 4),
+                      // Rating Mock
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          Flexible(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: Colors.green.shade50,
+                              borderRadius: BorderRadius.circular(4),
+                              border: Border.all(color: Colors.green.shade200),
+                            ),
+                            child: Row(
                               children: [
-                                if (widget.product.oldPrice >
-                                    widget.product.price)
-                                  Text(
-                                    '₹${widget.product.oldPrice.toInt()}',
-                                    style: const TextStyle(
-                                      fontSize: 10,
-                                      color: CupertinoColors.systemGrey,
-                                      decoration: TextDecoration.lineThrough,
-                                    ),
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
+                                const Icon(Icons.star, size: 10, color: Colors.green),
+                                const SizedBox(width: 2),
                                 Text(
-                                  '₹${widget.product.price.toInt()}',
-                                  style: TextStyle(
-                                    fontSize: widget.isCompact ? 14 : 15,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
+                                  widget.product.rating > 0 ? widget.product.rating.toStringAsFixed(1) : '4.5',
+                                  style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.green),
                                 ),
                               ],
                             ),
                           ),
-                          Consumer<CartProvider>(
+                          const SizedBox(width: 4),
+                          Text(
+                            '(${widget.product.reviews > 0 ? widget.product.reviews : '12'})',
+                            style: const TextStyle(fontSize: 10, color: Colors.grey),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      // Price
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            '₹${widget.product.price.toInt()}',
+                            style: TextStyle(
+                              fontSize: widget.isCompact ? 14 : 16,
+                              fontWeight: FontWeight.w800,
+                              color: isDark ? Colors.white : Colors.black,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          if (widget.product.oldPrice > widget.product.price)
+                            Text(
+                              '₹${widget.product.oldPrice.toInt()}',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Colors.grey,
+                                decoration: TextDecoration.lineThrough,
+                              ),
+                            ),
+                        ],
+                      ),
+                      if (!widget.isCompact) ...[
+                        const SizedBox(height: 12),
+                        SizedBox(
+                          width: double.infinity,
+                          child: Consumer<CartProvider>(
                             builder: (context, cart, _) {
-                              return GestureDetector(
-                                onTap: () {
-                                  cart.addItem(widget.product);
-                                  HapticFeedback.lightImpact();
-                                },
-                                child: Container(
-                                  width: 34,
-                                  height: 34,
+                              final inCart = cart.items.containsKey(widget.product.id);
+                              final cartItem = inCart ? cart.items[widget.product.id] : null;
+                              final quantity = cartItem?.quantity ?? 0;
+                              final bool outOfStock = widget.product.stock <= 0;
+
+                              if (outOfStock && quantity == 0) {
+                                return Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.symmetric(vertical: 8),
                                   decoration: BoxDecoration(
-                                    gradient: const LinearGradient(
-                                      colors: [AppColors.primary, Color(0xFF5B61F4)],
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                    ),
-                                    borderRadius: BorderRadius.circular(12),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: AppColors.primary.withValues(alpha: 0.3),
-                                        blurRadius: 8,
-                                        offset: const Offset(0, 3),
+                                    color: Colors.grey.withValues(alpha: 0.2),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: const Text('Out of Stock', style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold, fontSize: 13)),
+                                );
+                              }
+
+                              if (inCart) {
+                                return Container(
+                                  height: 36,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primary.withValues(alpha: 0.1),
+                                    border: Border.all(color: AppColors.primary),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      IconButton(
+                                        padding: EdgeInsets.zero,
+                                        icon: const Icon(Icons.remove, size: 18, color: AppColors.primary),
+                                        onPressed: () {
+                                          cart.removeSingleItem(widget.product.id);
+                                          HapticFeedback.lightImpact();
+                                        },
+                                      ),
+                                      Text('$quantity', style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.primary, fontSize: 14)),
+                                      IconButton(
+                                        padding: EdgeInsets.zero,
+                                        icon: const Icon(Icons.add, size: 18, color: AppColors.primary),
+                                        onPressed: quantity < widget.product.stock
+                                            ? () {
+                                                cart.addItem(widget.product);
+                                                HapticFeedback.lightImpact();
+                                              }
+                                            : () {
+                                                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Max stock reached'), behavior: SnackBarBehavior.floating, duration: Duration(seconds: 1)));
+                                              },
                                       ),
                                     ],
                                   ),
-                                  child: const Icon(
-                                    CupertinoIcons.add,
-                                    color: Colors.white,
-                                    size: 18,
+                                );
+                              }
+
+                              return OutlinedButton(
+                                style: OutlinedButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(vertical: 8),
+                                  side: const BorderSide(color: AppColors.primary),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                ),
+                                onPressed: () {
+                                  final added = cart.addItem(widget.product);
+                                  HapticFeedback.lightImpact();
+                                  if (added) {
+                                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Added to cart'), behavior: SnackBarBehavior.floating, duration: Duration(seconds: 1)));
+                                  }
+                                },
+                                child: const Text(
+                                  'Add to Cart',
+                                  style: TextStyle(
+                                    color: AppColors.primary,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 13,
                                   ),
                                 ),
                               );
                             },
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ],
                   ),
                 ),

@@ -129,9 +129,9 @@ class AIService {
         String cat = "Optional";
         if (allProducts.indexOf(p) < 2) {
           cat = "Essential";
-        } else if (allProducts.indexOf(p) < 4)
+        } else if (allProducts.indexOf(p) < 4) {
           cat = "Recommended";
-
+        }
         return ShoppingPlanItem(
           product: p,
           category: cat,

@@ -312,6 +312,28 @@ class ProductProvider with ChangeNotifier {
     }
   }
 
+  Future<void> decreaseStock(String productId, int quantity) async {
+    try {
+      final index = _products.indexWhere((p) => p.id == productId);
+      if (index >= 0) {
+        final product = _products[index];
+        final newStock = (product.stock - quantity).clamp(0, 999999);
+        
+        // Update Firestore
+        if (Firebase.apps.isNotEmpty) {
+          await _firestore.collection('products').doc(productId).update({
+            'inventory.stock': newStock,
+            'stock': newStock, // For legacy compatibility
+          });
+        }
+        
+        // Local update might be handled by stream, but good for optimistic
+      }
+    } catch (e) {
+      debugPrint('Error decreasing stock: $e');
+    }
+  }
+
   void refreshProducts() {
     _safeFetchProducts();
   }

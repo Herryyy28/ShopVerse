@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 
 class AppColors {
   // ── Brand Core ───────────────────────────────────────────────────────────
-  static const Color primary = Color(0xFF5B61F4); // Main brand color
-  static const Color secondary = Color(0xFF8B5CF6); // For secondary actions
-  static const Color accent = Color(0xFFFF6B35); // Call to action
+  static const Color primary = Color(0xFF1474C6); // Strong E-Commerce Blue
+  static const Color secondary = Color(0xFF0F5A9A); // For secondary actions
+  static const Color accent = Color(0xFFFF9900); // Call to action
   
   // ── Backgrounds & Surfaces (Light) ─────────────────────────────────────────
-  static const Color background = Color(0xFFF9F9FA); // 80% warm/soft white
+  static const Color background = Color(0xFFF4F6F8); // Clean light grey
   static const Color surface = Colors.white; 
   static const Color surfaceElevated = Color(0xFFF0F0F3); // slightly tinted
   
@@ -68,7 +68,7 @@ class AppColors {
   static const Color accentGreenLight = Color(0xFFE8F8F0);
   static const Color textMuted = textSecondary;
   static const LinearGradient heroGradient = LinearGradient(
-    colors: [Color(0xFF5B61F4), Color(0xFF8B5CF6)],
+    colors: [Color(0xFF1474C6), Color(0xFF268DE4)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );

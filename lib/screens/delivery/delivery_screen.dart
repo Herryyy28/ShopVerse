@@ -38,7 +38,7 @@ class _DeliveryScreenState extends State<DeliveryScreen>
       if (permission == LocationPermission.whileInUse ||
           permission == LocationPermission.always) {
         _currentPosition = await Geolocator.getCurrentPosition(
-          desiredAccuracy: LocationAccuracy.high,
+          locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
         );
       }
     } catch (e) {
@@ -592,13 +592,17 @@ class _DeliveryScreenState extends State<DeliveryScreen>
     Color color;
     String label;
     switch (status) {
-      case OrderStatus.confirmed:
+      case OrderStatus.ready_for_pickup:
         color = Colors.blue;
-        label = 'Confirmed';
+        label = 'Ready for Pickup';
         break;
-      case OrderStatus.packed:
+      case OrderStatus.assigned:
+        color = Colors.indigo;
+        label = 'Assigned to You';
+        break;
+      case OrderStatus.picked_up:
         color = Colors.orange;
-        label = 'Packed';
+        label = 'Picked Up';
         break;
       case OrderStatus.out_for_delivery:
         color = AppColors.primary;
@@ -639,11 +643,15 @@ class _DeliveryScreenState extends State<DeliveryScreen>
     String? nextLabel;
     IconData? nextIcon;
 
-    if (order.status == OrderStatus.confirmed) {
-      nextStatus = OrderStatus.packed;
-      nextLabel = 'Mark as Packed';
+    if (order.status == OrderStatus.ready_for_pickup) {
+      nextStatus = OrderStatus.assigned;
+      nextLabel = 'Assign to Me';
+      nextIcon = Icons.person_add_alt_1_rounded;
+    } else if (order.status == OrderStatus.assigned) {
+      nextStatus = OrderStatus.picked_up;
+      nextLabel = 'Mark Picked Up';
       nextIcon = Icons.inventory_2_rounded;
-    } else if (order.status == OrderStatus.packed) {
+    } else if (order.status == OrderStatus.picked_up) {
       nextStatus = OrderStatus.out_for_delivery;
       nextLabel = 'Start Delivery';
       nextIcon = Icons.local_shipping_rounded;
@@ -720,7 +728,7 @@ class _DeliveryScreenState extends State<DeliveryScreen>
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) {
+      builder: (dialogContext) {
         return AlertDialog(
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
@@ -760,8 +768,10 @@ class _DeliveryScreenState extends State<DeliveryScreen>
                   order.id,
                   otpController.text,
                 );
-                if (mounted) {
-                  Navigator.pop(context);
+                if (dialogContext.mounted) {
+                  Navigator.pop(dialogContext);
+                }
+                if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(

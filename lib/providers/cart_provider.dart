@@ -38,8 +38,13 @@ class CartProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  void addItem(Product product) {
+  bool addItem(Product product) {
+    if (product.stock <= 0) return false;
+
     if (_items.containsKey(product.id)) {
+      if (_items[product.id]!.quantity >= product.stock) {
+        return false;
+      }
       _items.update(
         product.id,
         (existingCartItem) => CartItem(
@@ -55,26 +60,34 @@ class CartProvider with ChangeNotifier {
     }
     _saveToPrefs();
     notifyListeners();
+    return true;
   }
 
-  void addItemWithQuantity(Product product, int quantity) {
-    if (quantity <= 0) return;
+  bool addItemWithQuantity(Product product, int quantity) {
+    if (quantity <= 0) return false;
+    if (product.stock <= 0) return false;
+
     if (_items.containsKey(product.id)) {
+      int newQty = _items[product.id]!.quantity + quantity;
+      if (newQty > product.stock) newQty = product.stock;
+      
       _items.update(
         product.id,
         (existingCartItem) => CartItem(
           product: existingCartItem.product,
-          quantity: existingCartItem.quantity + quantity,
+          quantity: newQty,
         ),
       );
     } else {
+      int qty = quantity > product.stock ? product.stock : quantity;
       _items.putIfAbsent(
         product.id,
-        () => CartItem(product: product, quantity: quantity),
+        () => CartItem(product: product, quantity: qty),
       );
     }
     _saveToPrefs();
     notifyListeners();
+    return true;
   }
 
   void removeItem(String productId) {

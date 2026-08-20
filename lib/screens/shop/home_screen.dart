@@ -20,6 +20,10 @@ import 'package:shopverse/widgets/custom_text_field.dart';
 import 'package:shopverse/widgets/premium_product_card.dart';
 import 'package:shopverse/screens/shop/shoppable_feed_screen.dart';
 import 'package:shopverse/widgets/shopverse_ai_agent_sheet.dart';
+import 'package:shopverse/screens/checkout/location_picker_screen.dart';
+import 'package:shopverse/screens/shop/stores_screen.dart';
+import 'package:shopverse/screens/checkout/cart_screen.dart';
+import 'package:shopverse/providers/cart_provider.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -64,66 +68,175 @@ class _HomeScreenState extends State<HomeScreen> {
               parent: AlwaysScrollableScrollPhysics(),
             ),
             slivers: [
-              CupertinoSliverNavigationBar(
-                largeTitle: const Text(
-                  'ShopVerse',
-                  style: TextStyle(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -0.5,
-                  ),
-                ),
-                backgroundColor: Theme.of(
-                  context,
-                ).scaffoldBackgroundColor.withValues(alpha: 0.85),
-                border: null,
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
+              SliverAppBar(
+                backgroundColor: AppColors.primary,
+                floating: true,
+                pinned: true,
+                elevation: 0,
+                title: Row(
                   children: [
-                    Consumer<LocationProvider>(
-                      builder: (context, locationProvider, _) =>
-                          GestureDetector(
-                            onTap: () =>
-                                _showLocationPicker(context, locationProvider),
-                            child: Row(
-                              children: [
-                                const Icon(
-                                  CupertinoIcons.location_solid,
-                                  size: 16,
-                                  color: AppColors.primary,
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  locationProvider.selectedAddress.label,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.primary,
-                                  ),
-                                ),
-                                const Icon(
-                                  CupertinoIcons.chevron_down,
-                                  size: 12,
-                                  color: AppColors.primary,
-                                ),
-                              ],
-                            ),
-                          ),
-                    ),
-                    const SizedBox(width: 12),
-                    const Icon(
-                      CupertinoIcons.bell,
-                      size: 22,
-                      color: AppColors.primary,
+                    const Icon(Icons.shopping_bag, color: Colors.white),
+                    const SizedBox(width: 8),
+                    const Text(
+                      'ShopVerse',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 20,
+                        letterSpacing: -0.5,
+                      ),
                     ),
                   ],
                 ),
+                actions: [
+                  IconButton(
+                    icon: const Icon(Icons.search, color: Colors.white),
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const SearchScreen()),
+                      );
+                    },
+                  ),
+                  IconButton(
+                    icon: const Icon(
+                      Icons.notifications_none,
+                      color: Colors.white,
+                    ),
+                    onPressed: () {},
+                  ),
+                  Consumer<CartProvider>(
+                    builder: (context, cartProv, _) {
+                      return Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          IconButton(
+                            icon: const Icon(
+                              Icons.shopping_cart_outlined,
+                              color: Colors.white,
+                            ),
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const CartScreen(),
+                                ),
+                              );
+                            },
+                          ),
+                          if (cartProv.itemCount > 0)
+                            Positioned(
+                              right: 4,
+                              top: 4,
+                              child: Container(
+                                padding: const EdgeInsets.all(4),
+                                decoration: const BoxDecoration(
+                                  color: Colors.red,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Text(
+                                  '${cartProv.itemCount}',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
+                ],
               ),
-              _buildStickySearch(context),
+              // Location Bar (White background, red pin)
+              SliverToBoxAdapter(
+                child: Consumer<LocationProvider>(
+                  builder: (context, locationProvider, _) {
+                    final address = locationProvider.selectedAddress;
+                    return GestureDetector(
+                      onTap: () =>
+                          _showLocationPicker(context, locationProvider),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+                        decoration: const BoxDecoration(
+                          color: Colors.white,
+                          border: Border(
+                            bottom: BorderSide(color: Color(0xFFEEEEEE)),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.location_on,
+                              color: Colors.red,
+                              size: 20,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: GestureDetector(
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          const LocationPickerScreen(),
+                                    ),
+                                  );
+                                },
+                                child: Row(
+                                  children: [
+                                    const Text(
+                                      'Deliver to: ',
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        color: Colors.black87,
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: Text(
+                                        address == null
+                                            ? 'Select Location'
+                                            : (address.label ==
+                                                          'Current Location' ||
+                                                      address.label.contains(
+                                                        'Fallback',
+                                                      )
+                                                  ? address.addressLine
+                                                  : '${address.label} - ${address.addressLine}'),
+                                        style: const TextStyle(
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.black87,
+                                        ),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const Icon(
+                              Icons.keyboard_arrow_down,
+                              color: Colors.black54,
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
               SliverToBoxAdapter(
                 child: Column(
                   children: [
                     const SizedBox(height: 16),
+                    _buildStoresLauncher(context),
                     _buildShoppableFeedLauncher(context),
                     _buildPromotionBanner(),
                     _buildCategoryGrid(),
@@ -377,7 +490,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         Row(
                           children: [
                             Text(
-                              'Deliver to ${address.label}',
+                              address == null
+                                  ? 'Deliver to...'
+                                  : 'Deliver to ${address.label}',
                               style: const TextStyle(
                                 color: Colors.white70,
                                 fontSize: 12,
@@ -391,7 +506,9 @@ class _HomeScreenState extends State<HomeScreen> {
                           ],
                         ),
                         Text(
-                          '${address.addressLine}, ${address.area}',
+                          address == null
+                              ? 'Select your location'
+                              : '${address.addressLine}, ${address.area}',
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w700,
@@ -555,7 +672,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       itemBuilder: (context, index) {
                         final address = provider.addresses[index];
                         final isSelected =
-                            provider.selectedAddress.id == address.id;
+                            provider.selectedAddress?.id == address.id;
 
                         return InkWell(
                           onTap: () {
@@ -774,6 +891,88 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildStoresLauncher(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const StoresScreen()),
+        );
+      },
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(color: AppColors.primary.withValues(alpha: 0.1)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.03),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: AppColors.primary.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: const Icon(
+                Icons.storefront_rounded,
+                color: AppColors.primary,
+                size: 28,
+              ),
+            ),
+            const SizedBox(width: 14),
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Discover Stores',
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    'Shop directly from premium sellers',
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: AppColors.primary,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: const Text(
+                'Explore',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -5,7 +5,7 @@ import 'package:shopverse/models/user_model.dart';
 import 'package:shopverse/providers/product_provider.dart';
 import 'package:shopverse/providers/user_provider.dart';
 import 'package:shopverse/core/theme/app_colors.dart';
-import 'package:shopverse/widgets/product_card.dart';
+import 'package:shopverse/widgets/premium_product_card.dart';
 
 class VendorProfileScreen extends StatelessWidget {
   final String vendorId;
@@ -117,7 +117,7 @@ class VendorProfileScreen extends StatelessWidget {
                   mainAxisSpacing: 16,
                 ),
                 delegate: SliverChildBuilderDelegate(
-                  (context, index) => ProductCard(product: vendorProducts[index]),
+                  (context, index) => PremiumProductCard(product: vendorProducts[index], isCompact: true),
                   childCount: vendorProducts.length,
                 ),
               ),

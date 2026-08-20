@@ -2,39 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shopverse/models/product.dart';
 import 'package:shopverse/providers/product_provider.dart';
-import 'package:shopverse/screens/admin/add_product_screen.dart';
 import 'package:shopverse/core/theme/app_colors.dart';
 
-class ManageProductsScreen extends StatelessWidget {
-  final String? vendorId;
-  const ManageProductsScreen({super.key, this.vendorId});
+class AdminProductsScreen extends StatelessWidget {
+  const AdminProductsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final productProv = Provider.of<ProductProvider>(context);
     var products = productProv.products;
-    if (vendorId != null) {
-      products = products.where((p) => p.vendorId == vendorId).toList();
-    }
 
     return Scaffold(
       backgroundColor: AppColors.backgroundColor,
       appBar: AppBar(
-        title: const Text('Manage Products', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: -0.5)),
+        title: const Text('All Products', style: TextStyle(fontWeight: FontWeight.w900, letterSpacing: -0.5)),
         backgroundColor: AppColors.surfaceColor,
         foregroundColor: AppColors.textPrimary,
         elevation: 0,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.add_circle_outline),
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => AddProductScreen(vendorId: vendorId)),
-              );
-            },
-          ),
-        ],
       ),
       body: AnimatedSwitcher(
         duration: const Duration(milliseconds: 500),
@@ -136,17 +120,6 @@ class _ProductListItemState extends State<_ProductListItem> {
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _buildActionButton(
-                  icon: Icons.edit_outlined,
-                  color: Colors.blue,
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => AddProductScreen(product: widget.product)),
-                    );
-                  },
-                ),
-                const SizedBox(width: 8),
                 _buildActionButton(
                   icon: Icons.delete_outline,
                   color: Colors.red,

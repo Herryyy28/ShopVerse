@@ -102,21 +102,6 @@ class _ShopVerseAppState extends State<ShopVerseApp> {
       builder: (context, auth, _) {
         if (!auth.isAuthenticated) return const LoginScreen();
 
-        // Wire OrderProvider stream to role on each auth change
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          final orderProv = context.read<OrderProvider>();
-          final role = auth.user?.role ?? 'customer';
-          if (role == 'admin') {
-            orderProv.listenAsAdmin();
-          } else if (role == 'delivery') {
-            orderProv.listenAsDelivery();
-          } else if (role == 'seller') {
-            orderProv.listenAsSeller(auth.user!.uid);
-          } else {
-            orderProv.listenAsUser(auth.user!.uid);
-          }
-        });
-
         return const MainScreen();
       },
     );

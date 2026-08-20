@@ -11,11 +11,7 @@ class AddProductScreen extends StatefulWidget {
   final Product? product;
   final String? vendorId;
 
-  const AddProductScreen({
-    super.key,
-    this.product,
-    this.vendorId,
-  });
+  const AddProductScreen({super.key, this.product, this.vendorId});
 
   @override
   State<AddProductScreen> createState() => _AddProductScreenState();
@@ -150,13 +146,12 @@ class _AddProductScreenState extends State<AddProductScreen> {
 
   Future<void> _pickImage() async {
     final result = await FilePicker.pickFiles(type: FileType.image);
-    if (result != null) {
-      setState(() => _imageFile = result.first);
-    }
+    setState(() => _imageFile = result.first);
   }
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+    final productProv = Provider.of<ProductProvider>(context, listen: false);
     if (_imageFile == null && _existingImageUrl == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -215,8 +210,11 @@ class _AddProductScreenState extends State<AddProductScreen> {
         view360Url: _view360UrlController.text.trim().isEmpty
             ? null
             : _view360UrlController.text.trim(),
-        vendorId: widget.product?.vendorId ?? widget.vendorId ?? 'shopverse_official',
-        vendorName: widget.product?.vendorName ?? (widget.vendorId != null ? 'Partner Store' : 'ShopVerse Official'),
+        vendorId:
+            widget.product?.vendorId ?? widget.vendorId ?? 'shopverse_official',
+        vendorName:
+            widget.product?.vendorName ??
+            (widget.vendorId != null ? 'Partner Store' : 'ShopVerse Official'),
         stock: int.tryParse(_stockController.text.trim()) ?? 50,
         sku: _skuController.text.trim(),
         lowStockThreshold:
@@ -231,7 +229,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
         warranty: _warrantyController.text.trim(),
       );
 
-      final productProv = Provider.of<ProductProvider>(context, listen: false);
       if (widget.product == null) {
         await productProv.addProduct(newProduct);
       } else {

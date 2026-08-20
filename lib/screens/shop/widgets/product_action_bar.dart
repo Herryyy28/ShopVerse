@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:shopverse/models/product.dart';
 import 'package:shopverse/providers/cart_provider.dart';
@@ -70,19 +71,26 @@ class ProductActionBar extends StatelessWidget {
                 child: Consumer<CartProvider>(
                   builder: (context, cart, _) {
                     final isInCart = cart.items.containsKey(product.id);
+                    final isOutOfStock = product.stock <= 0;
+
                     return PremiumButton(
-                      text: isInCart ? 'In Cart' : 'Add to Cart',
-                      variant: isInCart
+                      text: isOutOfStock ? 'Out of Stock' : (isInCart ? 'In Cart' : 'Add to Cart'),
+                      variant: isOutOfStock || isInCart
                           ? PremiumButtonVariant.secondary
                           : PremiumButtonVariant.primary,
-                      icon: isInCart ? CupertinoIcons.check_mark : null,
-                      onPressed: () {
-                        if (!isInCart) {
-                          cart.addItem(product);
-                        } else {
-                          // Already in cart behavior (e.g. open cart)
-                        }
-                      },
+                      icon: isOutOfStock 
+                          ? CupertinoIcons.nosign 
+                          : (isInCart ? CupertinoIcons.check_mark : null),
+                      onPressed: isOutOfStock 
+                          ? () {} // Disabled
+                          : () {
+                              if (!isInCart) {
+                                cart.addItem(product);
+                                HapticFeedback.lightImpact();
+                              } else {
+                                // Already in cart behavior
+                              }
+                            },
                     );
                   },
                 ),

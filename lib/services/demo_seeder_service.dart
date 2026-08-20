@@ -8,12 +8,14 @@ class DemoSeederService {
     {
       'sku': 'DEMO-VEG-001',
       'name': 'Fresh Organic Tomatoes',
-      'desc': 'Locally sourced organic red tomatoes, perfect for salads and cooking.',
+      'desc':
+          'Locally sourced organic red tomatoes, perfect for salads and cooking.',
       'price': 40.0,
       'oldPrice': 60.0,
       'category': 'Veggies',
       'catId': 'c1',
-      'image': 'https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=800',
     },
     {
       'sku': 'DEMO-VEG-002',
@@ -23,7 +25,8 @@ class DemoSeederService {
       'oldPrice': 200.0,
       'category': 'Veggies',
       'catId': 'c1',
-      'image': 'https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?w=800',
     },
     {
       'sku': 'DEMO-VEG-003',
@@ -33,7 +36,8 @@ class DemoSeederService {
       'oldPrice': 80.0,
       'category': 'Veggies',
       'catId': 'c1',
-      'image': 'https://images.unsplash.com/photo-1622206151226-18ca2c9ab4a1?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1622206151226-18ca2c9ab4a1?w=800',
     },
     {
       'sku': 'DEMO-VEG-004',
@@ -43,7 +47,8 @@ class DemoSeederService {
       'oldPrice': 65.0,
       'category': 'Veggies',
       'catId': 'c1',
-      'image': 'https://images.unsplash.com/photo-1563514227147-6d2ff665a6a0?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1563514227147-6d2ff665a6a0?w=800',
     },
     {
       'sku': 'DEMO-VEG-005',
@@ -53,7 +58,8 @@ class DemoSeederService {
       'oldPrice': 50.0,
       'category': 'Veggies',
       'catId': 'c1',
-      'image': 'https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1518977676601-b53f82aba655?w=800',
     },
 
     // ---------------- DAIRY (c2) ----------------
@@ -65,7 +71,8 @@ class DemoSeederService {
       'oldPrice': 30.0,
       'category': 'Dairy',
       'catId': 'c2',
-      'image': 'https://images.unsplash.com/photo-1563636619-e9143da7973b?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1563636619-e9143da7973b?w=800',
     },
     {
       'sku': 'DEMO-DAIRY-002',
@@ -75,7 +82,8 @@ class DemoSeederService {
       'oldPrice': 60.0,
       'category': 'Dairy',
       'catId': 'c2',
-      'image': 'https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1589985270826-4b7bb135bc9d?w=800',
     },
     {
       'sku': 'DEMO-DAIRY-003',
@@ -85,7 +93,8 @@ class DemoSeederService {
       'oldPrice': 140.0,
       'category': 'Dairy',
       'catId': 'c2',
-      'image': 'https://images.unsplash.com/photo-1631379471186-068393faea4e?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1631379471186-068393faea4e?w=800',
     },
     {
       'sku': 'DEMO-DAIRY-004',
@@ -95,7 +104,8 @@ class DemoSeederService {
       'oldPrice': 110.0,
       'category': 'Dairy',
       'catId': 'c2',
-      'image': 'https://images.unsplash.com/photo-1628186178783-7d8b5a037bce?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1628186178783-7d8b5a037bce?w=800',
     },
     {
       'sku': 'DEMO-DAIRY-005',
@@ -105,7 +115,8 @@ class DemoSeederService {
       'oldPrice': 45.0,
       'category': 'Dairy',
       'catId': 'c2',
-      'image': 'https://images.unsplash.com/photo-1571212515416-fef01ebbcfbb?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1571212515416-fef01ebbcfbb?w=800',
     },
 
     // ---------------- SNACKS (c3) ----------------
@@ -117,7 +128,8 @@ class DemoSeederService {
       'oldPrice': 20.0,
       'category': 'Snacks',
       'catId': 'c3',
-      'image': 'https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=800',
     },
     {
       'sku': 'DEMO-SNK-002',
@@ -127,7 +139,8 @@ class DemoSeederService {
       'oldPrice': 20.0,
       'category': 'Snacks',
       'catId': 'c3',
-      'image': 'https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?w=800',
     },
     {
       'sku': 'DEMO-SNK-003',
@@ -137,7 +150,8 @@ class DemoSeederService {
       'oldPrice': 120.0,
       'category': 'Snacks',
       'catId': 'c3',
-      'image': 'https://images.unsplash.com/photo-1600336153113-d66c79ec3fc0?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1600336153113-d66c79ec3fc0?w=800',
     },
     {
       'sku': 'DEMO-SNK-004',
@@ -147,7 +161,8 @@ class DemoSeederService {
       'oldPrice': 20.0,
       'category': 'Snacks',
       'catId': 'c3',
-      'image': 'https://images.unsplash.com/photo-1599500057209-e85dfb90c793?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1599500057209-e85dfb90c793?w=800',
     },
     {
       'sku': 'DEMO-SNK-005',
@@ -157,7 +172,8 @@ class DemoSeederService {
       'oldPrice': 10.0,
       'category': 'Snacks',
       'catId': 'c3',
-      'image': 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=800',
     },
 
     // ---------------- DRINKS (c4) ----------------
@@ -169,7 +185,8 @@ class DemoSeederService {
       'oldPrice': 40.0,
       'category': 'Drinks',
       'catId': 'c4',
-      'image': 'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?w=800',
     },
     {
       'sku': 'DEMO-DRK-002',
@@ -179,7 +196,8 @@ class DemoSeederService {
       'oldPrice': 40.0,
       'category': 'Drinks',
       'catId': 'c4',
-      'image': 'https://images.unsplash.com/photo-1625772299848-391b6a87d7b3?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1625772299848-391b6a87d7b3?w=800',
     },
     {
       'sku': 'DEMO-DRK-003',
@@ -189,7 +207,8 @@ class DemoSeederService {
       'oldPrice': 140.0,
       'category': 'Drinks',
       'catId': 'c4',
-      'image': 'https://images.unsplash.com/photo-1613478223719-2ab802602423?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1613478223719-2ab802602423?w=800',
     },
     {
       'sku': 'DEMO-DRK-004',
@@ -199,7 +218,8 @@ class DemoSeederService {
       'oldPrice': 125.0,
       'category': 'Drinks',
       'catId': 'c4',
-      'image': 'https://images.unsplash.com/photo-1622543925917-763c34d1a86e?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1622543925917-763c34d1a86e?w=800',
     },
     {
       'sku': 'DEMO-DRK-005',
@@ -209,7 +229,8 @@ class DemoSeederService {
       'oldPrice': 35.0,
       'category': 'Drinks',
       'catId': 'c4',
-      'image': 'https://images.unsplash.com/photo-1546173159-315724a31696?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1546173159-315724a31696?w=800',
     },
 
     // ---------------- BEAUTY (c5) ----------------
@@ -221,7 +242,8 @@ class DemoSeederService {
       'oldPrice': 280.0,
       'category': 'Beauty',
       'catId': 'c5',
-      'image': 'https://images.unsplash.com/photo-1631730486784-5456119f69ae?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1631730486784-5456119f69ae?w=800',
     },
     {
       'sku': 'DEMO-BTY-002',
@@ -231,7 +253,8 @@ class DemoSeederService {
       'oldPrice': 199.0,
       'category': 'Beauty',
       'catId': 'c5',
-      'image': 'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=800',
     },
     {
       'sku': 'DEMO-BTY-003',
@@ -241,7 +264,8 @@ class DemoSeederService {
       'oldPrice': 180.0,
       'category': 'Beauty',
       'catId': 'c5',
-      'image': 'https://images.unsplash.com/photo-1590156546946-cb5afcf4e0bc?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1590156546946-cb5afcf4e0bc?w=800',
     },
     {
       'sku': 'DEMO-BTY-004',
@@ -251,7 +275,8 @@ class DemoSeederService {
       'oldPrice': 299.0,
       'category': 'Beauty',
       'catId': 'c5',
-      'image': 'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=800',
     },
     {
       'sku': 'DEMO-BTY-005',
@@ -261,7 +286,8 @@ class DemoSeederService {
       'oldPrice': 699.0,
       'category': 'Beauty',
       'catId': 'c5',
-      'image': 'https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1586495777744-4413f21062fa?w=800',
     },
 
     // ---------------- HOME (c6) ----------------
@@ -273,7 +299,8 @@ class DemoSeederService {
       'oldPrice': 1150.0,
       'category': 'Home',
       'catId': 'c6',
-      'image': 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=800',
     },
     {
       'sku': 'DEMO-HOM-002',
@@ -283,7 +310,8 @@ class DemoSeederService {
       'oldPrice': 1450.0,
       'category': 'Home',
       'catId': 'c6',
-      'image': 'https://images.unsplash.com/photo-1584990347449-a6fe7c6c4c68?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1584990347449-a6fe7c6c4c68?w=800',
     },
     {
       'sku': 'DEMO-HOM-003',
@@ -293,7 +321,8 @@ class DemoSeederService {
       'oldPrice': 160.0,
       'category': 'Home',
       'catId': 'c6',
-      'image': 'https://images.unsplash.com/photo-1513506003901-1e6a229e9d15?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1513506003901-1e6a229e9d15?w=800',
     },
     {
       'sku': 'DEMO-HOM-004',
@@ -303,7 +332,8 @@ class DemoSeederService {
       'oldPrice': 120.0,
       'category': 'Home',
       'catId': 'c6',
-      'image': 'https://images.unsplash.com/photo-1585255318083-d53664d42234?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1585255318083-d53664d42234?w=800',
     },
     {
       'sku': 'DEMO-HOM-005',
@@ -313,7 +343,8 @@ class DemoSeederService {
       'oldPrice': 999.0,
       'category': 'Home',
       'catId': 'c6',
-      'image': 'https://images.unsplash.com/photo-1620608753238-66275f6d76bb?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1620608753238-66275f6d76bb?w=800',
     },
 
     // ---------------- PHARMA (c7) ----------------
@@ -325,7 +356,8 @@ class DemoSeederService {
       'oldPrice': 250.0,
       'category': 'Pharma',
       'catId': 'c7',
-      'image': 'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=800',
     },
     {
       'sku': 'DEMO-PHA-002',
@@ -335,7 +367,8 @@ class DemoSeederService {
       'oldPrice': 600.0,
       'category': 'Pharma',
       'catId': 'c7',
-      'image': 'https://images.unsplash.com/photo-1603398938378-e54eab446dde?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1603398938378-e54eab446dde?w=800',
     },
     {
       'sku': 'DEMO-PHA-003',
@@ -345,7 +378,8 @@ class DemoSeederService {
       'oldPrice': 65.0,
       'category': 'Pharma',
       'catId': 'c7',
-      'image': 'https://images.unsplash.com/photo-1584017911766-d451b3d0e843?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1584017911766-d451b3d0e843?w=800',
     },
     {
       'sku': 'DEMO-PHA-004',
@@ -355,7 +389,8 @@ class DemoSeederService {
       'oldPrice': 150.0,
       'category': 'Pharma',
       'catId': 'c7',
-      'image': 'https://images.unsplash.com/photo-1584744982491-665216d95f8b?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1584744982491-665216d95f8b?w=800',
     },
     {
       'sku': 'DEMO-PHA-005',
@@ -365,7 +400,8 @@ class DemoSeederService {
       'oldPrice': 60.0,
       'category': 'Pharma',
       'catId': 'c7',
-      'image': 'https://images.unsplash.com/photo-1618423853112-a72eb33c5e00?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1618423853112-a72eb33c5e00?w=800',
     },
 
     // ---------------- BAKERY (c8) ----------------
@@ -377,7 +413,8 @@ class DemoSeederService {
       'oldPrice': 50.0,
       'category': 'Bakery',
       'catId': 'c8',
-      'image': 'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=800',
     },
     {
       'sku': 'DEMO-BAK-002',
@@ -387,7 +424,8 @@ class DemoSeederService {
       'oldPrice': 650.0,
       'category': 'Bakery',
       'catId': 'c8',
-      'image': 'https://images.unsplash.com/photo-1578985545062-69928b1ea383?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1578985545062-69928b1ea383?w=800',
     },
     {
       'sku': 'DEMO-BAK-003',
@@ -397,7 +435,8 @@ class DemoSeederService {
       'oldPrice': 100.0,
       'category': 'Bakery',
       'catId': 'c8',
-      'image': 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=800',
     },
     {
       'sku': 'DEMO-BAK-004',
@@ -407,7 +446,8 @@ class DemoSeederService {
       'oldPrice': 120.0,
       'category': 'Bakery',
       'catId': 'c8',
-      'image': 'https://images.unsplash.com/photo-1607958996333-41aef7caefaa?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1607958996333-41aef7caefaa?w=800',
     },
     {
       'sku': 'DEMO-BAK-005',
@@ -417,12 +457,16 @@ class DemoSeederService {
       'oldPrice': 90.0,
       'category': 'Bakery',
       'catId': 'c8',
-      'image': 'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=800',
+      'image':
+          'https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=800',
     },
   ];
 
   static Future<void> seedProducts(
-      BuildContext context, ProductProvider provider, String sellerUid) async {
+    BuildContext context,
+    ProductProvider provider,
+    String sellerUid,
+  ) async {
     int addedCount = 0;
     int skippedCount = 0;
 
@@ -437,7 +481,7 @@ class DemoSeederService {
       }
 
       final product = Product(
-        id: 'DEMO-${DateTime.now().millisecondsSinceEpoch}-${sku}',
+        id: 'DEMO-${DateTime.now().millisecondsSinceEpoch}-$sku',
         name: demoData['name'],
         description: demoData['desc'],
         brand: 'ShopVerse Demo',
@@ -458,14 +502,14 @@ class DemoSeederService {
           sku: sku,
           lowStockThreshold: 5,
         ),
-        seller: SellerInfo(
-          id: sellerUid,
-          name: 'Demo Partner Store',
-        ),
+        seller: SellerInfo(id: sellerUid, name: 'Demo Partner Store'),
         pricing: Pricing(
           currentPrice: demoData['price'],
           originalPrice: demoData['oldPrice'],
-          discountPercentage: ((demoData['oldPrice'] - demoData['price']) / demoData['oldPrice']) * 100,
+          discountPercentage:
+              ((demoData['oldPrice'] - demoData['price']) /
+                  demoData['oldPrice']) *
+              100,
         ),
       );
 
@@ -476,11 +520,17 @@ class DemoSeederService {
     if (context.mounted) {
       if (addedCount == 0 && skippedCount > 0) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Demo catalog already exists. No duplicates created.')),
+          const SnackBar(
+            content: Text(
+              'Demo catalog already exists. No duplicates created.',
+            ),
+          ),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Successfully seeded $addedCount demo products!')),
+          SnackBar(
+            content: Text('Successfully seeded $addedCount demo products!'),
+          ),
         );
       }
     }

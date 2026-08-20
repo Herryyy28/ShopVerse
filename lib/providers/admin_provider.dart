@@ -66,9 +66,9 @@ class AdminProvider with ChangeNotifier {
         .snapshots()
         .listen((snapshot) {
       _totalOrders = snapshot.docs.length;
-      _totalRevenue = snapshot.docs.fold(0.0, (sum, doc) {
+      _totalRevenue = snapshot.docs.fold(0.0, (acc, doc) {
         final data = doc.data();
-        return sum + ((data['totalAmount'] as num?)?.toDouble() ?? 0.0);
+        return acc + ((data['totalAmount'] as num?)?.toDouble() ?? 0.0);
       });
       _rebuildStats();
     }, onError: (e) => debugPrint('AdminProvider orders stream error: $e'));

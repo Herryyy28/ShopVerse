@@ -4,7 +4,6 @@ import 'package:shopverse/models/order_model.dart';
 import 'package:shopverse/models/product.dart';
 
 class SellerProvider with ChangeNotifier {
-  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   double _totalEarnings = 0.0;
   double _todayEarnings = 0.0;

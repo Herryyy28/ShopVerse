@@ -431,7 +431,6 @@ class _TrackingScreenState extends State<TrackingScreen> {
                 ),
                 const SizedBox(height: 10),
                 ...reasons.map((r) {
-                  final isSelected = _selectedReturnReason == r;
                   return RadioListTile<String>(
                     value: r,
                     groupValue: _selectedReturnReason,
@@ -515,6 +514,26 @@ class _TrackingScreenState extends State<TrackingScreen> {
   }
 
   Widget _buildTrackingTimeline(OrderModel order, bool isDark) {
+    // Map order status to timeline index for logic
+    int statusIndex = 0;
+    switch (order.status) {
+      case OrderStatus.pending: statusIndex = 0; break;
+      case OrderStatus.confirmed: statusIndex = 1; break;
+      case OrderStatus.packed:
+      case OrderStatus.ready_for_pickup: 
+      case OrderStatus.assigned: statusIndex = 2; break;
+      case OrderStatus.picked_up:
+      case OrderStatus.shipped:
+      case OrderStatus.out_for_delivery: statusIndex = 3; break;
+      case OrderStatus.delivered: statusIndex = 4; break;
+      case OrderStatus.cancelled: 
+      case OrderStatus.return_requested:
+      case OrderStatus.returned:
+      case OrderStatus.refund_completed:
+        statusIndex = -1; 
+        break;
+    }
+
     return PremiumCard(
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -526,40 +545,40 @@ class _TrackingScreenState extends State<TrackingScreen> {
             icon: CupertinoIcons.doc_text_fill,
             title: 'Order Confirmed',
             subtitle: 'We have received your order',
-            isDone: true,
-            isActive: false,
+            isDone: statusIndex >= 1,
+            isActive: statusIndex == 1,
             isDark: isDark,
           ),
           _buildStep(
             icon: CupertinoIcons.cube_box_fill,
             title: 'Order Packed',
             subtitle: 'Ready for shipping at Hub',
-            isDone: true,
-            isActive: false,
+            isDone: statusIndex >= 2,
+            isActive: statusIndex == 2,
             isDark: isDark,
           ),
           _buildStep(
             icon: CupertinoIcons.airplane,
             title: 'Shipped',
             subtitle: 'In transit to local facility',
-            isDone: true,
-            isActive: false,
+            isDone: statusIndex >= 3,
+            isActive: statusIndex == 3,
             isDark: isDark,
           ),
           _buildStep(
             icon: CupertinoIcons.car_detailed,
             title: 'Out for Delivery',
-            subtitle: 'Driver Rahul is nearby (ETA 20 mins)',
-            isDone: true,
-            isActive: true,
+            subtitle: 'Arriving today!',
+            isDone: statusIndex >= 4,
+            isActive: statusIndex == 3,
             isDark: isDark,
           ),
           _buildStep(
-            icon: CupertinoIcons.house_fill,
+            icon: CupertinoIcons.checkmark_seal_fill,
             title: 'Delivered',
-            subtitle: 'Handover at doorstep',
-            isDone: false,
-            isActive: false,
+            subtitle: 'Successfully handed over',
+            isDone: statusIndex >= 4,
+            isActive: statusIndex == 4,
             isDark: isDark,
             isLast: true,
           ),

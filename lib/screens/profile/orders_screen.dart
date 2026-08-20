@@ -215,7 +215,7 @@ class _OrderCard extends StatelessWidget {
           ),
 
           // ── Timeline Progress ─────────────────────────────────────────
-          if (isLive) _buildDeliveryTimeline(isDark),
+          if (isLive) _buildDeliveryTimeline(isDark, order.status),
 
           // ── Delivery OTP Verification ─────────────────────────────────
           if (order.status == OrderStatus.out_for_delivery &&
@@ -439,16 +439,26 @@ class _OrderCard extends StatelessWidget {
     );
   }
 
-  Widget _buildDeliveryTimeline(bool isDark) {
+  Widget _buildDeliveryTimeline(bool isDark, OrderStatus status) {
+    final statusIndex = [
+      OrderStatus.pending,
+      OrderStatus.confirmed,
+      OrderStatus.packed,
+      OrderStatus.out_for_delivery,
+      OrderStatus.delivered
+    ].indexOf(status);
+    
+    final effectiveIndex = statusIndex == -1 ? 1 : statusIndex;
+
     final steps = [
-      {'label': 'Ordered', 'icon': Icons.check_circle_rounded, 'done': true},
-      {'label': 'Packed', 'icon': Icons.inventory_2_rounded, 'done': true},
+      {'label': 'Ordered', 'icon': Icons.check_circle_rounded, 'done': effectiveIndex >= 1},
+      {'label': 'Packed', 'icon': Icons.inventory_2_rounded, 'done': effectiveIndex >= 2},
       {
         'label': 'On the way',
         'icon': Icons.delivery_dining_rounded,
-        'done': false,
+        'done': effectiveIndex >= 3,
       },
-      {'label': 'Delivered', 'icon': Icons.home_rounded, 'done': false},
+      {'label': 'Delivered', 'icon': Icons.home_rounded, 'done': effectiveIndex >= 4},
     ];
 
     return Padding(

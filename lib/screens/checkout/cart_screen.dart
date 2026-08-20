@@ -167,7 +167,7 @@ class CartScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Delivery in ${address.deliveryTimeMinutes} mins ⚡',
+                      address == null ? 'Select delivery location' : 'Delivery in ${address.deliveryTimeMinutes} mins ⚡',
                       style: GoogleFonts.inter(
                         color: Colors.white,
                         fontWeight: FontWeight.w800,
@@ -176,7 +176,7 @@ class CartScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${address.label} · ${address.addressLine}',
+                      address == null ? 'Tap to choose address' : '${address.label} · ${address.addressLine}',
                       style: GoogleFonts.inter(
                         color: Colors.white70,
                         fontSize: 12,

@@ -7,8 +7,7 @@ import 'package:shopverse/core/theme/app_colors.dart';
 import 'package:shopverse/screens/checkout/live_tracking_screen.dart';
 
 class AdminOrdersScreen extends StatefulWidget {
-  final String? vendorId; // If null, super-admin. If provided, vendor.
-  const AdminOrdersScreen({super.key, this.vendorId});
+  const AdminOrdersScreen({super.key});
 
   @override
   State<AdminOrdersScreen> createState() => _AdminOrdersScreenState();
@@ -36,18 +35,11 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
     final orderProv = Provider.of<OrderProvider>(context);
     var allOrders = orderProv.orders;
     
-    // Scope orders to vendor if applicable
-    if (widget.vendorId != null) {
-      allOrders = allOrders.where((o) => o.items.any((i) => i.product.vendorId == widget.vendorId)).toList();
-    }
-    
     var orders = List<OrderModel>.from(allOrders);
     
     // Calculate Statistics for Dashboard
     final totalRevenue = allOrders.fold(0.0, (sum, item) {
-      if (widget.vendorId == null) return sum + item.totalAmount;
-      final vendorItems = item.items.where((i) => i.product.vendorId == widget.vendorId);
-      return sum + vendorItems.fold(0.0, (s, i) => s + (i.product.price * i.quantity));
+      return sum + item.totalAmount;
     });
     
     final pendingOrdersCount = allOrders.where((o) => o.status == OrderStatus.pending || o.status == OrderStatus.confirmed).length;
@@ -291,29 +283,28 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
                                   const Text('Order Items', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                                   const SizedBox(height: 8),
                                   ...order.items.map((p) {
-                                    final isMyItem = widget.vendorId == null || p.product.vendorId == widget.vendorId;
                                     return Padding(
                                       padding: const EdgeInsets.symmetric(vertical: 4),
                                       child: Row(
                                         children: [
                                           Container(
                                             width: 4, height: 4,
-                                            decoration: BoxDecoration(color: isMyItem ? AppColors.brandRed : Colors.grey, shape: BoxShape.circle),
+                                            decoration: BoxDecoration(color: AppColors.brandRed, shape: BoxShape.circle),
                                           ),
                                           const SizedBox(width: 12),
                                           Expanded(
                                             child: Text(
                                               p.product.name, 
-                                              style: TextStyle(
+                                              style: const TextStyle(
                                                 fontSize: 14, 
-                                                color: isMyItem ? AppColors.textPrimary : Colors.grey,
-                                                fontWeight: isMyItem ? FontWeight.bold : FontWeight.normal,
+                                                color: AppColors.textPrimary,
+                                                fontWeight: FontWeight.bold,
                                               )
                                             )
                                           ),
-                                          Text('x${p.quantity}', style: TextStyle(fontWeight: FontWeight.bold, color: isMyItem ? AppColors.textPrimary : Colors.grey)),
+                                          Text('x${p.quantity}', style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.textPrimary)),
                                           const SizedBox(width: 12),
-                                          Text('₹${(p.product.price * p.quantity).toStringAsFixed(0)}', style: TextStyle(fontSize: 14, color: isMyItem ? AppColors.textPrimary : Colors.grey)),
+                                          Text('₹${(p.product.price * p.quantity).toStringAsFixed(0)}', style: const TextStyle(fontSize: 14, color: AppColors.textPrimary)),
                                         ],
                                       ),
                                     );
@@ -324,10 +315,7 @@ class _AdminOrdersScreenState extends State<AdminOrdersScreen> {
                                   SingleChildScrollView(
                                     scrollDirection: Axis.horizontal,
                                     child: Row(
-                                      children: (widget.vendorId != null 
-                                          ? ['Confirmed', 'Packed', 'Shipped', 'Cancelled']
-                                          : ['Confirmed', 'Packed', 'Shipped', 'Out for Delivery', 'Delivered', 'Cancelled']
-                                      ).map((status) {
+                                      children: (['Confirmed', 'Packed', 'Shipped', 'Out for Delivery', 'Delivered', 'Cancelled']).map((status) {
                                         final isSelected = statusString == status.toUpperCase();
                                         return Padding(
                                           padding: const EdgeInsets.only(right: 8),

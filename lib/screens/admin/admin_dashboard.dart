@@ -6,8 +6,6 @@ import 'package:shopverse/providers/user_provider.dart';
 import 'package:shopverse/providers/notification_provider.dart';
 import 'package:shopverse/services/firebase_service.dart';
 import 'package:shopverse/screens/admin/admin_orders_screen.dart';
-import 'package:shopverse/screens/admin/add_product_screen.dart';
-
 import 'package:shopverse/screens/admin/manage_products_screen.dart';
 import 'package:shopverse/screens/admin/bulk_import_screen.dart';
 import 'package:shopverse/services/demo_seeder_service.dart';
@@ -21,21 +19,17 @@ import 'package:shopverse/widgets/custom_button.dart';
 import 'package:shopverse/widgets/custom_text_field.dart';
 
 class AdminDashboard extends StatelessWidget {
-  final String? vendorId; // If null, super-admin. If provided, vendor.
-  const AdminDashboard({super.key, this.vendorId});
+  const AdminDashboard({super.key});
 
   @override
   Widget build(BuildContext context) {
     final authProv = Provider.of<AuthProvider>(context);
     final user = authProv.user;
 
-    // Guard: If user is not admin/vendor/seller, show convenient 1-tap Admin Access
-    final bool hasAdminAccess =
-        user != null &&
-        (user.role == 'admin' ||
-            user.role == 'vendor' ||
-            user.role == 'seller');
-    if (!hasAdminAccess) {
+    final bool isAdmin = user != null && user.role == 'admin';
+    final bool isVendor = user != null && (user.role == 'vendor' || user.role == 'seller');
+    
+    if (!isAdmin && !isVendor) {
       return Scaffold(
         backgroundColor: AppColors.backgroundColor,
         appBar: AppBar(
@@ -110,19 +104,8 @@ class AdminDashboard extends StatelessWidget {
     final productProv = Provider.of<ProductProvider>(context);
     final orderProv = Provider.of<OrderProvider>(context);
 
-    final bool isVendor = vendorId != null;
-    final orders = orderProv.orders;
-    var scopedOrders = orders;
+    var scopedOrders = orderProv.orders;
     var scopedProducts = productProv.products;
-
-    if (isVendor) {
-      scopedOrders = orders
-          .where((o) => o.items.any((i) => i.product.vendorId == vendorId))
-          .toList();
-      scopedProducts = scopedProducts
-          .where((p) => p.vendorId == vendorId)
-          .toList();
-    }
 
     final todayOrders = scopedOrders
         .where(
@@ -136,15 +119,7 @@ class AdminDashboard extends StatelessWidget {
     final revenue = (todayOrders.isNotEmpty ? todayOrders : scopedOrders).fold(
       0.0,
       (sum, order) {
-        if (!isVendor) return sum + order.totalAmount;
-        final vendorItems = order.items.where(
-          (i) => i.product.vendorId == vendorId,
-        );
-        final vendorSum = vendorItems.fold(
-          0.0,
-          (s, i) => s + (i.product.price * i.quantity),
-        );
-        return sum + vendorSum;
+        return sum + order.totalAmount;
       },
     );
 
@@ -219,34 +194,18 @@ class AdminDashboard extends StatelessWidget {
                   Row(
                     children: [
                       _QuickAction(
-                        label: 'Add Item',
-                        icon: Icons.add_photo_alternate,
-                        color: AppColors.brandRed,
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => AddProductScreen(vendorId: vendorId),
-                            ),
-                          );
-                        },
-                        index: 0,
-                      ),
-                      const SizedBox(width: 8),
-                      _QuickAction(
-                        label: 'Manage',
+                        label: 'All Products',
                         icon: Icons.inventory,
                         color: Colors.blue,
                         onTap: () {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (_) =>
-                                  ManageProductsScreen(vendorId: vendorId),
+                              builder: (_) => const AdminProductsScreen(),
                             ),
                           );
                         },
-                        index: 1,
+                        index: 0,
                       ),
                       const SizedBox(width: 8),
                       _QuickAction(
@@ -257,29 +216,26 @@ class AdminDashboard extends StatelessWidget {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (_) =>
-                                  AdminOrdersScreen(vendorId: vendorId),
+                              builder: (_) => const AdminOrdersScreen(),
                             ),
                           );
                         },
-                        index: 2,
+                        index: 1,
                       ),
                       const SizedBox(width: 8),
                       _QuickAction(
-                        label: 'Live Map',
-                        icon: Icons.map_rounded,
+                        label: 'Bulk Import',
+                        icon: Icons.upload_file,
                         color: Colors.purple,
                         onTap: () {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (_) => const LiveTrackingScreen(
-                                orderId: 'ORD-LIVE-FLEET',
-                              ),
+                              builder: (_) => const BulkImportScreen(),
                             ),
                           );
                         },
-                        index: 3,
+                        index: 2,
                       ),
                     ],
                   ),
@@ -426,10 +382,13 @@ class AdminDashboard extends StatelessWidget {
                     subtitle: 'Phase 2 Presentation Development Tool',
                     index: 8,
                     onTap: () {
+                      final vendorId = isVendor ? user.uid : null;
                       if (vendorId == null) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                            content: Text('Safety Lock: Please log in as a Seller to seed products. Admin seeding is disabled to prevent misattribution.'),
+                            content: Text(
+                              'Safety Lock: Please log in as a Seller to seed products. Admin seeding is disabled to prevent misattribution.',
+                            ),
                             backgroundColor: Colors.redAccent,
                           ),
                         );
@@ -457,7 +416,7 @@ class AdminDashboard extends StatelessWidget {
                                   builder: (_) => const Center(child: CircularProgressIndicator()),
                                 );
                                 try {
-                                  await DemoSeederService.seedProducts(context, productProv, vendorId!);
+                                  await DemoSeederService.seedProducts(context, productProv, vendorId);
                                 } catch (e) {
                                   if (context.mounted) {
                                     ScaffoldMessenger.of(context).showSnackBar(

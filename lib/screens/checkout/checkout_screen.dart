@@ -10,6 +10,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 
 import 'package:shopverse/providers/order_provider.dart';
 import 'package:shopverse/providers/coupon_provider.dart';
+import 'package:shopverse/providers/product_provider.dart';
 import 'package:shopverse/screens/checkout/tracking_screen.dart';
 import 'package:shopverse/screens/checkout/location_picker_screen.dart';
 import 'package:shopverse/screens/checkout/receipt_screen.dart';
@@ -24,7 +25,6 @@ class CheckoutScreen extends StatefulWidget {
 class _CheckoutScreenState extends State<CheckoutScreen> {
   int _selectedPaymentMethod = 1; // 1: UPI (Default for India), 0: Wallet, 2: Card, 3: Cash
   String _selectedUpiApp = 'Google Pay';
-  final TextEditingController _upiIdController = TextEditingController();
   static const Color _primary = Color(0xFF5B61F4);
   bool _isProcessing = false;
   bool _carbonNeutral = false;
@@ -151,7 +151,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         Row(
                           children: [
                             Text(
-                              address.label,
+                              address == null ? 'Select Location' : address.label,
                               style: const TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 16,
@@ -194,7 +194,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          '${address.addressLine}, ${address.area}',
+                          address == null ? 'Please select a delivery address' : '${address.addressLine}, ${address.area}',
                           style: TextStyle(
                             color: Colors.grey[600],
                             fontSize: 13,
@@ -205,7 +205,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           children: [
                             const Icon(Icons.bolt, color: Colors.orange, size: 14),
                             Text(
-                              ' Delivery in ${address.deliveryTimeMinutes} mins',
+                              address == null ? ' Delivery time unavailable' : ' Delivery in ${address.deliveryTimeMinutes} mins',
                               style: const TextStyle(color: Colors.orange, fontSize: 12, fontWeight: FontWeight.bold),
                             ),
                           ],
@@ -915,6 +915,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final orderProv = Provider.of<OrderProvider>(context, listen: false);
     final locationProv = Provider.of<LocationProvider>(context, listen: false);
     final couponProv = Provider.of<CouponProvider>(context, listen: false);
+    final productProv = Provider.of<ProductProvider>(context, listen: false);
     
     final paymentMethods = ['ShopVerse Wallet', 'UPI', 'Credit / Debit Card', 'Cash on Delivery'];
     
@@ -924,9 +925,13 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       deliveryFee: 25.0, // Assuming static for now or fetch from logic
       tax: cart.totalAmount * 0.05,
       discount: couponProv.getDiscount(cart.totalAmount),
-      deliveryAddress: '${locationProv.selectedAddress.addressLine}, ${locationProv.selectedAddress.area}',
+      deliveryAddress: locationProv.selectedAddress == null ? 'Unknown Address' : '${locationProv.selectedAddress!.addressLine}, ${locationProv.selectedAddress!.area}',
       paymentMethod: paymentMethods[paymentMethodIndex],
     );
+    
+    for (var item in cart.items.values) {
+      await productProv.decreaseStock(item.product.id, item.quantity);
+    }
     
     cart.clear();
     couponProv.removeCoupon();
@@ -944,95 +949,111 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           alignment: Alignment.center,
           children: [
             AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        contentPadding: const EdgeInsets.all(28),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 90,
-              height: 90,
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF5B61F4), Color(0xFF8B5CF6)],
-                ),
-                borderRadius: BorderRadius.circular(45),
-              ),
-              child: const Icon(Icons.check_rounded, color: Colors.white, size: 50),
-            ),
-            const SizedBox(height: 24),
-            const Text(
-              'Order Placed! 🎉',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Color(0xFF1A1A2E)),
-            ),
-            const SizedBox(height: 10),
-            Text(
-              'Your order $shortId has been placed successfully. Track it in the orders section.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.grey[600], height: 1.5),
-            ),
-            const SizedBox(height: 24),
-            SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.pushAndRemoveUntil(
-                    context,
-                    MaterialPageRoute(builder: (_) => TrackingScreen(orderId: shortId)),
-                    (route) => route.isFirst,
-                  );
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF5B61F4),
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  elevation: 0,
-                ),
-                child: const Text('Track Order', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-              ),
-            ),
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: OutlinedButton(
-                onPressed: () {
-                  Navigator.pushAndRemoveUntil(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => ReceiptScreen(
-                        orderId: orderId,
-                        totalAmount: total,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+              contentPadding: const EdgeInsets.all(28),
+              content: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 90,
+                        height: 90,
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFF5B61F4), Color(0xFF8B5CF6)],
+                          ),
+                          borderRadius: BorderRadius.circular(45),
+                        ),
+                        child: const Icon(Icons.check_rounded, color: Colors.white, size: 50),
                       ),
+                      const SizedBox(height: 24),
+                      const Text(
+                        'Order Placed! 🎉',
+                        style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Color(0xFF1A1A2E)),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        'Your order $shortId has been placed successfully. Track it in the orders section.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: Colors.grey[600], height: 1.5),
+                      ),
+                      const SizedBox(height: 24),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 50,
+                        child: ElevatedButton(
+                          onPressed: () {
+                            Navigator.pushAndRemoveUntil(
+                              context,
+                              MaterialPageRoute(builder: (_) => TrackingScreen(orderId: shortId)),
+                              (route) => route.isFirst,
+                            );
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF5B61F4),
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                            elevation: 0,
+                          ),
+                          child: const Text('Track Order', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 50,
+                        child: OutlinedButton(
+                          onPressed: () {
+                            Navigator.pushAndRemoveUntil(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => ReceiptScreen(
+                                  orderId: orderId,
+                                  totalAmount: total,
+                                ),
+                              ),
+                              (route) => route.isFirst,
+                            );
+                          },
+                          style: OutlinedButton.styleFrom(
+                            side: const BorderSide(color: Color(0xFF5B61F4)),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                          ),
+                          child: const Text('View Invoice', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Color(0xFF5B61F4))),
+                        ),
+                      ),
+                    ],
+                  ),
+                  Positioned(
+                    right: -20,
+                    top: -20,
+                    child: IconButton(
+                      icon: const Icon(Icons.close, color: Colors.grey),
+                      onPressed: () {
+                        Navigator.pop(context); // Close dialog
+                        Navigator.pop(context); // Go back to cart or home
+                      },
                     ),
-                    (route) => route.isFirst,
-                  );
-                },
-                style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: Color(0xFF5B61F4)),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                ),
-                child: const Text('View Invoice', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Color(0xFF5B61F4))),
+                  ),
+                ],
               ),
+            ),
+            ConfettiWidget(
+              confettiController: _confettiController,
+              blastDirectionality: BlastDirectionality.explosive,
+              shouldLoop: false,
+              colors: const [Colors.green, Colors.blue, Colors.pink, Colors.orange, Colors.purple],
+              numberOfParticles: 50,
+              maxBlastForce: 100,
+              minBlastForce: 80,
+              gravity: 0.2,
             ),
           ],
-        ),
-      ),
-      ConfettiWidget(
-        confettiController: _confettiController,
-        blastDirectionality: BlastDirectionality.explosive,
-        shouldLoop: false,
-        colors: const [Colors.green, Colors.blue, Colors.pink, Colors.orange, Colors.purple],
-        numberOfParticles: 50,
-        maxBlastForce: 100,
-        minBlastForce: 80,
-        gravity: 0.2,
-      ),
-    ],
-  );
-},
-);
+        );
+      },
+    );
   }
   void _startVoiceCheckout(BuildContext context) {
     showDialog(

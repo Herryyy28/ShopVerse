@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -22,27 +21,38 @@ class OrderProvider with ChangeNotifier {
 
   /// Active orders for delivery panel (not yet delivered)
   List<OrderModel> get deliveryOrders => _orders
-      .where((o) =>
-          o.status == OrderStatus.confirmed ||
-          o.status == OrderStatus.packed ||
-          o.status == OrderStatus.out_for_delivery)
+      .where(
+        (o) =>
+            o.status == OrderStatus.ready_for_pickup ||
+            o.status == OrderStatus.assigned ||
+            o.status == OrderStatus.picked_up ||
+            o.status == OrderStatus.out_for_delivery,
+      )
       .toList();
 
   /// Orders for the currently authenticated seller (filtered by sellerId).
-  /// Note: The original OrderModel doesn't have a top-level sellerId, so we 
-  /// filter orders where at least one item belongs to this seller. 
+  /// Note: The original OrderModel doesn't have a top-level sellerId, so we
+  /// filter orders where at least one item belongs to this seller.
   /// In a future update, we should migrate the schema to include `sellerIds: List<String>`.
   List<OrderModel> get sellerOrders {
-    final currentSellerId = _auth.currentUser?.uid ?? 'seller_user'; // fallback for demo
-    return _orders.where((order) {
-      return order.items.any((item) => item.product.seller.id == currentSellerId);
-    }).map((order) {
-      // Create a copy of the order containing ONLY this seller's items
-      // (so they don't see another seller's items in a multi-seller cart order)
-      return order.copyWith(
-        items: order.items.where((item) => item.product.seller.id == currentSellerId).toList(),
-      );
-    }).toList();
+    final currentSellerId =
+        _auth.currentUser?.uid ?? 'seller_user'; // fallback for demo
+    return _orders
+        .where((order) {
+          return order.items.any(
+            (item) => item.product.seller.id == currentSellerId,
+          );
+        })
+        .map((order) {
+          // Create a copy of the order containing ONLY this seller's items
+          // (so they don't see another seller's items in a multi-seller cart order)
+          return order.copyWith(
+            items: order.items
+                .where((item) => item.product.seller.id == currentSellerId)
+                .toList(),
+          );
+        })
+        .toList();
   }
 
   OrderProvider() {
@@ -71,14 +81,17 @@ class OrderProvider with ChangeNotifier {
         .collection('orders')
         .orderBy('createdAt', descending: true)
         .snapshots()
-        .listen((snapshot) {
-      _orders = snapshot.docs
-          .map((doc) => OrderModel.fromJson(doc.data()))
-          .toList();
-      notifyListeners();
-    }, onError: (e) {
-      debugPrint('Orders stream error: $e');
-    });
+        .listen(
+          (snapshot) {
+            _orders = snapshot.docs
+                .map((doc) => OrderModel.fromJson(doc.data()))
+                .toList();
+            notifyListeners();
+          },
+          onError: (e) {
+            debugPrint('Orders stream error: $e');
+          },
+        );
   }
 
   /// Customer: listen only to their own orders.
@@ -89,16 +102,19 @@ class OrderProvider with ChangeNotifier {
         .collection('orders')
         .where('userId', isEqualTo: userId)
         .snapshots()
-        .listen((snapshot) {
-      final docs = snapshot.docs
-          .map((doc) => OrderModel.fromJson(doc.data()))
-          .toList();
-      docs.sort((a, b) => b.createdAt.compareTo(a.createdAt));
-      _orders = docs;
-      notifyListeners();
-    }, onError: (e) {
-      debugPrint('User orders stream error: $e');
-    });
+        .listen(
+          (snapshot) {
+            final docs = snapshot.docs
+                .map((doc) => OrderModel.fromJson(doc.data()))
+                .toList();
+            docs.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+            _orders = docs;
+            notifyListeners();
+          },
+          onError: (e) {
+            debugPrint('User orders stream error: $e');
+          },
+        );
   }
 
   /// Delivery agent: listen to active (non-delivered) orders in real-time.
@@ -107,18 +123,21 @@ class OrderProvider with ChangeNotifier {
     _orderSubscription?.cancel();
     _orderSubscription = _firestore
         .collection('orders')
-        .where('status', whereIn: ['confirmed', 'packed', 'out_for_delivery'])
+        .where('status', whereIn: ['ready_for_pickup', 'assigned', 'picked_up', 'out_for_delivery'])
         .snapshots()
-        .listen((snapshot) {
-      final docs = snapshot.docs
-          .map((doc) => OrderModel.fromJson(doc.data()))
-          .toList();
-      docs.sort((a, b) => b.createdAt.compareTo(a.createdAt));
-      _orders = docs;
-      notifyListeners();
-    }, onError: (e) {
-      debugPrint('Delivery orders stream error: $e');
-    });
+        .listen(
+          (snapshot) {
+            final docs = snapshot.docs
+                .map((doc) => OrderModel.fromJson(doc.data()))
+                .toList();
+            docs.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+            _orders = docs;
+            notifyListeners();
+          },
+          onError: (e) {
+            debugPrint('Delivery orders stream error: $e');
+          },
+        );
   }
 
   /// Switch back to admin (all-orders) stream.
@@ -136,27 +155,34 @@ class OrderProvider with ChangeNotifier {
       _loadMockOrders();
       return;
     }
-    
+
     _orderSubscription?.cancel();
     _orderSubscription = _firestore
         .collection('orders')
         // Ideally we'd use array-contains on a top-level sellerIds array here.
         .orderBy('createdAt', descending: true)
         .snapshots()
-        .listen((snapshot) {
-      final allDocs = snapshot.docs
-          .map((doc) => OrderModel.fromJson(doc.data()))
-          .toList();
-      
-      // Filter out orders that don't contain this seller's products
-      _orders = allDocs.where((order) => 
-        order.items.any((item) => item.product.seller.id == sellerId)
-      ).toList();
-      
-      notifyListeners();
-    }, onError: (e) {
-      debugPrint('Seller orders stream error: $e');
-    });
+        .listen(
+          (snapshot) {
+            final allDocs = snapshot.docs
+                .map((doc) => OrderModel.fromJson(doc.data()))
+                .toList();
+
+            // Filter out orders that don't contain this seller's products
+            _orders = allDocs
+                .where(
+                  (order) => order.items.any(
+                    (item) => item.product.seller.id == sellerId,
+                  ),
+                )
+                .toList();
+
+            notifyListeners();
+          },
+          onError: (e) {
+            debugPrint('Seller orders stream error: $e');
+          },
+        );
   }
 
   @override
@@ -176,7 +202,8 @@ class OrderProvider with ChangeNotifier {
               id: 'p0',
               name: 'Neon Velocity G7',
               price: 1890.0,
-              imageUrl: 'https://images.unsplash.com/photo-1605405748283-9463ae74c65e?w=200',
+              imageUrl:
+                  'https://images.unsplash.com/photo-1605405748283-9463ae74c65e?w=200',
               category: 'Shoes',
               description: 'Awesome sneakers',
               rating: 4.5,
@@ -189,7 +216,8 @@ class OrderProvider with ChangeNotifier {
               id: 'p1',
               name: 'Sport Socks',
               price: 130.0,
-              imageUrl: 'https://images.unsplash.com/photo-1582966772680-860e372bb558?w=200',
+              imageUrl:
+                  'https://images.unsplash.com/photo-1582966772680-860e372bb558?w=200',
               category: 'Accessories',
               description: 'Comfortable socks',
               rating: 4.0,
@@ -215,7 +243,8 @@ class OrderProvider with ChangeNotifier {
               id: 'p2',
               name: 'Amul Taaza 1L',
               price: 135.0,
-              imageUrl: 'https://images.unsplash.com/photo-1550583724-b2692b85b150?w=200',
+              imageUrl:
+                  'https://images.unsplash.com/photo-1550583724-b2692b85b150?w=200',
               category: 'Grocery',
               description: 'Fresh milk',
               rating: 4.8,
@@ -242,7 +271,9 @@ class OrderProvider with ChangeNotifier {
           .collection('orders')
           .orderBy('createdAt', descending: true)
           .get();
-      _orders = snapshot.docs.map((doc) => OrderModel.fromJson(doc.data())).toList();
+      _orders = snapshot.docs
+          .map((doc) => OrderModel.fromJson(doc.data()))
+          .toList();
       notifyListeners();
     } catch (e) {
       debugPrint('Error fetching orders: $e');
@@ -255,10 +286,10 @@ class OrderProvider with ChangeNotifier {
   Future<void> updateOrderStatus(String orderId, OrderStatus newStatus) async {
     final idx = _orders.indexWhere((o) => o.id == orderId);
     if (idx == -1) return;
-    
+
     final current = _orders[idx];
     final originalStatus = current.status;
-    
+
     // Generate OTP if transitioning to out_for_delivery
     String? generatedOtp;
     if (newStatus == OrderStatus.out_for_delivery) {
@@ -303,7 +334,7 @@ class OrderProvider with ChangeNotifier {
       }
     } catch (e) {
       debugPrint('Error syncing status to Firebase: $e');
-      
+
       // Rollback optimistic update
       final rollbackIdx = _orders.indexWhere((o) => o.id == orderId);
       if (rollbackIdx != -1) {
@@ -335,7 +366,7 @@ class OrderProvider with ChangeNotifier {
   Future<bool> verifyAndDeliverOrder(String orderId, String inputOtp) async {
     final index = _orders.indexWhere((o) => o.id == orderId);
     if (index < 0) return false;
-    
+
     final order = _orders[index];
     if (order.deliveryOtp == inputOtp) {
       await updateOrderStatus(orderId, OrderStatus.delivered);
@@ -352,8 +383,10 @@ class OrderProvider with ChangeNotifier {
           .orderBy('createdAt', descending: true)
           .snapshots()
           .map((snapshot) {
-        return snapshot.docs.map((doc) => OrderModel.fromJson(doc.data())).toList();
-      });
+            return snapshot.docs
+                .map((doc) => OrderModel.fromJson(doc.data()))
+                .toList();
+          });
     } catch (e) {
       return Stream.value(_orders);
     }
@@ -368,10 +401,13 @@ class OrderProvider with ChangeNotifier {
     required String deliveryAddress,
     required String paymentMethod,
   }) async {
-    final orderId = 'ORD-${DateTime.now().millisecondsSinceEpoch.toString().substring(5)}';
+    final orderId =
+        'ORD-${DateTime.now().millisecondsSinceEpoch.toString().substring(5)}';
     final newOrder = OrderModel(
       id: orderId,
-      userId: Firebase.apps.isNotEmpty ? _auth.currentUser?.uid ?? 'guest' : 'guest',
+      userId: Firebase.apps.isNotEmpty
+          ? _auth.currentUser?.uid ?? 'guest'
+          : 'guest',
       items: items,
       totalAmount: totalAmount,
       deliveryFee: deliveryFee,
@@ -390,7 +426,10 @@ class OrderProvider with ChangeNotifier {
     // Write to Firestore — admin and delivery streams pick it up immediately
     try {
       if (Firebase.apps.isNotEmpty) {
-        await _firestore.collection('orders').doc(orderId).set(newOrder.toJson());
+        await _firestore
+            .collection('orders')
+            .doc(orderId)
+            .set(newOrder.toJson());
       }
     } catch (e) {
       debugPrint('Error saving order to Firebase: $e');

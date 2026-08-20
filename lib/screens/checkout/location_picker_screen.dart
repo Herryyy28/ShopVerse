@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shopverse/core/theme/app_colors.dart';
 import 'package:shopverse/widgets/custom_button.dart';
+import 'package:provider/provider.dart';
+import 'package:shopverse/providers/location_provider.dart';
 
 class LocationPickerScreen extends StatefulWidget {
   const LocationPickerScreen({super.key});
@@ -126,6 +128,45 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
                         text: 'CONFIRM LOCATION',
                         onPressed: () {
                           Navigator.pop(context, _currentAddress);
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Consumer<LocationProvider>(
+                        builder: (context, locationProv, _) {
+                          return OutlinedButton.icon(
+                            style: OutlinedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                              side: const BorderSide(color: Colors.blueAccent),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                            ),
+                            icon: locationProv.isFetchingLocation
+                                ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.blueAccent))
+                                : const Icon(Icons.my_location, color: Colors.blueAccent, size: 18),
+                            label: Text(
+                              locationProv.isFetchingLocation ? 'Locating...' : 'Use Current Location',
+                              style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.blueAccent),
+                            ),
+                            onPressed: locationProv.isFetchingLocation
+                                ? null
+                                : () async {
+                                    await locationProv.fetchCurrentLocation();
+                                    if (context.mounted) {
+                                      if (locationProv.locationError != null) {
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(content: Text(locationProv.locationError!), backgroundColor: Colors.red),
+                                        );
+                                      } else {
+                                        Navigator.pop(context); // Pop without string, since provider is updated
+                                      }
+                                    }
+                                  },
+                          );
                         },
                       ),
                     ),
